@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tracker 30 Juz, Durusul Lughah 1–4 &amp; Flashcard Arab–Mandarin</title>
+  <title>Personal Learning System — Al-Qur’an, Bahasa, Tajwid & Olahraga</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -37,8 +37,8 @@
           ٣٠
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Tracker 30 Juz &amp; 600 Flashcard</h1>
-          <p class="text-xs text-slate-500">114 Surat • Durusul Lughah 1–4 • Arab, Mandarin &amp; Al-Qur'an</p>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Personal Learning System</h1>
+          <p class="text-xs text-slate-500">Al-Qur’an • Bahasa Arab • Mandarin</p>
         </div>
       </div>
 
@@ -55,22 +55,60 @@
 
     <!-- Tabs -->
     <nav class="max-w-5xl mx-auto px-4 flex gap-1 overflow-x-auto" aria-label="Navigasi utama">
-      <button type="button" data-tab="tracker" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap">
-        Tracker 30 Juz
+      <button type="button" data-tab="dashboard" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap">Dashboard</button>
+      <button type="button" data-tab="tracker" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+        Al-Qur’an
       </button>
       <button type="button" data-tab="flashcard" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
-        Flashcard (600+ Kata)
+        Flashcard
       </button>
       <button type="button" data-tab="arabic" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
-        Durusul Lughah 1–4
+        Bahasa Arab
       </button>
       <button type="button" data-tab="schedule" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
-        Jadwal 30 Hari
+        Jadwal & Riwayat
+      </button>
+      <button type="button" data-tab="workout" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+        Olahraga
+      </button>
+      <button type="button" data-tab="ibadah" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+        Ibadah
       </button>
     </nav>
   </header>
 
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- DASHBOARD PERSONAL -->
+    <section id="tab-dashboard" class="space-y-4">
+      <div class="rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-600 text-white p-5 shadow-sm">
+        <p class="text-xs text-emerald-100">PERSONAL LEARNING SYSTEM</p>
+        <h2 class="text-xl font-bold mt-1">Belajar sedikit, konsisten setiap hari.</h2>
+        <p id="dashboardDate" class="text-sm text-emerald-100 mt-1"></p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button type="button" data-go="tracker" class="dash-go rounded-xl bg-white text-emerald-800 px-3 py-2 text-xs font-bold">Mulai Al-Qur’an</button>
+          <button type="button" data-go="arabic" class="dash-go rounded-xl bg-emerald-800/50 text-white px-3 py-2 text-xs font-semibold">Belajar Arab</button>
+          <button type="button" data-go="flashcard" class="dash-go rounded-xl bg-emerald-800/50 text-white px-3 py-2 text-xs font-semibold">Flashcard</button>
+          <button type="button" data-go="ibadah" class="dash-go rounded-xl bg-emerald-800/50 text-white px-3 py-2 text-xs font-semibold">Catat Ibadah</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4"><p class="text-xs text-slate-500">Al-Qur’an</p><p class="text-2xl font-bold text-emerald-700"><span id="dashQuranPct">0%</span></p><p class="text-xs text-slate-500"><span id="dashQuranVerses">0</span> / 6.236 ayat tercatat</p></div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4"><p class="text-xs text-slate-500">Bahasa Arab</p><p class="text-2xl font-bold text-indigo-700"><span id="dashArabicDone">0</span> / 16</p><p class="text-xs text-slate-500">modul ditandai selesai</p></div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4"><p class="text-xs text-slate-500">Flashcard</p><p class="text-2xl font-bold text-amber-700"><span id="dashDueCards">0</span></p><p class="text-xs text-slate-500">kartu jatuh tempo hari ini</p></div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between"><h3 class="font-bold text-sm">Target harian</h3><span id="dashTodayProgress" class="text-xs font-semibold text-emerald-700">0 / 3 selesai</span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <label class="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm"><input class="today-goal accent-emerald-600" data-goal="quran" type="checkbox"> Al-Qur’an</label>
+          <label class="flex items-center gap-2 rounded-xl bg-indigo-50 p-3 text-sm"><input class="today-goal accent-indigo-600" data-goal="arab" type="checkbox"> Bahasa Arab</label>
+          <label class="flex items-center gap-2 rounded-xl bg-amber-50 p-3 text-sm"><input class="today-goal accent-amber-600" data-goal="mandarin" type="checkbox"> Mandarin</label>
+        </div>
+        <div class="flex items-center gap-2"><label for="todayMinutes" class="text-xs text-slate-500">Durasi belajar (menit)</label><input id="todayMinutes" type="number" min="0" max="600" class="w-24 border border-slate-200 rounded-lg px-2 py-1.5 text-sm" placeholder="0"><button id="saveTodayMinutes" class="rounded-lg bg-slate-900 text-white px-3 py-1.5 text-xs font-semibold">Simpan</button><span id="todayMinutesSaved" class="text-xs text-slate-500"></span></div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4"><div class="flex justify-between items-center"><h3 class="font-bold text-sm">Kartu yang perlu diulang</h3><button id="dashReviewCards" class="text-xs font-semibold text-indigo-700">Mulai review →</button></div><p id="dashReviewSummary" class="text-xs text-slate-500 mt-1">Belum ada data review.</p></div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3"><div><h3 class="font-bold text-sm">Aktivitas olahraga</h3><p id="dashWorkoutSummary" class="text-xs text-slate-500 mt-1">Belum ada catatan olahraga minggu ini.</p></div><button type="button" data-go="workout" class="dash-go rounded-xl bg-emerald-50 text-emerald-800 px-3 py-2 text-xs font-semibold">Buka jadwal olahraga</button></div>
+    </section>
 
     <!-- TAB 1: TRACKER 30 JUZ (114 SURAT) -->
     <section id="tab-tracker" class="space-y-4">
@@ -153,6 +191,7 @@
             <button type="button" data-deck="arab" class="deck-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Bahasa Arab (300)</button>
             <button type="button" data-deck="quran" class="deck-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Al-Qur'an Juz 1–30 (300)</button>
             <button type="button" data-deck="juz30" class="deck-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Kuis Juz 30 (37)</button>
+            <button type="button" data-deck="tajwid" class="deck-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Ilmu Tajwid (133)</button>
             <button type="button" data-deck="all" class="deck-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Semua Dek</button>
           </div>
           <div class="flex items-center gap-2">
@@ -262,7 +301,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
-              <h2 id="scheduleTitle" class="text-base font-bold text-slate-900">Siklus 1: Jadwal 30 Hari (1 Hari 1 Ayat)</h2>
+              <h2 id="scheduleTitle" class="text-base font-bold text-slate-900">Siklus 1: Jadwal & Riwayat (1 Hari 1 Ayat)</h2>
               <span id="cycleBadge" class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">Siklus #1</span>
             </div>
             <p class="text-xs text-slate-500 mt-0.5">Sabtu–Kamis: 1 ayat/hari (mulai An-Naba') + 5 flashcard Arab + 5 Mandarin • Jumat: Muraja'ah pekanan.</p>
@@ -281,6 +320,92 @@
         </div>
       </div>
       <div id="scheduleList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB IBADAH: SHOLAT & CATATAN TILAWAH -->
+    <section id="tab-ibadah" class="hidden space-y-4">
+      <div class="rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-700 text-white p-5">
+        <p class="text-xs text-emerald-100">TRACKER IBADAH HARIAN</p>
+        <h2 class="text-xl font-bold mt-1">Jaga sholat, dekat dengan Al-Qur’an.</h2>
+        <p class="text-sm text-emerald-100 mt-1">Catat sholat wajib, sholat sunah, serta aktivitas membaca Al-Qur’an. Data tersimpan di perangkat ini.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
+          <div class="bg-white/10 rounded-xl p-3"><div class="text-xs text-emerald-100">Sholat wajib</div><div class="text-2xl font-bold"><span id="ibadahWajibCount">0</span>/5</div></div>
+          <div class="bg-white/10 rounded-xl p-3"><div class="text-xs text-emerald-100">Sunah dilakukan</div><div id="ibadahSunnahCount" class="text-2xl font-bold">0</div></div>
+          <div class="bg-white/10 rounded-xl p-3"><div class="text-xs text-emerald-100">Catatan tilawah</div><div id="ibadahQuranCount" class="text-2xl font-bold">0</div></div>
+          <div class="bg-white/10 rounded-xl p-3"><div class="text-xs text-emerald-100">Ayat dibaca</div><div id="ibadahAyatCount" class="text-2xl font-bold">0</div></div>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2"><h3 class="font-bold text-sm">Catatan sholat harian</h3><span class="text-xs text-slate-500">Pilih tanggal untuk melihat atau mengubah catatan</span></div>
+        <label class="block text-xs font-semibold text-slate-600">Tanggal<input id="prayerDate" type="date" class="mt-1 w-full sm:w-64 border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
+        <div><h4 class="text-xs font-bold text-slate-700 mb-2">Sholat wajib</h4><div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <label class="rounded-xl bg-emerald-50 p-3 text-sm flex items-center gap-2"><input class="prayer-wajib accent-emerald-600" type="checkbox" data-prayer="Subuh">Subuh</label>
+          <label class="rounded-xl bg-emerald-50 p-3 text-sm flex items-center gap-2"><input class="prayer-wajib accent-emerald-600" type="checkbox" data-prayer="Dzuhur">Dzuhur</label>
+          <label class="rounded-xl bg-emerald-50 p-3 text-sm flex items-center gap-2"><input class="prayer-wajib accent-emerald-600" type="checkbox" data-prayer="Ashar">Ashar</label>
+          <label class="rounded-xl bg-emerald-50 p-3 text-sm flex items-center gap-2"><input class="prayer-wajib accent-emerald-600" type="checkbox" data-prayer="Maghrib">Maghrib</label>
+          <label class="rounded-xl bg-emerald-50 p-3 text-sm flex items-center gap-2"><input class="prayer-wajib accent-emerald-600" type="checkbox" data-prayer="Isya">Isya</label>
+        </div></div>
+        <div><h4 class="text-xs font-bold text-slate-700 mb-2">Sholat sunah</h4><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <label class="rounded-xl bg-amber-50 p-3 text-sm flex items-center gap-2"><input class="prayer-sunnah accent-amber-600" type="checkbox" data-prayer="Rawatib">Rawatib</label>
+          <label class="rounded-xl bg-amber-50 p-3 text-sm flex items-center gap-2"><input class="prayer-sunnah accent-amber-600" type="checkbox" data-prayer="Dhuha">Dhuha</label>
+          <label class="rounded-xl bg-amber-50 p-3 text-sm flex items-center gap-2"><input class="prayer-sunnah accent-amber-600" type="checkbox" data-prayer="Tahajud">Tahajud</label>
+          <label class="rounded-xl bg-amber-50 p-3 text-sm flex items-center gap-2"><input class="prayer-sunnah accent-amber-600" type="checkbox" data-prayer="Witir">Witir</label>
+          <label class="rounded-xl bg-amber-50 p-3 text-sm flex items-center gap-2"><input class="prayer-sunnah accent-amber-600" type="checkbox" data-prayer="Tahiyatul masjid">Tahiyatul masjid</label>
+          <label class="rounded-xl bg-amber-50 p-3 text-sm flex items-center gap-2"><input class="prayer-sunnah accent-amber-600" type="checkbox" data-prayer="Lainnya">Sunah lainnya</label>
+        </div></div>
+        <label class="block text-xs font-semibold text-slate-600">Catatan sholat (opsional)<textarea id="prayerNotes" rows="2" placeholder="Contoh: sholat berjamaah di masjid, qadha, atau catatan pribadi..." class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-normal"></textarea></label>
+        <div class="flex flex-wrap items-center gap-2"><button id="savePrayerLog" type="button" class="rounded-xl bg-emerald-700 text-white px-4 py-2 text-sm font-semibold">Simpan catatan sholat</button><span id="prayerSavedInfo" class="text-xs text-slate-500"></span></div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+        <h3 class="font-bold text-sm">Catatan membaca Al-Qur’an</h3>
+        <form id="quranReadingForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="text-xs font-semibold text-slate-600">Tanggal<input id="qreadDate" type="date" required class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
+          <label class="text-xs font-semibold text-slate-600">Jenis kegiatan<select id="qreadType" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"><option value="Tilawah">Tilawah</option><option value="Murajaah">Muraja’ah</option><option value="Hafalan baru">Hafalan baru</option><option value="Menyimak">Menyimak bacaan</option></select></label>
+          <label class="text-xs font-semibold text-slate-600">Nama surat<input id="qreadSurah" required placeholder="Contoh: Al-Baqarah" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
+          <div class="grid grid-cols-2 gap-2"><label class="text-xs font-semibold text-slate-600">Ayat awal<input id="qreadStart" type="number" min="1" placeholder="1" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label><label class="text-xs font-semibold text-slate-600">Ayat akhir<input id="qreadEnd" type="number" min="1" placeholder="5" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label></div>
+          <label class="text-xs font-semibold text-slate-600">Jumlah halaman (opsional)<input id="qreadPages" type="number" min="0" max="604" placeholder="2" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
+          <label class="text-xs font-semibold text-slate-600">Durasi (menit, opsional)<input id="qreadDuration" type="number" min="0" max="600" placeholder="15" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
+          <label class="text-xs font-semibold text-slate-600 sm:col-span-2">Catatan / refleksi<textarea id="qreadNotes" rows="2" placeholder="Contoh: ayat yang perlu diulang, pelajaran yang didapat..." class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-normal"></textarea></label>
+          <div class="sm:col-span-2 flex justify-end"><button type="submit" class="rounded-xl bg-emerald-700 text-white px-4 py-2 text-sm font-semibold">Simpan catatan Al-Qur’an</button></div>
+        </form>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3"><div class="flex items-center justify-between"><h3 class="font-bold text-sm">Riwayat sholat</h3><span id="prayerHistoryCount" class="text-xs text-slate-500">0 hari</span></div><div id="prayerHistory" class="space-y-2"></div></div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3"><div class="flex items-center justify-between"><h3 class="font-bold text-sm">Riwayat membaca Al-Qur’an</h3><span id="quranReadingCount" class="text-xs text-slate-500">0 catatan</span></div><div id="quranReadingHistory" class="space-y-2"></div></div>
+    </section>
+
+    <!-- TAB 5: TRACKING & JADWAL OLAHRAGA -->
+    <section id="tab-workout" class="hidden space-y-4">
+      <div class="rounded-2xl bg-gradient-to-br from-sky-700 to-indigo-700 text-white p-5">
+        <p class="text-xs text-sky-100">KEBUGARAN PRIBADI</p>
+        <h2 class="text-xl font-bold mt-1">Latihan teratur, bertahap, dan tercatat.</h2>
+        <p class="text-sm text-sky-100 mt-1">Program contoh: 3 sesi kekuatan, 2 sesi kardio ringan/mobilitas, dan 2 hari pemulihan.</p>
+        <div class="grid grid-cols-3 gap-2 mt-4">
+          <div class="bg-white/10 rounded-xl p-3"><div class="text-xs text-sky-100">Sesi minggu ini</div><div id="workoutWeekCount" class="text-2xl font-bold">0</div></div>
+          <div class="bg-white/10 rounded-xl p-3"><div class="text-xs text-sky-100">Total menit</div><div id="workoutWeekMinutes" class="text-2xl font-bold">0</div></div>
+          <div class="bg-white/10 rounded-xl p-3"><div class="text-xs text-sky-100">Rata-rata RPE</div><div id="workoutWeekRpe" class="text-2xl font-bold">—</div></div>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-sm">Jadwal latihan mingguan</h3><span class="text-xs text-slate-500">Ubah hari, jenis, dan rincian latihan sesuai kebutuhan</span></div>
+        <div id="workoutPlanEditor" class="space-y-3"></div>
+        <div class="flex flex-wrap gap-2"><button id="saveWorkoutPlan" type="button" class="rounded-xl bg-sky-700 text-white px-4 py-2 text-sm font-semibold">Simpan jadwal mingguan</button><button id="resetWorkoutPlan" type="button" class="rounded-xl border border-slate-300 text-slate-700 px-4 py-2 text-sm font-semibold">Kembalikan jadwal awal</button></div>
+        <p class="text-xs text-slate-500">Mulai dengan intensitas ringan–sedang. Sisakan 5–10 menit pemanasan dan pendinginan. Hentikan latihan jika muncul nyeri dada, pusing berat, sesak tidak biasa, atau gejala mengkhawatirkan.</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+        <h3 class="font-bold text-sm">Catat sesi olahraga</h3>
+        <form id="workoutLogForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="text-xs font-semibold text-slate-600">Tanggal<input id="workoutDate" type="date" required class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
+          <label class="text-xs font-semibold text-slate-600">Jenis latihan<select id="workoutType" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"><option>Kekuatan tubuh atas</option><option>Kekuatan tubuh bawah</option><option>Full body</option><option>Bersepeda</option><option>Jalan cepat</option><option>Mobilitas / peregangan</option><option>Karate / teknik</option><option>Lainnya</option></select></label>
+          <label class="text-xs font-semibold text-slate-600">Durasi (menit)<input id="workoutDuration" type="number" min="1" max="300" required placeholder="25" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
+          <label class="text-xs font-semibold text-slate-600">Intensitas (RPE 1–10)<select id="workoutRpe" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"><option value="3">3 — Ringan</option><option value="4">4</option><option value="5" selected>5 — Sedang</option><option value="6">6</option><option value="7">7 — Berat</option><option value="8">8</option><option value="9">9 — Sangat berat</option><option value="10">10 — Maksimal</option></select></label>
+          <label class="text-xs font-semibold text-slate-600 sm:col-span-2">Aktivitas / catatan<textarea id="workoutNotes" rows="2" placeholder="Contoh: squat 3×10, row resistance band 3×12..." class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea></label>
+          <div class="sm:col-span-2 flex justify-end"><button type="submit" class="rounded-xl bg-sky-700 text-white px-4 py-2 text-sm font-semibold">Simpan catatan olahraga</button></div>
+        </form>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between"><h3 class="font-bold text-sm">Riwayat olahraga</h3><span id="workoutLogCount" class="text-xs text-slate-500">0 catatan</span></div>
+        <div id="workoutHistory" class="space-y-2"></div>
+      </div>
     </section>
   </main>
 
@@ -305,6 +430,8 @@
         <button id="btnSaveSyncConfig" type="button" class="px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl">Simpan Pengaturan</button>
         <button id="btnPushSheets" type="button" class="px-3.5 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl border border-indigo-200">Kirim ke Sheets</button>
         <button id="btnPullSheets" type="button" class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">Tarik dari Sheets</button>
+        <button id="btnImportJson" type="button" class="px-3.5 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl">Pulihkan Backup JSON</button>
+        <input id="inputImportJson" type="file" accept="application/json,.json" class="hidden">
         <button id="btnExportJson" type="button" class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">Unduh Backup JSON</button>
       </div>
 
@@ -314,7 +441,7 @@
           <button id="btnCopyAppsScript" type="button" class="px-2.5 py-1 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200">Salin Kode</button>
         </div>
         <pre id="appsScriptCodeBox" class="text-[11px] bg-slate-900 text-emerald-300 p-3 rounded-xl overflow-x-auto max-h-48 leading-relaxed"></pre>
-        <p class="text-[11px] text-slate-500">Langkah: Buka Google Sheets → Extensions → Apps Script → tempel kode di atas → Deploy → New deployment → Web app → Who has access: <strong>Anyone</strong> → salin URL-nya ke kolom di atas.</p>
+        <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">Catatan keamanan: Web App dengan akses Anyone dapat diakses siapa pun yang memperoleh URL. URL bukan autentikasi yang kuat. Untuk data personal, utamakan backup JSON; aktifkan Sheets hanya jika memahami risiko berbagi URL.</p>
       </div>
     </div>
   </div>
@@ -334,6 +461,7 @@
             <option value="arab">Bahasa Arab</option>
             <option value="quran">Al-Qur'an Juz 1–30</option>
             <option value="juz30">Kuis Juz 30</option>
+            <option value="tajwid">Ilmu Tajwid</option>
           </select>
         </div>
         <div>
@@ -417,39 +545,6 @@
       const ARAB_LESSONS = [{"id": "dl1_1", "jilid": 1, "dars": "Dars 1–2", "title": "Isim Isyarah Dekat & Jauh (هَذَا / ذَلِكَ) + Kata Tanya (مَا / مَنْ)", "summary": "Mengenal kata tunjuk tunggal mudzakkar untuk benda berakal dan tidak berakal serta kalimat tanya dasar.", "points": [{"label": "هَذَا (Ini) & ذَلِكَ (Itu)", "detail": "Digunakan untuk kata benda tunggal laki-laki (mudzakkar).", "example": "هَذَا بَيْتٌ (Ini rumah) • ذَلِكَ مَسْجِدٌ (Itu masjid)"}, {"label": "مَا (Apa) & مَنْ (Siapa)", "detail": "مَا untuk benda/non-akal, مَنْ untuk manusia/berakal.", "example": "مَا هَذَا؟ هَذَا قَلَمٌ • مَنْ هَذَا؟ هَذَا طَالِبٌ"}]}, {"id": "dl1_2", "jilid": 1, "dars": "Dars 3", "title": "Nakirah vs Ma'rifah (اَلْ), Huruf Qamariyah & Syamsiyah", "summary": "Membedakan kata benda umum (tanwin) dengan kata benda tertentu (berawalan ال) serta kaidah bacaan ال.", "points": [{"label": "Tanwin vs اَلْ", "detail": "Kata yang memakai ال tidak boleh bertanwin di akhirnya.", "example": "بَيْتٌ (sebuah rumah) → اَلْبَيْتُ (rumah itu)"}, {"label": "Qamariyah & Syamsiyah", "detail": "Pada huruf Syamsiyah, lam sukun melebur ke huruf berikutnya (tasydid).", "example": "اَلْقَمَرُ (dibaca al-qamaru) • اَلشَّمْسُ (dibaca asy-syamsu)"}]}, {"id": "dl1_3", "jilid": 1, "dars": "Dars 4–5", "title": "Harf Jar (فِي / عَلَى / مِنْ / إِلَى) & Idhafah (Sandaran)", "summary": "Pengaruh huruf jar terhadap harakat akhir kata (kasrah) dan cara menggabungkan dua kata untuk kepemilikan.", "points": [{"label": "Jar wa Majrur", "detail": "Isim setelah فِي, عَلَى, مِنْ, إِلَى wajib berharakat kasrah.", "example": "فِي الْغُرْفَةِ (di dalam kamar) • عَلَى الْمَكْتَبِ (di atas meja)"}, {"label": "Idhafah (Mudhaf + Mudhaf Ilaih)", "detail": "Kata pertama (Mudhaf) tanpa ال dan tanpa tanwin; kata kedua kasrah.", "example": "كِتَابُ مُحَمَّدٍ (bukunya Muhammad) • بَابُ الْمَسْجِدِ (pintu masjid)"}]}, {"id": "dl1_4", "jilid": 1, "dars": "Dars 6–10", "title": "Muannats (هَذِهِ / تِلْكَ), Dhamir Muttashil & Zharaf", "summary": "Mengenal kata benda perempuan (Ta Marbuthah), kata ganti kepemilikan yang menempel, dan keterangan tempat.", "points": [{"label": "Muannats", "detail": "Menggunakan هَذِهِ (ini) dan تِلْكَ (itu), umumnya diakhiri ة.", "example": "هَذِهِ سَيَّارَةٌ • تِلْكَ مَدْرَسَةٌ"}, {"label": "Dhamir Muttashil", "detail": "Akhiran ـي (ku), ـكَ/ـكِ (mu), ـهُ/ـهَا (nya).", "example": "كِتَابِي (bukuku) • بَيْتُهُ (rumahnya) • أَمَامَ / خَلْفَ (di depan/belakang)"}]}, {"id": "dl1_5", "jilid": 1, "dars": "Dars 11–23", "title": "Na'at–Man'ut, Isim Maushul, Jamak & Mamnu' minash-Sharf", "summary": "Kata sifat mengikuti kata yang disifati, bentuk jamak (Salim & Taksir), bilangan 1–10, dan isim yang tidak bertanwin.", "points": [{"label": "Na'at–Man'ut", "detail": "Sifat mengikuti benda dalam jenis, jumlah, ma'rifah/nakirah, dan i'rab.", "example": "طَالِبٌ جَدِيدٌ • الطَّالِبُ الْجَدِيدُ"}, {"label": "Jamak & Mamnu' minash-Sharf", "detail": "Jamak Mudzakkar (ـونَ), Muannats (ـاتٌ), Taksir (طُلَّابٌ); nama perempuan/pola khusus tanpa tanwin.", "example": "زَيْنَبُ، مَسَاجِدُ (tidak ditanwin, kasrah diganti fathah saat majrur)"}]}, {"id": "dl2_1", "jilid": 2, "dars": "Dars 1–5", "title": "إِنَّ & Saudaranya, لَيْسَ (Bukan) & Jumlah Fi'liyyah", "summary": "Mengenal huruf penegas إِنَّ yang menashabkan subjek, kata sangkal لَيْسَ, dan kalimat berawalan Fi'il Madhi.", "points": [{"label": "إِنَّ (Sesungguhnya) & لَعَلَّ (Semoga)", "detail": "Isim setelah إِنَّ berharakat fathah (manshub), khabarnya tetap dhammah.", "example": "إِنَّ اللهَ غَفُورٌ (Sesungguhnya Allah Maha Pengampun)"}, {"label": "لَيْسَ (Bukan/Tidak)", "detail": "Masuk ke kalimat nominal dan menashabkan khabarnya (atau memakai بِـ).", "example": "لَيْسَ الْبَيْتُ كَبِيرًا / لَيْسَ بِكَبِيرٍ"}]}, {"id": "dl2_2", "jilid": 2, "dars": "Dars 6–14", "title": "Fi'il Madhi (Semua Dhamir), Fi'il Mudhari' & Fi'il Amr", "summary": "Konjugasi lengkap kata kerja lampau, sedang/akan terjadi, serta kata kerja perintah untuk laki-laki, perempuan, dan jamak.", "points": [{"label": "Fi'il Mudhari'", "detail": "Berawal ي/ت/أ/ن, akhir dhammah (marfu') jika tanpa amil.", "example": "يَذْهَبُ (dia lk pergi) • تَذْهَبِينَ (kamu pr pergi) • نَذْهَبُ (kami pergi)"}, {"label": "Fi'il Amr", "detail": "Dibentuk dari mudhari' dengan membuang huruf mudhara'ah.", "example": "اِجْلِسْ (duduklah!) • اُكْتُبُوا (tulislah kalian!)"}]}, {"id": "dl2_3", "jilid": 2, "dars": "Dars 15–22", "title": "Amil Nashab (أَنْ / لَنْ) & Amil Jazm (لَمْ / لَا النَّاهِيَة)", "summary": "Perubahan akhiran Fi'il Mudhari' menjadi fathah (manshub) atau sukun/buang nun (majzum), serta bilangan 11–100.", "points": [{"label": "Manshub (Fathah)", "detail": "Setelah أَنْ (hendak), لَنْ (tidak akan pernah), كَيْ (agar).", "example": "أُرِيدُ أَنْ أَدْرُسَ • لَنْ أَخْرُجَ"}, {"label": "Majzum (Sukun)", "detail": "Setelah لَمْ (belum/tidak lampau) dan لَا النَّاهِيَة (jangan).", "example": "لَمْ يَذْهَبْ (dia belum pergi) • لَا تَجْلِسْ (jangan duduk!)"}]}, {"id": "dl2_4", "jilid": 2, "dars": "Dars 23–31", "title": "Fi'il Mu'tall (Mitsal, Ajwaf, Naqish) & Bilangan 11–100", "summary": "Kata kerja yang mengandung huruf illat (ا، و، ي) dan kaidah penulisan angka belasan hingga ratusan.", "points": [{"label": "Mitsal, Ajwaf, Naqish", "detail": "Huruf illat di awal (وَجَدَ), tengah (قَالَ), atau akhir (دَعَا).", "example": "قَالَ → يَقُولُ → قُلْ (Katakanlah!)"}, {"label": "Bilangan 11–99", "detail": "Benda setelah angka 11–99 berbentuk mufrad manshub (fathah tanwin).", "example": "عِشْرُونَ طَالِبًا (20 siswa)"}]}, {"id": "dl3_1", "jilid": 3, "dars": "Dars 1–8", "title": "Mu'rab & Mabni, Al-Af'al al-Khamsah & Fi'il Majhul (Pasif)", "summary": "Membedakan kata yang berubah akhirnya dengan yang tetap, lima pola fi'il, dan kalimat pasif (Na'ibul Fa'il).", "points": [{"label": "Fi'il Majhul (Pasif)", "detail": "Madhi: dhammah awal + kasrah sebelum akhir; Mudhari': dhammah awal + fathah sebelum akhir.", "example": "كُتِبَ الدَّرْسُ (Pelajaran itu telah ditulis) • يُفْتَحُ الْبَابُ"}, {"label": "Al-Af'al al-Khamsah", "detail": "Fi'il mudhari' berakhiran انِ / ونَ / ينَ; marfu' dengan tetapnya Nun, manshub/majzum dengan buang Nun.", "example": "يَكْتُبُونَ → لَمْ يَكْتُبُوا"}]}, {"id": "dl3_2", "jilid": 3, "dars": "Dars 9–18", "title": "Isim Fa'il, Isim Maf'ul, Isim Tafdhil & Mashdar", "summary": "Pembentukan kata benda pelaku, objek, tingkat perbandingan (lebih/paling), dan kata benda abstrak (mashdar).", "points": [{"label": "Isim Fa'il & Maf'ul", "detail": "Pola فَاعِلٌ (pelaku) dan مَفْعُولٌ (yang dikenai pekerjaan).", "example": "كَاتِبٌ (penulis) • مَكْتُوبٌ (yang ditulis)"}, {"label": "Isim Tafdhil", "detail": "Pola أَفْعَلُ untuk menyatakan 'lebih ...' atau 'paling ...'.", "example": "أَكْبَرُ (lebih/paling besar) • أَحْسَنُ (lebih/paling baik)"}]}, {"id": "dl3_3", "jilid": 3, "dars": "Dars 19–27", "title": "Hal (Keadaan), Tamyiz, Istitsna' (إِلَّا) & Munada (يَا)", "summary": "Struktur keterangan keadaan pelaku, penjelas jenis/ukuran, pengecualian, dan kaidah memanggil.", "points": [{"label": "Hal & Tamyiz", "detail": "Keduanya berharakat fathah (manshub) dan berbentuk nakirah.", "example": "جَاءَ الطَّالِبُ رَاكِبًا (Hal) • اِشْتَرَيْتُ كِيلُو تُفَّاحًا (Tamyiz)"}, {"label": "Istitsna' & Munada", "detail": "Pengecualian dengan إِلَّا; panggilan يَا + mudhaf berharakat fathah.", "example": "حَضَرَ الطُّلَّابُ إِلَّا زَيْدًا • يَا عَبْدَ اللهِ"}]}, {"id": "dl3_4", "jilid": 3, "dars": "Dars 28–34", "title": "Adawat Syarat (إِنْ / مَنْ / إِذَا / لَوْ) & Maf'ul Mutlaq", "summary": "Kalimat bersyarat yang menjazmkan dua fi'il sekaligus dan penekanan makna melalui mashdar.", "points": [{"label": "Syarat & Jawab", "detail": "إِنْ dan مَنْ menjazmkan fi'il syarat dan jawab syarat.", "example": "إِنْ تَجْتَهِدْ تَنْجَحْ (Jika kamu bersungguh-sungguh, kamu berhasil)"}, {"label": "Maf'ul Mutlaq", "detail": "Mashdar yang disebut setelah fi'ilnya untuk penegasan.", "example": "فَهِمْتُ الدَّرْسَ فَهْمًا جَيِّدًا"}]}, {"id": "dl4_1", "jilid": 4, "dars": "Jilid 4 Bagian 1", "title": "Wazan Tsulatsi Mazid (Fi'il Tambahan 1–3 Huruf)", "summary": "Pendalaman 10 wazan utama kata kerja turunan (أَفْعَلَ، فَعَّلَ، فَاعَلَ، تَفَعَّلَ، اِسْتَفْعَلَ، dll) dan perubahan maknanya.", "points": [{"label": "Mazid 1 Huruf", "detail": "أَفْعَلَ (membuat jadi), فَعَّلَ (intensif/bertahap), فَاعَلَ (saling).", "example": "أَنْزَلَ (menurunkan) • عَلَّمَ (mengajarkan) • جَاهَدَ (bersungguh-sungguh)"}, {"label": "Mazid 2 & 3 Huruf", "detail": "تَفَعَّلَ (refleksif), اِنْفَعَلَ (ter-), اِسْتَفْعَلَ (meminta/menganggap).", "example": "اِسْتَغْفَرَ (memohon ampun) • اِنْفَطَرَتْ (terbelah)"}]}, {"id": "dl4_2", "jilid": 4, "dars": "Jilid 4 Bagian 2", "title": "Tawabi': Taukid, Badal, 'Athaf & Na'at Sababi", "summary": "Empat jenis kata pengikut (Tawabi') dalam kalimat kompleks bahasa Arab klasik dan Al-Qur'an.", "points": [{"label": "Taukid & Badal", "detail": "Taukid (كُلُّهُمْ, نَفْسُهُ) menegaskan; Badal menggantikan/merinci kata sebelumnya.", "example": "جَاءَ الطُّلَّابُ كُلُّهُمْ • أَخُوكَ مُحَمَّدٌ"}, {"label": "'Athaf", "detail": "Mengikuti i'rab kata sebelumnya melalui huruf وَ، فَ، ثُمَّ، أَوْ، بَلْ.", "example": "خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ"}]}, {"id": "dl4_3", "jilid": 4, "dars": "Jilid 4 Bagian 3", "title": "I'lal, Idgham & Aplikasi I'rab Ayat Al-Qur'an", "summary": "Kaidah perubahan bunyi huruf illat (I'lal), peleburan huruf kembar (Idgham), dan praktik membedah i'rab ayat Al-Qur'an.", "points": [{"label": "Idgham & Mudha'af", "detail": "Dua huruf sejenis yang berurutan dilebur dengan tasydid.", "example": "مَدَّ (asalnya مَدَدَ) • ظَنَّ (asalnya ظَنَنَ)"}, {"label": "Bedah I'rab Ayat", "detail": "Menggabungkan seluruh kaidah Jilid 1–4 pada ayat Al-Qur'an.", "example": "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ (إِنَّ + نَا isimnya; أَعْطَيْنَا khabar jumlah fi'liyyah)"}]}];
       const APPS_SCRIPT_CODE = "function doGet(e) {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var sheet = ss.getSheetByName(\"SyncData\");\n  if (!sheet) {\n    return ContentService.createTextOutput(JSON.stringify({ status: \"empty\" }))\n      .setMimeType(ContentService.MimeType.JSON);\n  }\n  var val = sheet.getRange(\"A1\").getValue();\n  if (!val) {\n    return ContentService.createTextOutput(JSON.stringify({ status: \"empty\" }))\n      .setMimeType(ContentService.MimeType.JSON);\n  }\n  return ContentService.createTextOutput(val)\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction doPost(e) {\n  try {\n    var raw = e.postData.contents;\n    var data = JSON.parse(raw);\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n\n    // 1. Simpan JSON lengkap di sheet tersembunyi/khusus SyncData\n    var syncSheet = ss.getSheetByName(\"SyncData\");\n    if (!syncSheet) {\n      syncSheet = ss.insertSheet(\"SyncData\");\n    }\n    syncSheet.getRange(\"A1\").setValue(raw);\n    syncSheet.getRange(\"A2\").setValue(new Date());\n\n    // 2. Perbarui ringkasan yang mudah dibaca manusia di sheet Ringkasan_Hafalan\n    var sumSheet = ss.getSheetByName(\"Ringkasan_Hafalan\");\n    if (!sumSheet) {\n      sumSheet = ss.insertSheet(\"Ringkasan_Hafalan\");\n    }\n    sumSheet.clearContents();\n    sumSheet.appendRow([\"No\", \"Nama Surat\", \"Status\", \"Ayat Terhafal\", \"Total Ayat\", \"Muraja'ah (x)\", \"Terakhir Diperbarui\"]);\n\n    var rows = [];\n    if (data.surahs && data.metaSurahs) {\n      for (var i = 0; i < data.metaSurahs.length; i++) {\n        var m = data.metaSurahs[i];\n        var st = data.surahs[m.no] || { memorizedVerses: 0, status: \"belum\", murajaahCount: 0 };\n        if (st.memorizedVerses > 0 || st.status !== \"belum\" || st.murajaahCount > 0) {\n          rows.push([m.no, m.name, st.status, st.memorizedVerses, m.verses, st.murajaahCount, new Date()]);\n        }\n      }\n    }\n    if (rows.length > 0) {\n      sumSheet.getRange(2, 1, rows.length, 7).setValues(rows);\n    }\n\n    return ContentService.createTextOutput(JSON.stringify({ status: \"ok\", updated: rows.length }))\n      .setMimeType(ContentService.MimeType.JSON);\n  } catch (err) {\n    return ContentService.createTextOutput(JSON.stringify({ status: \"error\", message: err.toString() }))\n      .setMimeType(ContentService.MimeType.JSON);\n  }\n}";
 
-      const SCHEDULE_30 = [
-        { day: 1, date: "Sel, 8 Des", juz: "An-Naba' (1–20)", arab: "Isim, Fi'il, Harf", china: "Review Pinyin & 4 Nada", friday: false },
-        { day: 2, date: "Rab, 9 Des", juz: "An-Naba' (21–40)", arab: "Dhamir (Kata Ganti)", china: "Angka 1–100 & Nada 一/不", friday: false },
-        { day: 3, date: "Kam, 10 Des", juz: "An-Nazi'at (1–26)", arab: "Isim Isyarah & Kosakata", china: "Perkenalan diri (是, 的)", friday: false },
-        { day: 4, date: "Jum, 11 Des", juz: "Muraja'ah H1–H3 (Tanpa hafalan baru)", arab: "Review Dhamir & Isyarah", china: "Shadowing audio Modul 1.1", friday: true },
-        { day: 5, date: "Sab, 12 Des", juz: "An-Nazi'at (27–46)", arab: "Mudzakkar & Muannats", china: "Hari, tanggal & bulan", friday: false },
-        { day: 6, date: "Min, 13 Des", juz: "'Abasa (1–42)", arab: "Mufrad, Mutsanna, Jamak", china: "Kata kerja harian", friday: false },
-        { day: 7, date: "Sen, 14 Des", juz: "At-Takwir (1–29)", arab: "Jumlah Ismiyyah", china: "Pola kalimat S + V + O", friday: false },
-        { day: 8, date: "Sel, 15 Des", juz: "Al-Infithar (1–19)", arab: "Harf Jar (في, على, من, إلى)", china: "Kalimat tanya (吗, 什么)", friday: false },
-        { day: 9, date: "Rab, 16 Des", juz: "Al-Mutaffifin (1–18)", arab: "Kosakata Kiamat & Balasan", china: "Tulis 10 Hanzi dasar", friday: false },
-        { day: 10, date: "Kam, 17 Des", juz: "Al-Mutaffifin (19–36)", arab: "Latihan 10 kalimat Ismiyyah", china: "Flashcard 30 kata baru", friday: false },
-        { day: 11, date: "Jum, 18 Des", juz: "Muraja'ah H5–H10 (Tanpa hafalan baru)", arab: "Review Kosakata & Harf Jar", china: "Tes baca Pinyin & nada", friday: true },
-        { day: 12, date: "Sab, 19 Des", juz: "Al-Insyiqaq (1–25)", arab: "Fi'il Madhi (Lampau)", china: "Kosakata keluarga", friday: false },
-        { day: 13, date: "Min, 20 Des", juz: "Al-Buruj (1–22)", arab: "Fi'il Mudhari' (Sekarang)", china: "Penggunaan 在 & 有", friday: false },
-        { day: 14, date: "Sen, 21 Des", juz: "At-Tariq & Al-A'la", arab: "Fi'il Amr (Perintah)", china: "Dialog belanja & harga", friday: false },
-        { day: 15, date: "Sel, 22 Des", juz: "Al-Ghasyiyah (1–26)", arab: "Jumlah Fi'liyyah", china: "Dialog di restoran", friday: false },
-        { day: 16, date: "Rab, 23 Des", juz: "Al-Fajr (1–30)", arab: "Kosakata Alam & Ciptaan", china: "Dialog transportasi & arah", friday: false },
-        { day: 17, date: "Kam, 24 Des", juz: "Al-Balad (1–20)", arab: "Terjemah 5 ayat pilihan", china: "10 Hanzi + 5 kalimat", friday: false },
-        { day: 18, date: "Jum, 25 Des", juz: "Muraja'ah H12–H17 (Tanpa hafalan baru)", arab: "Review Madhi, Mudhari', Amr", china: "Roleplay belanja/restoran", friday: true },
-        { day: 19, date: "Sab, 26 Des", juz: "Asy-Syams & Al-Lail", arab: "Isim Maushul (الذي, التي)", china: "Ekspresi waktu (kemarin–besok)", friday: false },
-        { day: 20, date: "Min, 27 Des", juz: "Ad-Dhuha & Al-Insyirah", arab: "Huruf Athaf (و, ف, ثم)", china: "Video pendek + shadowing", friday: false },
-        { day: 21, date: "Sen, 28 Des", juz: "At-Tin & Al-'Alaq", arab: "Idhafah (Kata Majemuk)", china: "Kalimat sopan (请, 可以)", friday: false },
-        { day: 22, date: "Sel, 29 Des", juz: "Al-Qadr, Al-Bayyinah, Az-Zalzalah", arab: "Na'at–Man'ut (Kata Sifat)", china: "Cerita aktivitas harian", friday: false },
-        { day: 23, date: "Rab, 30 Des", juz: "Al-'Adiyat, Al-Qari'ah, At-Takatsur", arab: "Bedah kosakata surat pendek", china: "Listening percakapan cepat", friday: false },
-        { day: 24, date: "Kam, 31 Des", juz: "Al-'Asr, Al-Humazah, Al-Fil, Quraisy", arab: "Percakapan sapaan dasar", china: "Review 150+ kosakata", friday: false },
-        { day: 25, date: "Jum, 1 Jan", juz: "Muraja'ah H19–H24 (Tanpa hafalan baru)", arab: "Review Idhafah & Na'at", china: "Speaking 3 menit tanpa teks", friday: true },
-        { day: 26, date: "Sab, 2 Jan", juz: "Al-Ma'un s/d An-Nasr", arab: "Pahami arti Al-Fatihah–An-Nas", china: "10 Hanzi + dialog bebas", friday: false },
-        { day: 27, date: "Min, 3 Jan", juz: "Al-Lahab s/d An-Nas", arab: "Listening murottal/ceramah", china: "Shadowing native 10 menit", friday: false },
-        { day: 28, date: "Sen, 4 Jan", juz: "Muraja'ah Blok 1 (An-Naba'–At-Takwir)", arab: "Evaluasi tata bahasa dasar", china: "Tes cerita harian 5 menit", friday: false },
-        { day: 29, date: "Sel, 5 Jan", juz: "Muraja'ah Blok 2 (Al-Infithar–Al-Balad)", arab: "Evaluasi kosakata Juz 30", china: "Review catatan Modul 1.1", friday: false },
-        { day: 30, date: "Rab, 6 Jan", juz: "Muraja'ah Blok 3 + Setoran Juz 30 Penuh", arab: "Rencana Durusullughah 1", china: "Evaluasi 300 kata + Modul 4–5", friday: false }
-      ];
-
       // Populate Juz dropdown 1..30
       const juzSelect = document.getElementById("filterJuz");
       const fcJuzSelect = document.getElementById("filterFcJuz");
@@ -460,17 +555,37 @@
         fcJuzSelect.appendChild(o);
       }
       for (let j = 1; j <= 30; j++) {
-        if (j === 30) continue;
+        
         const opt = document.createElement("option");
         opt.value = String(j);
         opt.textContent = "Juz " + j;
         juzSelect.appendChild(opt);
       }
 
+
+      const JUZ_STARTS = [
+        [1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],
+        [9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],
+        [29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]
+      ];
+      function juzRangesForSurah(surahNo) {
+        const starts = JUZ_STARTS.map((x, i) => ({ juz: i + 1, surah: x[0], ayah: x[1] }));
+        const idx = SURAHS.findIndex(x => x.no === surahNo);
+        const surah = SURAHS[idx];
+        const previousTotal = SURAHS.slice(0, idx).reduce((n, x) => n + x.verses, 0);
+        const globalStart = previousTotal + 1, globalEnd = previousTotal + surah.verses;
+        let cursor = 1;
+        const globalStarts = starts.map(x => {
+          const si = SURAHS.findIndex(s => s.no === x.surah);
+          return { juz: x.juz, global: SURAHS.slice(0, si).reduce((n, s) => n + s.verses, 0) + x.ayah };
+        });
+        return globalStarts.filter((x, i) => x.global <= globalEnd && (globalStarts[i+1]?.global || 6237) > globalStart).map(x => x.juz);
+      }
+
       function createDefaultState() {
         const surahs = {};
         SURAHS.forEach((s) => {
-          surahs[s.no] = { memorizedVerses: 0, status: "belum", murajaahCount: 0 };
+          surahs[s.no] = { memorizedVerses: 0, status: "belum", murajaahCount: 0, verseRanges: [] };
         });
         return {
           surahs,
@@ -479,9 +594,19 @@
           lessonsDone: {},
           dailyChecklist: {},
           cycleNumber: 1,
-          cycleStartISO: "2026-12-08",
+          cycleStartISO: todayISO(),
           verseOffset: 0,
-          todaySeedOffset: 0
+          todaySeedOffset: 0,
+          schemaVersion: 5,
+          cardReviews: {},
+          dailyGoals: {},
+          studyLogs: {},
+          cycleHistory: [],
+          murajaahLogs: [],
+          workoutLogs: [],
+          workoutPlan: null,
+          prayerLogs: {},
+          quranReadingLogs: []
         };
       }
 
@@ -491,16 +616,37 @@
           if (!raw) return createDefaultState();
           const p = JSON.parse(raw);
           const def = createDefaultState();
+          Object.keys(p.surahs || {}).forEach(k => { if (!Array.isArray(p.surahs[k].verseRanges)) p.surahs[k].verseRanges = []; });
+          const migratedChecklist = Object.assign({}, p.dailyChecklist || {});
+          const cycleStart = new Date((p.cycleStartISO || todayISO()) + "T00:00:00");
+          Object.keys(migratedChecklist).forEach(key => {
+            if (/^\d+$/.test(key)) {
+              const dayDate = new Date(cycleStart.getTime() + (Number(key)-1)*86400000);
+              const iso = dayDate.getFullYear()+"-"+String(dayDate.getMonth()+1).padStart(2,"0")+"-"+String(dayDate.getDate()).padStart(2,"0");
+              if (migratedChecklist[key] && migratedChecklist[iso] === undefined) migratedChecklist[iso] = migratedChecklist[key];
+              delete migratedChecklist[key];
+            }
+          });
           return {
             surahs: Object.assign(def.surahs, p.surahs || {}),
             customCards: Array.isArray(p.customCards) ? p.customCards : [],
             cardMastery: p.cardMastery || {},
             lessonsDone: p.lessonsDone || {},
-            dailyChecklist: p.dailyChecklist || {},
+            dailyChecklist: migratedChecklist,
             cycleNumber: p.cycleNumber || 1,
-            cycleStartISO: p.cycleStartISO || "2026-12-08",
+            cycleStartISO: p.cycleStartISO || todayISO(),
             verseOffset: p.verseOffset || 0,
-            todaySeedOffset: p.todaySeedOffset || 0
+            todaySeedOffset: p.todaySeedOffset || 0,
+            schemaVersion: 5,
+            cardReviews: p.cardReviews || {},
+            dailyGoals: p.dailyGoals || {},
+            studyLogs: p.studyLogs || {},
+            cycleHistory: Array.isArray(p.cycleHistory) ? p.cycleHistory : [],
+            murajaahLogs: Array.isArray(p.murajaahLogs) ? p.murajaahLogs : [],
+            workoutLogs: Array.isArray(p.workoutLogs) ? p.workoutLogs : [],
+            workoutPlan: p.workoutPlan || null,
+            prayerLogs: p.prayerLogs || {},
+            quranReadingLogs: Array.isArray(p.quranReadingLogs) ? p.quranReadingLogs : []
           };
         } catch (e) {
           return createDefaultState();
@@ -518,7 +664,7 @@
 
       let state = loadState();
       let syncCfg = loadSyncCfg();
-      let activeTab = "tracker";
+      let activeTab = "dashboard";
       let fridayFilter = false;
       let activeDeck = "today";
       let deckOrder = [];
@@ -561,6 +707,8 @@
             body: JSON.stringify(payload)
           });
           if (!res.ok) throw new Error("HTTP " + res.status);
+          const result = await res.json();
+          if (!result || result.status !== "ok") throw new Error((result && result.message) || "Respons sync tidak valid");
           document.getElementById("syncStatusText").textContent = "Tersinkron ✓";
           if (!silent) showToast("Data berhasil dikirim ke Google Sheets!");
         } catch (err) {
@@ -584,19 +732,33 @@
             document.getElementById("syncStatusText").textContent = "Sheets Kosong";
             return;
           }
+          if (!data || typeof data !== "object" || !data.surahs) throw new Error("Struktur data Sheets tidak valid");
           const def = createDefaultState();
-          state = {
-            surahs: Object.assign(def.surahs, data.surahs || {}),
-            customCards: Array.isArray(data.customCards) ? data.customCards : [],
-            cardMastery: data.cardMastery || {},
-            lessonsDone: data.lessonsDone || {},
-            dailyChecklist: data.dailyChecklist || {}
-          };
+          const incoming = Object.assign({}, def, data);
+          incoming.surahs = Object.assign(def.surahs, data.surahs || {});
+          incoming.customCards = Array.isArray(data.customCards) ? data.customCards : [];
+          incoming.cardMastery = data.cardMastery || {};
+          incoming.cardReviews = data.cardReviews || {};
+          incoming.lessonsDone = data.lessonsDone || {};
+          incoming.dailyChecklist = data.dailyChecklist || {};
+          incoming.dailyGoals = data.dailyGoals || {};
+          incoming.studyLogs = data.studyLogs || {};
+          incoming.cycleHistory = Array.isArray(data.cycleHistory) ? data.cycleHistory : [];
+          incoming.murajaahLogs = Array.isArray(data.murajaahLogs) ? data.murajaahLogs : [];
+          incoming.workoutLogs = Array.isArray(data.workoutLogs) ? data.workoutLogs : [];
+          incoming.workoutPlan = data.workoutPlan || null;
+          incoming.prayerLogs = data.prayerLogs || {};
+          incoming.quranReadingLogs = Array.isArray(data.quranReadingLogs) ? data.quranReadingLogs : [];
+          incoming.cycleNumber = Number(data.cycleNumber) || 1;
+          incoming.cycleStartISO = /^\d{4}-\d{2}-\d{2}$/.test(data.cycleStartISO || "") ? data.cycleStartISO : def.cycleStartISO;
+          incoming.verseOffset = Number(data.verseOffset) || 0;
+          incoming.todaySeedOffset = Number(data.todaySeedOffset) || 0;
+          state = incoming;
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           renderTracker();
           rebuildDeckOrder(false);
           renderArabicLessons();
-          renderSchedule();
+          renderSchedule(); renderDashboard(); renderWorkout(); renderIbadah();
           document.getElementById("syncStatusText").textContent = "Tersinkron ✓";
           showToast("Data berhasil ditarik dari Google Sheets!");
         } catch (err) {
@@ -608,7 +770,7 @@
       // ---- TABS ----
       function switchTab(tabName) {
         activeTab = tabName;
-        ["tracker", "flashcard", "arabic", "schedule"].forEach((name) => {
+        ["dashboard", "tracker", "flashcard", "arabic", "schedule", "workout", "ibadah"].forEach((name) => {
           document.getElementById("tab-" + name).classList.toggle("hidden", name !== tabName);
         });
         document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -647,7 +809,7 @@
         const filtered = SURAHS.filter((s) => {
           const st = state.surahs[s.no];
           if (fridayFilter && st.status === "belum" && st.memorizedVerses === 0) return false;
-          if (juzVal !== "all" && String(s.juz) !== juzVal) return false;
+          if (juzVal !== "all" && !juzRangesForSurah(s.no).includes(Number(juzVal))) return false;
           if (statusVal !== "all" && st.status !== statusVal) return false;
           if (search && !s.name.toLowerCase().includes(search) && !s.meaning.toLowerCase().includes(search) && String(s.no) !== search) return false;
           return true;
@@ -696,6 +858,11 @@
                   <div class="bg-emerald-500 h-1.5 rounded-full transition-all" style="width: ${sPct}%"></div>
                 </div>
               </div>
+              <div class="rounded-lg bg-slate-50 border border-slate-100 p-2 space-y-1.5">
+                <p class="text-[11px] font-semibold text-slate-600">Catat rentang ayat yang sudah dihafal</p>
+                <div class="flex items-center gap-2"><input aria-label="Ayat awal" type="number" min="1" max="${s.verses}" class="range-start w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs" placeholder="Dari"><span class="text-xs text-slate-400">s/d</span><input aria-label="Ayat akhir" type="number" min="1" max="${s.verses}" class="range-end w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs" placeholder="Sampai"><button type="button" data-action="range" data-no="${s.no}" class="surah-action rounded-lg bg-indigo-600 text-white px-2.5 py-1.5 text-xs font-semibold">Simpan rentang</button></div>
+                <p class="text-[10px] text-slate-500">Rentang eksplisit: ${(st.verseRanges || []).map(r => r.start + '–' + r.end).join(', ') || 'belum dicatat'} • Total ayat terhitung: ${st.memorizedVerses}</p>
+              </div>
               <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-action="dec" data-no="${s.no}" class="surah-action px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">-1</button>
@@ -718,7 +885,20 @@
         const st = state.surahs[no];
         if (!surah || !st) return;
 
-        if (action === "inc") {
+        if (action === "range") {
+          const card = btn.closest(".bg-white");
+          const start = Number(card.querySelector(".range-start").value);
+          const end = Number(card.querySelector(".range-end").value);
+          if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || end < start || end > surah.verses) { showToast("Rentang ayat tidak valid."); return; }
+          const ranges = (st.verseRanges || []).concat([{ start, end, updatedAt: new Date().toISOString() }]).sort((a,b) => a.start-b.start);
+          const merged = [];
+          ranges.forEach(r => { const last = merged[merged.length-1]; if (last && r.start <= last.end + 1) last.end = Math.max(last.end, r.end); else merged.push({ start:r.start, end:r.end }); });
+          st.verseRanges = merged;
+          st.memorizedVerses = Math.max(Number(st.memorizedVerses || 0), merged.reduce((n,r) => n + r.end-r.start+1, 0));
+          st.status = st.memorizedVerses >= surah.verses ? "hafal" : st.memorizedVerses ? "proses" : "belum";
+          state.murajaahLogs = state.murajaahLogs || [];
+          saveState(); renderTracker(); renderDashboard(); showToast("Rentang ayat " + start + "–" + end + " tersimpan."); return;
+        } else if (action === "inc") {
           st.memorizedVerses = Math.min(surah.verses, st.memorizedVerses + 1);
           st.status = st.memorizedVerses >= surah.verses ? "hafal" : "proses";
         } else if (action === "dec") {
@@ -731,10 +911,12 @@
           showToast(surah.name + " ditandai hafal penuh!");
         } else if (action === "murajaah") {
           st.murajaahCount = (st.murajaahCount || 0) + 1;
+          state.murajaahLogs = state.murajaahLogs || [];
+          state.murajaahLogs.unshift({ surahNo: no, surahName: surah.name, createdAt: new Date().toISOString(), memorizedVerses: st.memorizedVerses });
           showToast("Muraja'ah " + surah.name + " (" + st.murajaahCount + "x)");
         }
         saveState();
-        renderTracker();
+        renderTracker(); renderDashboard();
       });
 
       document.getElementById("surahList").addEventListener("change", (e) => {
@@ -747,7 +929,7 @@
         if ((st.status === "hafal" || st.status === "mutqin") && st.memorizedVerses < surah.verses) st.memorizedVerses = surah.verses;
         else if (st.status === "belum") st.memorizedVerses = 0;
         saveState();
-        renderTracker();
+        renderTracker(); renderDashboard();
       });
 
       document.getElementById("searchSurah").addEventListener("input", renderTracker);
@@ -765,8 +947,10 @@
       });
 
       // ---- FLASHCARD (600+ KATA) ----
+      const TAJWID_CARDS = [{"id": "tj_001", "deck": "tajwid", "lang": "ar-SA", "front": "Apa yang dimaksud ilmu tajwid?", "sub": "Ilmu Tajwid", "back": "Ilmu untuk membaca Al-Qur’an dengan benar sesuai makhraj dan sifat huruf serta hukum bacaannya.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_002", "deck": "tajwid", "lang": "ar-SA", "front": "Apa tujuan mempelajari makharijul huruf?", "sub": "Ilmu Tajwid", "back": "Mengetahui tempat keluarnya huruf agar bunyi tiap huruf terbedakan dengan tepat.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_003", "deck": "tajwid", "lang": "ar-SA", "front": "Berapa makhraj umum huruf hijaiyah?", "sub": "Ilmu Tajwid", "back": "Lima: al-jauf, al-halq, al-lisan, asy-syafatan, dan al-khaisyum.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_004", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu al-jauf?", "sub": "Ilmu Tajwid", "back": "Rongga mulut dan tenggorokan; tempat keluarnya huruf mad ا و ي.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_005", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu al-halq?", "sub": "Ilmu Tajwid", "back": "Tenggorokan; makhraj ء ه ع ح غ خ.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_006", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu al-lisan?", "sub": "Ilmu Tajwid", "back": "Lidah; tempat keluarnya sebagian besar huruf hijaiyah.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_007", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu asy-syafatan?", "sub": "Ilmu Tajwid", "back": "Dua bibir; makhraj ف ب م و bukan mad.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_008", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu al-khaisyum?", "sub": "Ilmu Tajwid", "back": "Rongga hidung; tempat keluarnya suara ghunnah.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_009", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti sifat hams?", "sub": "Ilmu Tajwid", "back": "Aliran napas ketika mengucapkan huruf; terkumpul dalam فَحَثَّهُ شَخْصٌ سَكَتْ.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_010", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti sifat jahr?", "sub": "Ilmu Tajwid", "back": "Napas tertahan saat huruf diucapkan; sifat lawan hams.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_011", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti sifat syiddah?", "sub": "Ilmu Tajwid", "back": "Suara tertahan kuat pada makhraj; huruf أَجِدْ قَطٍ بَكَتْ.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_012", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti sifat tawassuth?", "sub": "Ilmu Tajwid", "back": "Suara berada di antara tertahan dan mengalir; لِنْ عُمَرْ.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_013", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti sifat rakhawah?", "sub": "Ilmu Tajwid", "back": "Suara mengalir saat huruf diucapkan; lawan syiddah.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_014", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti isti‘la?", "sub": "Ilmu Tajwid", "back": "Pangkal lidah terangkat; huruf خ ص ض غ ط ق ظ.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_015", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti istifal?", "sub": "Ilmu Tajwid", "back": "Lidah merendah; semua huruf selain huruf isti‘la.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_016", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti ithbaq?", "sub": "Ilmu Tajwid", "back": "Lidah menempel/menutup langit-langit; huruf ص ض ط ظ.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_017", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti infitah?", "sub": "Ilmu Tajwid", "back": "Lidah tidak menutup langit-langit; lawan ithbaq.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_018", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti idzlaq?", "sub": "Ilmu Tajwid", "back": "Huruf ringan/cepat diucapkan; فَرَّ مِنْ لُبٍّ.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_019", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti ishmat?", "sub": "Ilmu Tajwid", "back": "Sifat huruf selain kelompok idzlaq; secara istilah lawan idzlaq.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_020", "deck": "tajwid", "lang": "ar-SA", "front": "Sebutkan huruf safir.", "sub": "Ilmu Tajwid", "back": "ص ز س; menghasilkan suara desis.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_021", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu qalqalah sebagai sifat huruf?", "sub": "Ilmu Tajwid", "back": "Pantulan suara pada ق ط ب ج د ketika sukun.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_022", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti sifat lin?", "sub": "Ilmu Tajwid", "back": "Kelunakan pada وْ atau يْ yang didahului fathah, seperti خَوْف dan بَيْت.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_023", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti inhiraf?", "sub": "Ilmu Tajwid", "back": "Suara menyimpang dari makhraj menuju sisi lidah; terdapat pada ل dan ر.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_024", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti takrir?", "sub": "Ilmu Tajwid", "back": "Getaran ujung lidah pada ر; dijaga agar tidak berlebihan.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_025", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti tafasysyi?", "sub": "Ilmu Tajwid", "back": "Menyebarnya angin/suara di mulut; sifat huruf ش.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_026", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti istithalah?", "sub": "Ilmu Tajwid", "back": "Memanjangnya makhraj sepanjang sisi lidah; sifat ض.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_027", "deck": "tajwid", "lang": "ar-SA", "front": "Huruf apa yang memiliki sifat ghunnah?", "sub": "Ilmu Tajwid", "back": "ن dan م; dengung keluar dari rongga hidung.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_028", "deck": "tajwid", "lang": "ar-SA", "front": "Apa hukum nun sukun/tanwin?", "sub": "Ilmu Tajwid", "back": "Izhar halqi, idgham, iqlab, dan ikhfa haqiqi.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_029", "deck": "tajwid", "lang": "ar-SA", "front": "Apa huruf izhar halqi?", "sub": "Ilmu Tajwid", "back": "ء ه ع ح غ خ; nun/tanwin dibaca jelas.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_030", "deck": "tajwid", "lang": "ar-SA", "front": "Apa huruf idgham bighunnah?", "sub": "Ilmu Tajwid", "back": "ي ن م و; dilebur dengan dengung.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_031", "deck": "tajwid", "lang": "ar-SA", "front": "Apa huruf idgham bila ghunnah?", "sub": "Ilmu Tajwid", "back": "ل dan ر; dilebur tanpa dengung.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_032", "deck": "tajwid", "lang": "ar-SA", "front": "Apa huruf iqlab?", "sub": "Ilmu Tajwid", "back": "ب; nun sukun/tanwin berubah menjadi mim samar disertai dengung.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_033", "deck": "tajwid", "lang": "ar-SA", "front": "Apa huruf ikhfa haqiqi?", "sub": "Ilmu Tajwid", "back": "ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك; dibaca samar dengan ghunnah.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_034", "deck": "tajwid", "lang": "ar-SA", "front": "Apa hukum mim sukun?", "sub": "Ilmu Tajwid", "back": "Ikhfa syafawi, idgham mimi, dan izhar syafawi.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_035", "deck": "tajwid", "lang": "ar-SA", "front": "Kapan terjadi ikhfa syafawi?", "sub": "Ilmu Tajwid", "back": "مْ bertemu ب; mim dibaca samar dengan dengung.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_036", "deck": "tajwid", "lang": "ar-SA", "front": "Kapan terjadi idgham mimi?", "sub": "Ilmu Tajwid", "back": "مْ bertemu م; dilebur menjadi mim bertasydid dengan ghunnah.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_037", "deck": "tajwid", "lang": "ar-SA", "front": "Kapan terjadi izhar syafawi?", "sub": "Ilmu Tajwid", "back": "مْ bertemu selain ب dan م; mim dibaca jelas.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_038", "deck": "tajwid", "lang": "ar-SA", "front": "Apa hukum nun dan mim bertasydid?", "sub": "Ilmu Tajwid", "back": "Wajib ghunnah sekitar dua harakat.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_039", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu alif lam qamariyah?", "sub": "Ilmu Tajwid", "back": "ال bertemu huruf qamariyah; lam dibaca jelas.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_040", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu alif lam syamsiyah?", "sub": "Ilmu Tajwid", "back": "ال bertemu huruf syamsiyah; lam tidak dibaca dan huruf berikutnya bertasydid.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_041", "deck": "tajwid", "lang": "ar-SA", "front": "Sebutkan huruf syamsiyah.", "sub": "Ilmu Tajwid", "back": "ت ث د ذ ر ز س ش ص ض ط ظ ل ن.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_042", "deck": "tajwid", "lang": "ar-SA", "front": "Apa hukum ra tafkhim?", "sub": "Ilmu Tajwid", "back": "Ra dibaca tebal pada kondisi utama seperti رَ, رُ, atau رْ didahului fathah/dhammah.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_043", "deck": "tajwid", "lang": "ar-SA", "front": "Apa hukum ra tarqiq?", "sub": "Ilmu Tajwid", "back": "Ra dibaca tipis pada kondisi utama seperti رِ atau رْ didahului kasrah asli.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_044", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad thabi‘i?", "sub": "Ilmu Tajwid", "back": "Mad asli sepanjang dua harakat; huruf mad didahului harakat yang sesuai.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_045", "deck": "tajwid", "lang": "ar-SA", "front": "Apa huruf mad?", "sub": "Ilmu Tajwid", "back": "ا setelah fathah, وْ setelah dhammah, يْ setelah kasrah.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_046", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad wajib muttasil?", "sub": "Ilmu Tajwid", "back": "Huruf mad bertemu hamzah dalam satu kata; umumnya 4–5 harakat dalam riwayat Hafsh.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_047", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad jaiz munfasil?", "sub": "Ilmu Tajwid", "back": "Huruf mad di akhir kata bertemu hamzah di awal kata berikut; umumnya 4–5 harakat dalam pengajaran Hafsh.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_048", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad badal?", "sub": "Ilmu Tajwid", "back": "Hamzah diikuti huruf mad dalam satu kata; dua harakat pada riwayat Hafsh.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_049", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad ‘aridh lissukun?", "sub": "Ilmu Tajwid", "back": "Mad thabi‘i bertemu huruf akhir yang disukunkan karena waqaf; 2, 4, atau 6 harakat.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_050", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad lin saat waqaf?", "sub": "Ilmu Tajwid", "back": "وْ/يْ didahului fathah lalu berhenti; boleh 2, 4, atau 6 harakat.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_051", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad lazim?", "sub": "Ilmu Tajwid", "back": "Huruf mad bertemu sukun asli; dibaca enam harakat.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_052", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad ‘iwadh?", "sub": "Ilmu Tajwid", "back": "Berhenti pada tanwin fathah selain ta marbuthah; diganti mad dua harakat.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_053", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu qalqalah sughra?", "sub": "Ilmu Tajwid", "back": "Huruf ق ط ب ج د sukun di tengah bacaan; pantulan ringan.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_054", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu qalqalah kubra?", "sub": "Ilmu Tajwid", "back": "Huruf qalqalah di akhir bacaan karena waqaf; pantulan lebih kuat.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_055", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu waqaf?", "sub": "Ilmu Tajwid", "back": "Menghentikan suara pada akhir kata sejenak untuk mengambil napas, lalu melanjutkan bacaan.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_056", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu washal?", "sub": "Ilmu Tajwid", "back": "Menyambung bacaan tanpa berhenti.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_057", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu waqaf lazim (م)?", "sub": "Ilmu Tajwid", "back": "Tanda berhenti yang sangat dianjurkan karena menyambung dapat mengubah atau merusak makna.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_058", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti tanda لا pada mushaf?", "sub": "Ilmu Tajwid", "back": "Jangan berhenti pada tempat itu jika tidak ada kebutuhan; lanjutkan bacaan.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_059", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti tanda ج?", "sub": "Ilmu Tajwid", "back": "Waqaf jaiz; boleh berhenti atau meneruskan.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_060", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti tanda قلى?", "sub": "Ilmu Tajwid", "back": "Berhenti lebih utama daripada meneruskan.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_061", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti tanda صلى?", "sub": "Ilmu Tajwid", "back": "Meneruskan bacaan lebih utama, tetapi berhenti diperbolehkan.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_062", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti tanda ۛ ۛ (mu‘anaqah)?", "sub": "Ilmu Tajwid", "back": "Berhenti pada salah satu dari dua tanda berpasangan, bukan pada keduanya.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_063", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti tanda ط?", "sub": "Ilmu Tajwid", "back": "Waqaf mutlaq; berhenti dianjurkan karena makna telah sempurna.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_064", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti tanda ز?", "sub": "Ilmu Tajwid", "back": "Waqaf mujawwaz; boleh berhenti, tetapi menyambung lebih utama.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_065", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu waqaf tam?", "sub": "Ilmu Tajwid", "back": "Berhenti pada kalimat yang maknanya telah sempurna dan tidak terkait kuat dengan sesudahnya.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_066", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu waqaf kafi?", "sub": "Ilmu Tajwid", "back": "Makna sudah cukup, tetapi masih memiliki hubungan makna dengan kalimat sesudahnya.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_067", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu waqaf hasan?", "sub": "Ilmu Tajwid", "back": "Berhenti pada makna yang dapat dipahami, tetapi hubungan lafaz/gramatikalnya masih berlanjut.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_068", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu waqaf qabih?", "sub": "Ilmu Tajwid", "back": "Berhenti pada tempat yang merusak atau belum sempurna makna; dihindari kecuali terpaksa.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_069", "deck": "tajwid", "lang": "ar-SA", "front": "Apa yang dilakukan jika terpaksa berhenti di tempat kurang tepat?", "sub": "Ilmu Tajwid", "back": "Ulangi dari bagian yang sesuai agar hubungan makna kembali utuh.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_070", "deck": "tajwid", "lang": "ar-SA", "front": "Apa prinsip utama memilih tempat waqaf?", "sub": "Ilmu Tajwid", "back": "Perhatikan kesempurnaan makna, hubungan kalimat, tanda mushaf, dan bimbingan guru.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_071", "deck": "tajwid", "lang": "ar-SA", "front": "Apakah semua simbol waqaf sama di setiap mushaf?", "sub": "Ilmu Tajwid", "back": "Tidak; sistem tanda dapat berbeda menurut mushaf dan edisi. Ikuti mushaf yang digunakan.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_072", "deck": "tajwid", "lang": "ar-SA", "front": "Apa beda makhraj dan sifat huruf?", "sub": "Ilmu Tajwid", "back": "Makhraj adalah tempat keluar huruf; sifat adalah karakter bunyi saat huruf diucapkan.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_073", "deck": "tajwid", "lang": "ar-SA", "front": "Apa saja tiga kelompok makhraj umum al-halq?", "sub": "Ilmu Tajwid", "back": "Pangkal tenggorokan: ء ه; tengah: ع ح; ujung/dekat mulut: غ خ.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_074", "deck": "tajwid", "lang": "ar-SA", "front": "Huruf apa yang keluar dari pangkal lidah paling belakang?", "sub": "Ilmu Tajwid", "back": "ق; pangkal lidah menyentuh langit-langit lunak.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_075", "deck": "tajwid", "lang": "ar-SA", "front": "Huruf apa yang keluar sedikit di bawah makhraj ق?", "sub": "Ilmu Tajwid", "back": "ك; dari pangkal lidah yang lebih maju.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_076", "deck": "tajwid", "lang": "ar-SA", "front": "Apa makhraj ج ش ي (bukan mad)?", "sub": "Ilmu Tajwid", "back": "Tengah lidah bertemu langit-langit bagian tengah.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_077", "deck": "tajwid", "lang": "ar-SA", "front": "Apa makhraj ض?", "sub": "Ilmu Tajwid", "back": "Sisi tepi lidah bertemu geraham atas; memiliki sifat istithalah.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_078", "deck": "tajwid", "lang": "ar-SA", "front": "Apa makhraj ل?", "sub": "Ilmu Tajwid", "back": "Tepi depan lidah hingga ujungnya menyentuh gusi gigi atas.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_079", "deck": "tajwid", "lang": "ar-SA", "front": "Apa makhraj ن?", "sub": "Ilmu Tajwid", "back": "Ujung lidah pada gusi gigi seri atas; disertai ghunnah dari khaisyum.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_080", "deck": "tajwid", "lang": "ar-SA", "front": "Apa makhraj ر?", "sub": "Ilmu Tajwid", "back": "Ujung lidah dekat gusi gigi seri atas; hindari getaran berlebihan.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_081", "deck": "tajwid", "lang": "ar-SA", "front": "Apa makhraj ط د ت?", "sub": "Ilmu Tajwid", "back": "Ujung lidah menyentuh pangkal gigi seri atas.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_082", "deck": "tajwid", "lang": "ar-SA", "front": "Apa makhraj ص ز س?", "sub": "Ilmu Tajwid", "back": "Ujung lidah dekat gigi seri bawah; udara mengalir menghasilkan safir.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_083", "deck": "tajwid", "lang": "ar-SA", "front": "Apa makhraj ظ ذ ث?", "sub": "Ilmu Tajwid", "back": "Ujung lidah menyentuh tepi ujung gigi seri atas.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_084", "deck": "tajwid", "lang": "ar-SA", "front": "Apa makhraj ف?", "sub": "Ilmu Tajwid", "back": "Bagian dalam bibir bawah menyentuh ujung gigi seri atas.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_085", "deck": "tajwid", "lang": "ar-SA", "front": "Apa makhraj ب م و bukan mad?", "sub": "Ilmu Tajwid", "back": "Dua bibir; ب dan م menutup bibir, و dengan pembulatan bibir.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_086", "deck": "tajwid", "lang": "ar-SA", "front": "Apa huruf-huruf tawassuth?", "sub": "Ilmu Tajwid", "back": "ل ن ع م ر; terkumpul dalam لِنْ عُمَرْ.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_087", "deck": "tajwid", "lang": "ar-SA", "front": "Apa huruf-huruf syiddah?", "sub": "Ilmu Tajwid", "back": "ء ج د ق ط ب ك ت; terkumpul dalam أَجِدْ قَطٍ بَكَتْ.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_088", "deck": "tajwid", "lang": "ar-SA", "front": "Apa huruf-huruf hams?", "sub": "Ilmu Tajwid", "back": "ف ح ث ه ش خ ص س ك ت; terkumpul dalam فَحَثَّهُ شَخْصٌ سَكَتْ.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_089", "deck": "tajwid", "lang": "ar-SA", "front": "Apa huruf-huruf isti‘la?", "sub": "Ilmu Tajwid", "back": "خ ص ض غ ط ق ظ; dibaca dengan pengangkatan pangkal lidah.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_090", "deck": "tajwid", "lang": "ar-SA", "front": "Apa huruf-huruf ithbaq?", "sub": "Ilmu Tajwid", "back": "ص ض ط ظ; tingkat penutupan lidah paling kuat.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_091", "deck": "tajwid", "lang": "ar-SA", "front": "Apa kelompok huruf idzlaq?", "sub": "Ilmu Tajwid", "back": "ف ر م ن ل ب; terkumpul dalam فَرَّ مِنْ لُبٍّ.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_092", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu idgham mutamatsilain?", "sub": "Ilmu Tajwid", "back": "Dua huruf sama makhraj dan sifat; huruf pertama sukun bertemu huruf kedua.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_093", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu idgham mutajanisain?", "sub": "Ilmu Tajwid", "back": "Dua huruf sama makhraj tetapi berbeda sifat; huruf pertama sukun bertemu kedua.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_094", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu idgham mutaqaribain?", "sub": "Ilmu Tajwid", "back": "Dua huruf berdekatan makhraj dan/atau sifat; terjadi peleburan pada pasangan tertentu.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_095", "deck": "tajwid", "lang": "ar-SA", "front": "Apa hukum lam pada lafaz Allah setelah fathah atau dhammah?", "sub": "Ilmu Tajwid", "back": "Lam jalalah dibaca tebal (tafkhim).", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_096", "deck": "tajwid", "lang": "ar-SA", "front": "Apa hukum lam pada lafaz Allah setelah kasrah?", "sub": "Ilmu Tajwid", "back": "Lam jalalah dibaca tipis (tarqiq).", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_097", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad shilah qashirah?", "sub": "Ilmu Tajwid", "back": "Ha dhamir di antara dua huruf berharakat tanpa hamzah sesudahnya; dua harakat.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_098", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad shilah thawilah?", "sub": "Ilmu Tajwid", "back": "Ha dhamir di antara huruf berharakat dan hamzah sesudahnya; termasuk mad karena hamzah.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_099", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad tamkin?", "sub": "Ilmu Tajwid", "back": "Mad dua harakat untuk menjaga kejelasan ya pada pertemuan ya bertasydid/kasrah dan ya mad.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_100", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad lazim kalimi mutsaqqal?", "sub": "Ilmu Tajwid", "back": "Huruf mad bertemu huruf bertasydid dalam satu kata; enam harakat.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_101", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad lazim kalimi mukhaffaf?", "sub": "Ilmu Tajwid", "back": "Huruf mad bertemu sukun asli tanpa tasydid dalam satu kata; enam harakat.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_102", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad lazim harfi?", "sub": "Ilmu Tajwid", "back": "Mad pada huruf-huruf muqaththa‘ah di awal surah; panjangnya mengikuti jenis huruf, umumnya enam harakat pada kelompok lazim.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_103", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad farq?", "sub": "Ilmu Tajwid", "back": "Mad untuk membedakan bentuk pertanyaan dari berita; dibaca enam harakat pada tempatnya.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_104", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu hamzatul qath‘?", "sub": "Ilmu Tajwid", "back": "Hamzah yang tetap dibaca saat memulai maupun menyambung.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_105", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu hamzatul washl?", "sub": "Ilmu Tajwid", "back": "Hamzah yang dibaca saat memulai, gugur saat disambung dengan kata sebelumnya.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_106", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu saktah?", "sub": "Ilmu Tajwid", "back": "Berhenti sejenak tanpa mengambil napas, lalu melanjutkan bacaan.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_107", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu waqaf ikhtiyari?", "sub": "Ilmu Tajwid", "back": "Berhenti yang dipilih dengan sengaja, bukan karena darurat.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_108", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu waqaf idhthirari?", "sub": "Ilmu Tajwid", "back": "Berhenti karena terpaksa, misalnya kehabisan napas atau batuk.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_109", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu waqaf intizhari?", "sub": "Ilmu Tajwid", "back": "Berhenti untuk menunggu/menghimpun beberapa wajah qiraat dalam pengajaran qiraat.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_110", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu waqaf ikhtibari?", "sub": "Ilmu Tajwid", "back": "Berhenti untuk tujuan pengujian atau pengajaran, misalnya menjelaskan cara penulisan kata.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_111", "deck": "tajwid", "lang": "ar-SA", "front": "Apa yang dimaksud ibtida?", "sub": "Ilmu Tajwid", "back": "Memulai kembali bacaan setelah waqaf; pilih awal yang tidak merusak makna.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_112", "deck": "tajwid", "lang": "ar-SA", "front": "Apa yang perlu diperhatikan saat waqaf pada ta marbuthah (ة)?", "sub": "Ilmu Tajwid", "back": "Umumnya dibaca ha sukun ketika berhenti, bukan ta.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_113", "deck": "tajwid", "lang": "ar-SA", "front": "Apa yang terjadi pada tanwin dhammah/kasrah saat waqaf?", "sub": "Ilmu Tajwid", "back": "Tanwin dihilangkan dan huruf akhir disukunkan sesuai kaidah waqaf.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_114", "deck": "tajwid", "lang": "ar-SA", "front": "Bagaimana waqaf pada alif maqshurah (ى)?", "sub": "Ilmu Tajwid", "back": "Tetap dibaca sebagai bunyi alif panjang ketika berhenti.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_115", "deck": "tajwid", "lang": "ar-SA", "front": "Bagaimana waqaf pada kata berakhir huruf mad?", "sub": "Ilmu Tajwid", "back": "Huruf mad tetap dipertahankan; perhatikan hukum mad yang berlaku saat waqaf.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_116", "deck": "tajwid", "lang": "ar-SA", "front": "Apa perbedaan waqaf tam dan kafi?", "sub": "Ilmu Tajwid", "back": "Tam tidak terkait kuat dengan sesudahnya; kafi masih terkait makna, bukan i‘rab/lafaz secara langsung.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_117", "deck": "tajwid", "lang": "ar-SA", "front": "Apa perbedaan waqaf hasan dan qabih?", "sub": "Ilmu Tajwid", "back": "Hasan maknanya dapat dipahami tetapi keterkaitan lafaz berlanjut; qabih merusak/tidak menyempurnakan makna.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_118", "deck": "tajwid", "lang": "ar-SA", "front": "Apa arti tanda tiga titik berpasangan (mu‘anaqah)?", "sub": "Ilmu Tajwid", "back": "Berhenti di salah satu pasangan tanda; jangan berhenti pada keduanya sekaligus.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_119", "deck": "tajwid", "lang": "ar-SA", "front": "Mengapa waqaf dan ibtida perlu dipelajari bersama?", "sub": "Ilmu Tajwid", "back": "Karena tempat berhenti dan memulai kembali dapat memengaruhi pemahaman makna ayat.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_120", "deck": "tajwid", "lang": "ar-SA", "front": "Apakah tanda waqaf menggantikan pemahaman makna?", "sub": "Ilmu Tajwid", "back": "Tidak; tanda membantu, tetapi pembaca tetap perlu memahami konteks dan belajar kepada guru.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_121", "deck": "tajwid", "lang": "ar-SA", "front": "Apa kaidah umum membaca huruf qalqalah ketika waqaf?", "sub": "Ilmu Tajwid", "back": "Pantulkan bunyi tanpa menambah vokal; kuat-lemahnya mengikuti posisi dan keadaan huruf.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_122", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu ghunnah musyaddadah?", "sub": "Ilmu Tajwid", "back": "Dengung pada نّ dan مّ dengan kadar sekitar dua harakat.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_123", "deck": "tajwid", "lang": "ar-SA", "front": "Apa prinsip membaca sifat takrir pada ra?", "sub": "Ilmu Tajwid", "back": "Kenali getaran alami ra, tetapi jangan menggulung atau mengulang getaran secara berlebihan.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_124", "deck": "tajwid", "lang": "ar-SA", "front": "Sebutkan huruf qamariyah.", "sub": "Ilmu Tajwid", "back": "ا ب ج ح خ ع غ ف ق ك م ه و ي; lam pada ال dibaca jelas.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_125", "deck": "tajwid", "lang": "ar-SA", "front": "Apa mnemonic huruf qamariyah?", "sub": "Ilmu Tajwid", "back": "اِبْغِ حَجَّكَ وَخَفْ عَقِيمَهُ; daftar huruf perlu dihafal bersama contoh.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_126", "deck": "tajwid", "lang": "ar-SA", "front": "Bagaimana membedakan alif lam qamariyah dan syamsiyah?", "sub": "Ilmu Tajwid", "back": "Qamariyah: lam terdengar jelas; syamsiyah: lam melebur ke huruf sesudahnya.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_127", "deck": "tajwid", "lang": "ar-SA", "front": "Sebutkan contoh alif lam qamariyah.", "sub": "Ilmu Tajwid", "back": "الْقَمَرُ (al-qamar); lam dibaca jelas.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_128", "deck": "tajwid", "lang": "ar-SA", "front": "Sebutkan contoh alif lam syamsiyah.", "sub": "Ilmu Tajwid", "back": "الشَّمْسُ (asy-syams); lam tidak terdengar dan syin bertasydid.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_129", "deck": "tajwid", "lang": "ar-SA", "front": "Apa prinsip membaca ra sukun?", "sub": "Ilmu Tajwid", "back": "Periksa harakat sebelumnya dan kondisi huruf setelahnya; ada rincian pengecualian dalam kitab tajwid.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_130", "deck": "tajwid", "lang": "ar-SA", "front": "Kapan ra umumnya dibaca tebal?", "sub": "Ilmu Tajwid", "back": "Ra berfathah/dhammah, atau sukun setelah fathah/dhammah; perhatikan pengecualian.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_131", "deck": "tajwid", "lang": "ar-SA", "front": "Kapan ra umumnya dibaca tipis?", "sub": "Ilmu Tajwid", "back": "Ra berkasrah, atau sukun setelah kasrah asli dengan syarat-syaratnya.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_132", "deck": "tajwid", "lang": "ar-SA", "front": "Apa itu mad asli pada huruf muqaththa‘ah?", "sub": "Ilmu Tajwid", "back": "Huruf pembuka surah dibaca sesuai nama hurufnya; panjang mengikuti kaidah masing-masing huruf.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}, {"id": "tj_133", "deck": "tajwid", "lang": "ar-SA", "front": "Apa yang harus dilakukan sebelum menentukan waqaf?", "sub": "Ilmu Tajwid", "back": "Baca konteks ayat, periksa tanda mushaf, dan jangan memutus hubungan makna secara keliru.", "example": "Materi belajar • verifikasi praktik dengan guru tajwid"}];
+
       function getAllCards() {
-        return DEFAULT_CARDS.concat(state.customCards || []);
+        return DEFAULT_CARDS.concat(TAJWID_CARDS, state.customCards || []);
       }
 
       function seededPick(arr, count, seedNum) {
@@ -787,15 +971,19 @@
         const fcJuzVal = document.getElementById("filterFcJuz").value;
 
         document.getElementById("filterFcJuz").classList.toggle("hidden", activeDeck !== "quran");
-        document.getElementById("filterBatch").classList.toggle("hidden", activeDeck === "quran" || activeDeck === "juz30" || activeDeck === "today");
+        document.getElementById("filterBatch").classList.toggle("hidden", activeDeck === "quran" || activeDeck === "juz30" || activeDeck === "today" || activeDeck === "tajwid");
 
         let filtered = [];
         if (activeDeck === "today") {
           const d = new Date();
           const baseSeed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() + (state.todaySeedOffset || 0) * 7919;
-          const arabPool = all.filter((c) => c.deck === "arab" || c.deck === "quran");
-          const mandPool = all.filter((c) => c.deck === "mandarin");
-          filtered = seededPick(arabPool, 5, baseSeed).concat(seededPick(mandPool, 5, baseSeed + 31));
+          const now = Date.now();
+          const due = c => !state.cardReviews[c.id] || !state.cardReviews[c.id].nextReviewAt || new Date(state.cardReviews[c.id].nextReviewAt).getTime() <= now;
+          const arabPool = all.filter((c) => (c.deck === "arab" || c.deck === "quran") && due(c));
+          const mandPool = all.filter((c) => c.deck === "mandarin" && due(c));
+          const arabFallback = all.filter(c => c.deck === "arab" || c.deck === "quran");
+          const mandFallback = all.filter(c => c.deck === "mandarin");
+          filtered = seededPick(arabPool.length ? arabPool : arabFallback, 5, baseSeed).concat(seededPick(mandPool.length ? mandPool : mandFallback, 5, baseSeed + 31));
         } else {
           filtered = all.filter((c) => activeDeck === "all" || c.deck === activeDeck);
           if (activeDeck === "quran" && fcJuzVal !== "all") {
@@ -867,7 +1055,7 @@
         const card = visibleCards[currentCardIdx];
         document.getElementById("fcCurrentIndex").textContent = currentCardIdx + 1;
 
-        const deckLabel = { mandarin: "Mandarin", arab: "Bahasa Arab", quran: "Al-Qur'an Juz 1–30", juz30: "Surat Juz 30" };
+        const deckLabel = { mandarin: "Mandarin", arab: "Bahasa Arab", quran: "Al-Qur'an Juz 1–30", juz30: "Surat Juz 30", tajwid: "Ilmu Tajwid" };
         document.getElementById("fcBadge").textContent = deckLabel[card.deck] || card.deck;
 
         const mStatus = state.cardMastery[card.id] || "baru";
@@ -883,7 +1071,7 @@
 
         const frontEl = document.getElementById("fcFrontMain");
         frontEl.textContent = card.front;
-        frontEl.classList.toggle("arabic-text", card.deck === "arab" || card.deck === "quran");
+        frontEl.classList.toggle("arabic-text", card.deck === "arab" || card.deck === "quran" || (card.deck === "tajwid" && /[\u0600-\u06FF]/.test(card.front)));
 
         document.getElementById("fcFrontSub").textContent = card.sub || "";
         document.getElementById("fcBackMain").textContent = card.back;
@@ -905,7 +1093,7 @@
           try {
             window.speechSynthesis.cancel();
             const utter = new SpeechSynthesisUtterance(card.front);
-            utter.lang = card.lang || (card.deck === "mandarin" ? "zh-CN" : "ar-SA");
+            utter.lang = card.deck === "mandarin" ? "zh-CN" : "id-ID";
             utter.rate = 0.85;
             window.speechSynthesis.speak(utter);
           } catch (err) {
@@ -950,8 +1138,18 @@
         btn.addEventListener("click", () => {
           const cardId = deckOrder[currentCardIdx];
           if (!cardId) return;
-          state.cardMastery[cardId] = btn.dataset.rate;
-          saveState();
+          const rating = btn.dataset.rate;
+          state.cardMastery[cardId] = rating;
+          state.cardReviews = state.cardReviews || {};
+          const prev = state.cardReviews[cardId] || { repetitions: 0, intervalDays: 0 };
+          let minutes = null, interval = prev.intervalDays || 0;
+          if (rating === "ulangi") { minutes = 10; interval = 0; }
+          else if (rating === "ragu") { interval = 1; }
+          else { const reps = (prev.repetitions || 0) + 1; interval = reps <= 1 ? 3 : reps === 2 ? 7 : reps === 3 ? 14 : 30; }
+          const next = new Date(); if (minutes) next.setMinutes(next.getMinutes() + minutes); else next.setDate(next.getDate() + interval);
+          state.cardReviews[cardId] = { repetitions: rating === "hafal" ? (prev.repetitions || 0) + 1 : 0, intervalDays: interval, lastReviewedAt: new Date().toISOString(), nextReviewAt: next.toISOString(), lastRating: rating };
+          state.studyLogs = state.studyLogs || {}; const todayKey = new Date().toISOString().slice(0,10); state.studyLogs[todayKey] = state.studyLogs[todayKey] || { reviews: 0, minutes: 0 }; state.studyLogs[todayKey].reviews++;
+          saveState(); renderDashboard();
           currentCardIdx = (currentCardIdx + 1) % deckOrder.length;
           isFlipped = false;
           renderFlashcard();
@@ -1027,7 +1225,7 @@
         if (!cb) return;
         state.lessonsDone[cb.dataset.id] = cb.checked;
         saveState();
-        renderArabicLessons();
+        renderArabicLessons(); renderDashboard();
       });
 
       // ---- SCHEDULE 30 DAYS (1 AYAT/HARI MULAI AN-NABA' + 5 ARAB + 5 MANDARIN) ----
@@ -1039,7 +1237,7 @@
       });
 
       function buildCycleDays() {
-        const start = new Date((state.cycleStartISO || "2026-12-08") + "T00:00:00");
+        const start = new Date((state.cycleStartISO || todayISO()) + "T00:00:00");
         const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
         const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
         let vIdx = state.verseOffset || 0;
@@ -1062,8 +1260,10 @@
             weekVerses.push(target);
             vIdx++;
           }
+          const isoDate = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
           days.push({
             day: i + 1,
+            isoDate,
             date: dateLabel,
             friday: isFri,
             juz: juzTask,
@@ -1077,17 +1277,17 @@
       function renderSchedule() {
         const { days } = buildCycleDays();
         let doneCount = 0;
-        days.forEach((item) => { if (state.dailyChecklist[item.day]) doneCount++; });
+        days.forEach((item) => { if (state.dailyChecklist[item.isoDate] || state.dailyChecklist[item.day]) doneCount++; });
         document.getElementById("scheduleDoneCount").textContent = doneCount;
         document.getElementById("cycleBadge").textContent = "Siklus #" + (state.cycleNumber || 1);
-        document.getElementById("scheduleTitle").textContent = "Siklus " + (state.cycleNumber || 1) + ": Jadwal 30 Hari (1 Hari 1 Ayat)";
+        document.getElementById("scheduleTitle").textContent = "Siklus " + (state.cycleNumber || 1) + ": Jadwal & Riwayat (1 Hari 1 Ayat)";
 
         document.getElementById("scheduleList").innerHTML = days.map((item) => {
-          const checked = Boolean(state.dailyChecklist[item.day]);
+          const checked = Boolean(state.dailyChecklist[item.isoDate] || state.dailyChecklist[item.day]);
           const rowClass = item.friday ? "bg-amber-50/70 border-amber-200" : checked ? "bg-emerald-50/50 border-emerald-200" : "bg-white border-slate-200";
           return `
             <label class="flex items-start gap-3 p-3.5 rounded-2xl border ${rowClass} cursor-pointer transition hover:shadow-xs">
-              <input type="checkbox" class="sched-check mt-1 w-4 h-4 accent-emerald-600 rounded" data-day="${item.day}" ${checked ? "checked" : ""} />
+              <input type="checkbox" class="sched-check mt-1 w-4 h-4 accent-emerald-600 rounded" data-date="${item.isoDate}" data-day="${item.day}" ${checked ? "checked" : ""} />
               <div class="flex-1 min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-xs font-bold px-2 py-0.5 rounded-md ${item.friday ? "bg-amber-200 text-amber-900" : "bg-slate-100 text-slate-700"}">Hari ${item.day} • ${item.date}</span>
@@ -1122,12 +1322,14 @@
       document.getElementById("btnCancelNextCycle").addEventListener("click", () => modalNextCycle.classList.add("hidden"));
       document.getElementById("btnConfirmNextCycle").addEventListener("click", () => {
         const { nextVerseOffset } = buildCycleDays();
-        const curStart = new Date((state.cycleStartISO || "2026-12-08") + "T00:00:00");
+        const curStart = new Date((state.cycleStartISO || todayISO()) + "T00:00:00");
         const nextStart = new Date(curStart.getTime() + 30 * 86400000);
         const yyyy = nextStart.getFullYear();
         const mm = String(nextStart.getMonth() + 1).padStart(2, "0");
         const dd = String(nextStart.getDate()).padStart(2, "0");
 
+        state.cycleHistory = state.cycleHistory || [];
+        state.cycleHistory.unshift({ cycleNumber: state.cycleNumber || 1, startISO: state.cycleStartISO, endISO: (() => { const d = new Date(curStart.getTime() + 29*86400000); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); })(), checklist: Object.assign({}, state.dailyChecklist), archivedAt: new Date().toISOString() });
         state.cycleNumber = (state.cycleNumber || 1) + 1;
         state.cycleStartISO = yyyy + "-" + mm + "-" + dd;
         state.verseOffset = nextVerseOffset;
@@ -1137,6 +1339,19 @@
         renderSchedule();
         showToast("Siklus #" + state.cycleNumber + " dimulai!");
       });
+
+      function parseCSVLine(line) {
+        const out = []; let value = "", quoted = false;
+        for (let i=0; i<line.length; i++) {
+          const ch = line[i];
+          if (ch === '"' && quoted && line[i+1] === '"') { value += '"'; i++; }
+          else if (ch === '"') quoted = !quoted;
+          else if (ch === "," && !quoted) { out.push(value.trim()); value = ""; }
+          else value += ch;
+        }
+        if (quoted) throw new Error("Tanda kutip CSV tidak berpasangan.");
+        out.push(value.trim()); return out;
+      }
 
       // Import CSV Modal
       const modalImport = document.getElementById("modalImport");
@@ -1148,7 +1363,7 @@
         const lines = document.getElementById("importCsvText").value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
         let added = 0;
         lines.forEach((line, idx) => {
-          const parts = line.split(",");
+          let parts; try { parts = parseCSVLine(line); } catch (err) { return; }
           if (parts.length < 3) return;
           const front = parts[0].trim();
           const sub = parts[1].trim();
@@ -1177,10 +1392,168 @@
       document.getElementById("scheduleList").addEventListener("change", (e) => {
         const cb = e.target.closest(".sched-check");
         if (!cb) return;
-        state.dailyChecklist[Number(cb.dataset.day)] = cb.checked;
+        state.dailyChecklist[cb.dataset.date || Number(cb.dataset.day)] = cb.checked;
         saveState();
         renderSchedule();
       });
+
+      // ---- DASHBOARD, DAILY LOG & REVIEW HELPERS ----
+      function todayISO() { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+      function renderDashboard() {
+        const today = todayISO();
+        const dateEl = document.getElementById("dashboardDate");
+        if (!dateEl) return;
+        dateEl.textContent = new Date().toLocaleDateString("id-ID", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+        const verses = SURAHS.reduce((n,s) => n + Math.min(s.verses, Number(state.surahs[s.no]?.memorizedVerses || 0)),0);
+        const arabDone = ARAB_LESSONS.filter(l => state.lessonsDone[l.id]).length;
+        const due = Object.values(state.cardReviews || {}).filter(r => r.nextReviewAt && new Date(r.nextReviewAt).getTime() <= Date.now()).length;
+        document.getElementById("dashQuranPct").textContent = Math.round(verses/6236*100)+"%";
+        document.getElementById("dashQuranVerses").textContent = verses.toLocaleString("id-ID");
+        document.getElementById("dashArabicDone").textContent = arabDone;
+        document.getElementById("dashDueCards").textContent = due;
+        state.dailyGoals = state.dailyGoals || {};
+        const goals = state.dailyGoals[today] || {};
+        document.querySelectorAll(".today-goal").forEach(cb => cb.checked = Boolean(goals[cb.dataset.goal]));
+        const done = ["quran","arab","mandarin"].filter(k => goals[k]).length;
+        document.getElementById("dashTodayProgress").textContent = done+" / 3 selesai";
+        const log = (state.studyLogs || {})[today] || {};
+        document.getElementById("todayMinutes").value = log.minutes || "";
+        document.getElementById("todayMinutesSaved").textContent = log.reviews ? log.reviews+" review kartu" : "";
+        const reviewsDue = Object.entries(state.cardReviews || {}).filter(([,r]) => r.nextReviewAt && new Date(r.nextReviewAt).getTime() <= Date.now()).length;
+        document.getElementById("dashReviewSummary").textContent = reviewsDue ? reviewsDue+" kartu sudah jatuh tempo. Mulai dari kartu yang paling lama tertunda." : "Tidak ada kartu review yang jatuh tempo saat ini.";
+      }
+      document.querySelectorAll(".dash-go").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.go)));
+      document.querySelectorAll(".today-goal").forEach(cb => cb.addEventListener("change", () => {
+        const today = todayISO(); state.dailyGoals = state.dailyGoals || {}; state.dailyGoals[today] = state.dailyGoals[today] || {}; state.dailyGoals[today][cb.dataset.goal] = cb.checked; saveState(); renderDashboard();
+      }));
+      document.getElementById("saveTodayMinutes").addEventListener("click", () => {
+        const minutes = Math.max(0, Math.min(600, Number(document.getElementById("todayMinutes").value) || 0));
+        const today = todayISO(); state.studyLogs = state.studyLogs || {}; state.studyLogs[today] = Object.assign({}, state.studyLogs[today] || {}, { minutes, updatedAt: new Date().toISOString() }); saveState(); renderDashboard(); showToast("Durasi belajar tersimpan.");
+      });
+      document.getElementById("dashReviewCards").addEventListener("click", () => { activeDeck = "today"; document.querySelectorAll(".deck-btn").forEach(b => { const a=b.dataset.deck==="today"; b.classList.toggle("bg-emerald-600",a); b.classList.toggle("text-white",a); b.classList.toggle("bg-slate-100",!a); b.classList.toggle("text-slate-700",!a); }); rebuildDeckOrder(false); switchTab("flashcard"); });
+
+      // ---- IBADAH: DAILY PRAYER & QURAN READING LOG ----
+      const WAJIB_PRAYERS = ["Subuh","Dzuhur","Ashar","Maghrib","Isya"];
+      const SUNNAH_PRAYERS = ["Rawatib","Dhuha","Tahajud","Witir","Tahiyatul masjid","Lainnya"];
+      function renderIbadah() {
+        state.prayerLogs = state.prayerLogs || {};
+        state.quranReadingLogs = Array.isArray(state.quranReadingLogs) ? state.quranReadingLogs : [];
+        const date = document.getElementById("prayerDate").value || todayISO();
+        const record = state.prayerLogs[date] || { wajib: {}, sunnah: {}, notes: "" };
+        document.querySelectorAll(".prayer-wajib").forEach(cb => cb.checked = Boolean(record.wajib && record.wajib[cb.dataset.prayer]));
+        document.querySelectorAll(".prayer-sunnah").forEach(cb => cb.checked = Boolean(record.sunnah && record.sunnah[cb.dataset.prayer]));
+        document.getElementById("prayerNotes").value = record.notes || "";
+        const saved = state.prayerLogs[date] ? "Catatan tanggal ini sudah tersimpan; ubah lalu simpan kembali." : "Belum ada catatan untuk tanggal ini.";
+        document.getElementById("prayerSavedInfo").textContent = saved;
+        const wajibCount = WAJIB_PRAYERS.filter(k=>record.wajib && record.wajib[k]).length;
+        const sunnahCount = SUNNAH_PRAYERS.filter(k=>record.sunnah && record.sunnah[k]).length;
+        document.getElementById("ibadahWajibCount").textContent = wajibCount;
+        document.getElementById("ibadahSunnahCount").textContent = sunnahCount;
+        document.getElementById("ibadahQuranCount").textContent = state.quranReadingLogs.length;
+        document.getElementById("ibadahAyatCount").textContent = state.quranReadingLogs.reduce((n,x)=>n+(Number(x.ayatCount)||0),0);
+        const prayerRows = Object.entries(state.prayerLogs).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,15);
+        document.getElementById("prayerHistoryCount").textContent = Object.keys(state.prayerLogs).length+" hari";
+        document.getElementById("prayerHistory").innerHTML = prayerRows.map(([d,r])=>{
+          const wc=WAJIB_PRAYERS.filter(k=>r.wajib&&r.wajib[k]).length, sc=SUNNAH_PRAYERS.filter(k=>r.sunnah&&r.sunnah[k]).length;
+          const w=WAJIB_PRAYERS.filter(k=>r.wajib&&r.wajib[k]).join(", ")||"Belum ada";
+          const su=SUNNAH_PRAYERS.filter(k=>r.sunnah&&r.sunnah[k]).join(", ")||"—";
+          return `<div class="rounded-xl border border-slate-200 p-3 flex flex-wrap justify-between gap-2"><div><div class="text-sm font-semibold">${escapeHtml(d)} · Wajib ${wc}/5 · Sunah ${sc}</div><p class="text-xs text-slate-600 mt-1">Wajib: ${escapeHtml(w)}</p><p class="text-xs text-slate-600">Sunah: ${escapeHtml(su)}</p>${r.notes?`<p class="text-xs text-slate-500 mt-1">${escapeHtml(r.notes)}</p>`:""}</div><button type="button" data-edit-prayer="${escapeHtml(d)}" class="text-xs text-emerald-700 font-semibold">Buka</button></div>`;
+        }).join("") || '<p class="text-xs text-slate-500">Belum ada riwayat sholat.</p>';
+        const qlogs=state.quranReadingLogs.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+        document.getElementById("quranReadingCount").textContent=qlogs.length+" catatan";
+        document.getElementById("quranReadingHistory").innerHTML=qlogs.slice(0,30).map(x=>{
+          const range=x.startAyat&&x.endAyat?` · ayat ${x.startAyat}–${x.endAyat}`:"";
+          const pages=Number(x.pages)>0?` · ${x.pages} halaman`:"";
+          const mins=Number(x.duration)>0?` · ${x.duration} menit`:"";
+          return `<div class="rounded-xl border border-slate-200 p-3 flex flex-wrap justify-between gap-2"><div><div class="text-sm font-semibold">${escapeHtml(x.surah)}${range}</div><div class="text-xs text-slate-500">${escapeHtml(x.date)} · ${escapeHtml(x.type)}${pages}${mins}</div>${x.notes?`<p class="text-xs text-slate-600 mt-1">${escapeHtml(x.notes)}</p>`:""}</div><button type="button" data-delete-qread="${x.id}" class="text-xs text-rose-600 font-semibold">Hapus</button></div>`;
+        }).join("") || '<p class="text-xs text-slate-500">Belum ada catatan membaca Al-Qur’an.</p>';
+      }
+      document.getElementById("prayerDate").value=todayISO();
+      document.getElementById("qreadDate").value=todayISO();
+      document.getElementById("prayerDate").addEventListener("change",renderIbadah);
+      document.getElementById("savePrayerLog").addEventListener("click",()=>{
+        const date=document.getElementById("prayerDate").value;
+        if(!date){showToast("Tanggal sholat wajib diisi.");return;}
+        const wajib={}, sunnah={};
+        document.querySelectorAll(".prayer-wajib").forEach(cb=>wajib[cb.dataset.prayer]=cb.checked);
+        document.querySelectorAll(".prayer-sunnah").forEach(cb=>sunnah[cb.dataset.prayer]=cb.checked);
+        state.prayerLogs=state.prayerLogs||{}; state.prayerLogs[date]={wajib,sunnah,notes:document.getElementById("prayerNotes").value.trim(),updatedAt:new Date().toISOString()};
+        saveState(); renderIbadah(); showToast("Catatan sholat tersimpan.");
+      });
+      document.getElementById("prayerHistory").addEventListener("click",e=>{const b=e.target.closest("[data-edit-prayer]");if(!b)return;document.getElementById("prayerDate").value=b.dataset.editPrayer;renderIbadah();document.getElementById("prayerDate").scrollIntoView({behavior:"smooth",block:"center"});});
+      document.getElementById("quranReadingForm").addEventListener("submit",e=>{
+        e.preventDefault(); const date=document.getElementById("qreadDate").value, surah=document.getElementById("qreadSurah").value.trim();
+        const start=Number(document.getElementById("qreadStart").value)||0, end=Number(document.getElementById("qreadEnd").value)||0;
+        if(!date||!surah){showToast("Tanggal dan nama surat wajib diisi.");return;}
+        if((start&&!end)||(!start&&end)||(start&&end&&end<start)){showToast("Periksa kembali rentang ayat.");return;}
+        state.quranReadingLogs=Array.isArray(state.quranReadingLogs)?state.quranReadingLogs:[];
+        state.quranReadingLogs.push({id:"qr_"+Date.now(),date,type:document.getElementById("qreadType").value,surah,startAyat:start||null,endAyat:end||null,ayatCount:start&&end?end-start+1:0,pages:Number(document.getElementById("qreadPages").value)||0,duration:Number(document.getElementById("qreadDuration").value)||0,notes:document.getElementById("qreadNotes").value.trim(),createdAt:new Date().toISOString()});
+        saveState(); e.target.reset(); document.getElementById("qreadDate").value=todayISO(); renderIbadah(); document.getElementById("quranReadingHistory").scrollIntoView({behavior:"smooth",block:"nearest"}); showToast("Catatan membaca Al-Qur’an tersimpan di riwayat.");
+      });
+      document.getElementById("quranReadingHistory").addEventListener("click",e=>{const b=e.target.closest("[data-delete-qread]");if(!b)return;if(!confirm("Hapus catatan membaca Al-Qur’an ini?"))return;state.quranReadingLogs=state.quranReadingLogs.filter(x=>x.id!==b.dataset.deleteQread);saveState();renderIbadah();});
+
+      // ---- WORKOUT TRACKING ----
+      const DEFAULT_WORKOUT_PLAN = [
+        { day: "Senin", title: "Kekuatan tubuh atas", detail: "Push-up / chest press band, row band, shoulder press, core", kind: "Kekuatan tubuh atas" },
+        { day: "Selasa", title: "Kardio ringan", detail: "Jalan cepat atau bersepeda santai 20–30 menit", kind: "Bersepeda" },
+        { day: "Rabu", title: "Kekuatan tubuh bawah", detail: "Squat, hip hinge / deadlift ringan, glute bridge, calf raise", kind: "Kekuatan tubuh bawah" },
+        { day: "Kamis", title: "Mobilitas & pemulihan", detail: "Peregangan dinamis, mobilitas pinggul/bahu 15–20 menit", kind: "Mobilitas / peregangan" },
+        { day: "Jumat", title: "Istirahat", detail: "Pemulihan; jalan santai opsional", kind: "Istirahat" },
+        { day: "Sabtu", title: "Full body", detail: "Squat, row band, push-up, hip thrust, plank", kind: "Full body" },
+        { day: "Minggu", title: "Kardio / aktivitas pilihan", detail: "Bersepeda, jalan santai, atau istirahat aktif 20–30 menit", kind: "Jalan cepat" }
+      ];
+      function weekStartISO(date) { const d=new Date(date); d.setHours(0,0,0,0); const day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+      const WORKOUT_KINDS = ["Kekuatan tubuh atas","Kekuatan tubuh bawah","Full body","Bersepeda","Jalan cepat","Mobilitas / peregangan","Karate / teknik","Istirahat","Lainnya"];
+      function renderWorkout() {
+        state.workoutLogs = Array.isArray(state.workoutLogs) ? state.workoutLogs : [];
+        const plan = state.workoutPlan || DEFAULT_WORKOUT_PLAN;
+        const today = todayISO();
+        const planEl=document.getElementById("workoutPlanEditor");
+        if (!planEl) return;
+        planEl.innerHTML=plan.map((item,i)=>`<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="sm:col-span-2 text-xs font-bold text-slate-700">${escapeHtml(item.day)}</div>
+          <label class="text-xs font-semibold text-slate-600">Nama / fokus latihan<input data-plan-title="${i}" value="${escapeHtml(item.title)}" class="mt-1 w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-normal"></label>
+          <label class="text-xs font-semibold text-slate-600">Kategori<select data-plan-kind="${i}" class="mt-1 w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-normal">${WORKOUT_KINDS.map(k=>`<option value="${escapeHtml(k)}" ${item.kind===k?'selected':''}>${escapeHtml(k)}</option>`).join('')}</select></label>
+          <label class="text-xs font-semibold text-slate-600 sm:col-span-2">Rincian latihan<textarea data-plan-detail="${i}" rows="2" class="mt-1 w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-normal">${escapeHtml(item.detail)}</textarea></label>
+        </div>`).join("");
+        const start=weekStartISO(new Date()); const end=new Date(start+"T00:00:00"); end.setDate(end.getDate()+7);
+        const logs=state.workoutLogs.filter(x=>x.date>=start && x.date<end.toISOString().slice(0,10));
+        document.getElementById("workoutWeekCount").textContent=logs.length;
+        document.getElementById("workoutWeekMinutes").textContent=logs.reduce((n,x)=>n+(Number(x.duration)||0),0);
+        document.getElementById("workoutWeekRpe").textContent=logs.length?(logs.reduce((n,x)=>n+(Number(x.rpe)||0),0)/logs.length).toFixed(1):"—";
+        document.getElementById("workoutLogCount").textContent=state.workoutLogs.length+" catatan";
+        const history=document.getElementById("workoutHistory");
+        history.innerHTML=state.workoutLogs.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20).map(x=>`<div class="rounded-xl border border-slate-200 p-3 flex flex-wrap items-start justify-between gap-2"><div><div class="text-sm font-semibold">${escapeHtml(x.type)}</div><div class="text-xs text-slate-500">${escapeHtml(x.date)} · ${Number(x.duration)} menit · RPE ${Number(x.rpe)||'—'}</div>${x.notes?`<p class="text-xs text-slate-600 mt-1">${escapeHtml(x.notes)}</p>`:''}</div><button type="button" data-delete-workout="${x.id}" class="text-xs text-rose-600 font-semibold">Hapus</button></div>`).join("") || '<p class="text-xs text-slate-500">Belum ada catatan. Catat latihan pertama Anda di atas.</p>';
+        const dash=document.getElementById("dashWorkoutSummary");
+        if(dash) dash.textContent=`${logs.length} sesi · ${logs.reduce((n,x)=>n+(Number(x.duration)||0),0)} menit minggu ini`;
+      }
+      function escapeHtml(value) { return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+      document.getElementById("saveWorkoutPlan").addEventListener("click",()=>{
+        const current=state.workoutPlan || DEFAULT_WORKOUT_PLAN;
+        state.workoutPlan=current.map((item,i)=>({
+          day:item.day,
+          title:document.querySelector(`[data-plan-title="${i}"]`).value.trim() || item.day,
+          kind:document.querySelector(`[data-plan-kind="${i}"]`).value,
+          detail:document.querySelector(`[data-plan-detail="${i}"]`).value.trim()
+        }));
+        saveState(); renderWorkout(); renderDashboard(); showToast("Jadwal latihan mingguan berhasil disimpan.");
+      });
+      document.getElementById("resetWorkoutPlan").addEventListener("click",()=>{
+        if(!confirm("Kembalikan jadwal olahraga ke susunan awal?")) return;
+        state.workoutPlan=DEFAULT_WORKOUT_PLAN.map(x=>({...x})); saveState(); renderWorkout(); renderDashboard(); showToast("Jadwal awal berhasil dikembalikan.");
+      });
+      document.getElementById("workoutDate").value=todayISO();
+      document.getElementById("workoutLogForm").addEventListener("submit",e=>{
+        e.preventDefault(); const duration=Number(document.getElementById("workoutDuration").value);
+        const date=document.getElementById("workoutDate").value;
+        if(!date){showToast("Tanggal latihan wajib diisi.");return;}
+        if(!Number.isFinite(duration)||duration<1||duration>300){showToast("Durasi harus 1–300 menit.");return;}
+        state.workoutLogs=Array.isArray(state.workoutLogs)?state.workoutLogs:[];
+        state.workoutLogs.push({id:"w_"+Date.now(),date,type:document.getElementById("workoutType").value,duration,rpe:Number(document.getElementById("workoutRpe").value),notes:document.getElementById("workoutNotes").value.trim(),createdAt:new Date().toISOString()});
+        saveState(); e.target.reset(); document.getElementById("workoutDate").value=todayISO(); renderWorkout(); renderDashboard();
+        document.getElementById("workoutHistory").scrollIntoView({behavior:"smooth",block:"nearest"}); showToast("Catatan langsung masuk ke riwayat olahraga dan tersimpan di perangkat ini.");
+      });
+      document.getElementById("workoutHistory").addEventListener("click",e=>{const b=e.target.closest("[data-delete-workout]");if(!b)return;if(!confirm("Hapus catatan olahraga ini?"))return;state.workoutLogs=state.workoutLogs.filter(x=>x.id!==b.dataset.deleteWorkout);saveState();renderWorkout();renderDashboard();});
 
       // ---- MODALS: SYNC, ADD CARD, RESET ----
       const modalSync = document.getElementById("modalSync");
@@ -1212,6 +1585,21 @@
         a.click();
         document.body.removeChild(a);
         showToast("Backup JSON diunduh!");
+      });
+
+      document.getElementById("btnImportJson").addEventListener("click", () => document.getElementById("inputImportJson").click());
+      document.getElementById("inputImportJson").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0]; if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (!parsed || typeof parsed !== "object" || !parsed.surahs || !parsed.cardMastery) throw new Error("Format backup tidak dikenali");
+          if (!confirm("Pulihkan backup ini? Data lokal saat ini akan diganti. Disarankan unduh backup terbaru terlebih dahulu.")) { e.target.value=""; return; }
+          const def = createDefaultState(); state = Object.assign(def, parsed);
+          state.surahs = Object.assign(def.surahs, parsed.surahs || {});
+          state.cardReviews = parsed.cardReviews || {}; state.dailyGoals = parsed.dailyGoals || {}; state.studyLogs = parsed.studyLogs || {}; state.cycleHistory = parsed.cycleHistory || []; state.prayerLogs = parsed.prayerLogs || {}; state.quranReadingLogs = Array.isArray(parsed.quranReadingLogs) ? parsed.quranReadingLogs : [];
+          saveState(); renderTracker(); rebuildDeckOrder(false); renderArabicLessons(); renderSchedule(); renderDashboard(); renderWorkout(); renderIbadah(); showToast("Backup berhasil dipulihkan.");
+        } catch(err) { showToast("Backup gagal dibaca: " + err.message); }
+        e.target.value="";
       });
 
       document.getElementById("btnCopyAppsScript").addEventListener("click", () => {
@@ -1269,7 +1657,7 @@
         renderTracker();
         rebuildDeckOrder(false);
         renderArabicLessons();
-        renderSchedule();
+        renderSchedule(); renderDashboard(); renderWorkout(); renderIbadah();
         showToast("Progres telah direset.");
       });
 
@@ -1281,6 +1669,10 @@
       rebuildDeckOrder(false);
       renderArabicLessons();
       renderSchedule();
+      renderDashboard();
+      renderWorkout();
+      renderIbadah();
+      switchTab("dashboard");
     })();
   </script>
 </body>
