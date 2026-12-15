@@ -665,6 +665,7 @@
           lessonsDone: {},
           lessonNotes: {},
           dailyChecklist: {},
+          cycleLockedVerses: {},
           cycleNumber: 1,
           cycleStartISO: todayISO(),
           verseOffset: 0,
@@ -706,6 +707,7 @@
             lessonsDone: p.lessonsDone || {},
             lessonNotes: p.lessonNotes || {},
             dailyChecklist: migratedChecklist,
+            cycleLockedVerses: p.cycleLockedVerses || {},
             cycleNumber: p.cycleNumber || 1,
             cycleStartISO: p.cycleStartISO || todayISO(),
             verseOffset: p.verseOffset || 0,
@@ -815,6 +817,7 @@
           incoming.lessonsDone = data.lessonsDone || {};
           incoming.lessonNotes = data.lessonNotes || {};
           incoming.dailyChecklist = data.dailyChecklist || {};
+          incoming.cycleLockedVerses = data.cycleLockedVerses || {};
           incoming.dailyGoals = data.dailyGoals || {};
           incoming.studyLogs = data.studyLogs || {};
           incoming.cycleHistory = Array.isArray(data.cycleHistory) ? data.cycleHistory : [];
@@ -997,8 +1000,13 @@
           st.status = st.memorizedVerses >= surah.verses ? "hafal" : "proses";
         } else if (action === "dec") {
           st.memorizedVerses = Math.max(0, st.memorizedVerses - 1);
-          if (st.memorizedVerses === 0) st.status = "belum";
-          else if (st.memorizedVerses < surah.verses && st.status === "hafal") st.status = "proses";
+          if (Array.isArray(st.verseRanges) && st.verseRanges.length > 0) {
+            st.verseRanges = st.verseRanges
+              .map(r => ({ start: r.start, end: Math.min(r.end, st.memorizedVerses) }))
+              .filter(r => r.start <= r.end);
+          }
+          if (st.memorizedVerses === 0) { st.status = "belum"; st.verseRanges = []; }
+          else if (st.memorizedVerses < surah.verses && (st.status === "hafal" || st.status === "mutqin")) st.status = "proses";
         } else if (action === "full") {
           st.memorizedVerses = surah.verses;
           if (st.status === "belum" || st.status === "proses") st.status = "hafal";
@@ -1445,13 +1453,19 @@
         const start = new Date((state.cycleStartISO || todayISO()) + "T00:00:00");
         const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
         const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+        const lockedMap = state.cycleLockedVerses || {};
+        const lockedKeys = new Set();
+        Object.values(lockedMap).forEach((v) => {
+          if (v && v.surahNo && v.verse) lockedKeys.add(v.surahNo + ":" + v.verse);
+        });
+
         const totalItems = JUZ30_VERSE_ITEMS.length;
         const startOffset = totalItems > 0 ? ((state.verseOffset || 0) % totalItems) : 0;
         const unmemorizedQueue = [];
         for (let k = 0; k < totalItems; k++) {
           const idx = (startOffset + k) % totalItems;
           const item = JUZ30_VERSE_ITEMS[idx];
-          if (!isVerseMemorized(item.surahNo, item.verse)) {
+          if (!isVerseMemorized(item.surahNo, item.verse) && !lockedKeys.has(item.surahNo + ":" + item.verse)) {
             unmemorizedQueue.push({ item, idx });
           }
         }
@@ -1464,30 +1478,40 @@
           const d = new Date(start.getTime() + i * 86400000);
           const isFri = d.getDay() === 5;
           const dateLabel = dayNames[d.getDay()] + ", " + d.getDate() + " " + monthNames[d.getMonth()];
+          const isoDate = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+          const isChecked = Boolean(state.dailyChecklist[isoDate] || state.dailyChecklist[i + 1]);
+          const locked = isChecked ? lockedMap[isoDate] : null;
           let juzTask = "";
+          let targetMeta = null;
+
           if (isFri) {
             juzTask = weekVerses.length > 0
               ? "Muraja'ah pekanan: " + weekVerses[0] + " s/d " + weekVerses[weekVerses.length - 1] + " (tanpa hafalan baru)"
               : "Muraja'ah hafalan sebelumnya (tanpa hafalan baru)";
             weekVerses = [];
-          } else if (unmemorizedQueue.length === 0) {
+          } else if (locked && locked.juz) {
+            juzTask = locked.juz;
+            targetMeta = { surahNo: locked.surahNo, verse: locked.verse, label: locked.label };
+            if (locked.label) weekVerses.push(locked.label);
+          } else if (unmemorizedQueue.length === 0 && lockedKeys.size === 0) {
             juzTask = "Semua ayat Juz 30 sudah hafal — Muraja'ah 1 surat pilihan";
           } else if (qIdx < unmemorizedQueue.length) {
             const picked = unmemorizedQueue[qIdx];
             juzTask = "Hafalan baru: " + picked.item.label + " (1 ayat)";
+            targetMeta = { surahNo: picked.item.surahNo, verse: picked.item.verse, label: picked.item.label };
             weekVerses.push(picked.item.label);
             lastScheduledIdx = (picked.idx + 1) % totalItems;
             qIdx++;
           } else {
             juzTask = "Target Juz 30 tuntas! Muraja'ah surat Juz 30";
           }
-          const isoDate = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
           days.push({
             day: i + 1,
             isoDate,
             date: dateLabel,
             friday: isFri,
             juz: juzTask,
+            targetMeta,
             arab: isFri ? "Review 5 flashcard Arab pekan ini" : "5 Flashcard Arab (acak harian)",
             china: isFri ? "Review 5 flashcard Mandarin pekan ini" : "5 Flashcard Mandarin (acak harian)"
           });
@@ -1579,6 +1603,7 @@
         state.cycleStartISO = yyyy + "-" + mm + "-" + dd;
         state.verseOffset = nextVerseOffset;
         state.dailyChecklist = {};
+        state.cycleLockedVerses = {};
         saveState();
         modalNextCycle.classList.add("hidden");
         renderSchedule();
@@ -1667,7 +1692,24 @@
       document.getElementById("scheduleList").addEventListener("change", (e) => {
         const cb = e.target.closest(".sched-check");
         if (!cb) return;
-        state.dailyChecklist[cb.dataset.date || Number(cb.dataset.day)] = cb.checked;
+        const isoDate = cb.dataset.date;
+        const dayNum = Number(cb.dataset.day);
+        state.cycleLockedVerses = state.cycleLockedVerses || {};
+        if (cb.checked) {
+          const { days } = buildCycleDays();
+          const dayObj = days.find(x => x.isoDate === isoDate || x.day === dayNum);
+          if (dayObj && !dayObj.friday) {
+            state.cycleLockedVerses[isoDate] = {
+              juz: dayObj.juz,
+              surahNo: dayObj.targetMeta ? dayObj.targetMeta.surahNo : null,
+              verse: dayObj.targetMeta ? dayObj.targetMeta.verse : null,
+              label: dayObj.targetMeta ? dayObj.targetMeta.label : null
+            };
+          }
+        } else {
+          delete state.cycleLockedVerses[isoDate];
+        }
+        state.dailyChecklist[isoDate || dayNum] = cb.checked;
         saveState();
         renderSchedule();
       });
@@ -1984,7 +2026,7 @@
           openConfirmModal("Pulihkan Backup JSON?","Data lokal saat ini akan diganti dengan isi file backup. Pastikan Anda sudah mengunduh backup terbaru jika diperlukan.",()=>{
             const def = createDefaultState(); state = Object.assign(def, parsed);
             state.surahs = Object.assign(def.surahs, parsed.surahs || {});
-            state.lessonNotes = parsed.lessonNotes || {}; state.cardReviews = parsed.cardReviews || {}; state.dailyGoals = parsed.dailyGoals || {}; state.studyLogs = parsed.studyLogs || {}; state.cycleHistory = parsed.cycleHistory || []; state.prayerLogs = parsed.prayerLogs || {}; state.quranReadingLogs = Array.isArray(parsed.quranReadingLogs) ? parsed.quranReadingLogs : [];
+            state.cycleLockedVerses = parsed.cycleLockedVerses || {}; state.lessonNotes = parsed.lessonNotes || {}; state.cardReviews = parsed.cardReviews || {}; state.dailyGoals = parsed.dailyGoals || {}; state.studyLogs = parsed.studyLogs || {}; state.cycleHistory = parsed.cycleHistory || []; state.prayerLogs = parsed.prayerLogs || {}; state.quranReadingLogs = Array.isArray(parsed.quranReadingLogs) ? parsed.quranReadingLogs : [];
             saveState(); renderTracker(); rebuildDeckOrder(false); renderArabicLessons(); renderSchedule(); renderDashboard(); renderWorkout(); renderIbadah(); showToast("Backup berhasil dipulihkan.");
           },"Pulihkan","bg-emerald-600 hover:bg-emerald-700");
         } catch(err) { showToast("Backup gagal dibaca: " + err.message); }
