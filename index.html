@@ -229,7 +229,7 @@
             <button type="button" data-deck="all" class="deck-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Semua Dek</button>
           </div>
           <div class="flex items-center gap-2">
-            <span id="sheetsSrsStatus" class="hidden px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">☁️ Sheets SRS: 0</span>
+            <button id="btnSyncSrsSheets" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">🔄 <span id="sheetsSrsStatus">SRS Sheets</span></button>
             <button id="btnShuffleCards" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Acak</button>
             <button id="btnOpenImport" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">📥 Import CSV</button>
             <button id="btnOpenAddCard" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">+ Tambah</button>
@@ -940,7 +940,7 @@
           btn.classList.toggle("hover:bg-slate-100", !act);
           btn.classList.toggle("hover:text-slate-900", !act);
         });
-        if (tabName === "flashcard" && syncCfg.url && syncCfg.autoSync) pullSrsQueueFromSheets(false);
+        if (tabName === "flashcard" && syncCfg.url) pullSrsQueueFromSheets(false, false);
         closeSidebar();
       }
       document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -1128,17 +1128,26 @@
         return base.concat(extra);
       }
 
-      async function pullSrsQueueFromSheets(force = false) {
-        if (!syncCfg.url) return;
+      async function pullSrsQueueFromSheets(force = false, showFeedback = false) {
+        const pillText = document.getElementById("sheetsSrsStatus");
+        if (!syncCfg.url) {
+          if (showFeedback) showToast("Isi dulu URL Web App di menu ☁️ Sync Sheets.");
+          return;
+        }
         const now = Date.now();
-        if (!force && now - lastSrsFetchAt < 120000) return;
+        if (!force && now - lastSrsFetchAt < 60000) return;
         lastSrsFetchAt = now;
+        if (pillText && showFeedback) pillText.textContent = "Memuat SRS...";
         try {
           const url = syncCfg.url + (syncCfg.url.includes("?") ? "&" : "?") + "action=srs_queue&deck=all&dueLimit=30&newLimit=15";
           const res = await fetch(url);
-          if (!res.ok) return;
+          if (!res.ok) throw new Error("HTTP " + res.status);
           const data = await res.json();
-          if (data.status !== "ok" || !Array.isArray(data.cards)) return;
+          if (data.status !== "ok" || !Array.isArray(data.cards)) {
+            if (pillText) pillText.textContent = "Perlu Update Script";
+            if (showFeedback) showToast("Apps Script masih versi lama. Salin & Deploy New Version dari menu Sync Sheets.");
+            return;
+          }
           sheetSrsCards = data.cards;
           try { localStorage.setItem("quran30_sheets_srs_cache_v1", JSON.stringify(sheetSrsCards)); } catch (e) {}
           data.cards.forEach((c) => {
@@ -1151,15 +1160,24 @@
               });
             }
           });
-          const pill = document.getElementById("sheetsSrsStatus");
-          if (pill && data.totalRows > 0) {
-            pill.classList.remove("hidden");
-            pill.textContent = "☁️ Sheets SRS: " + data.cards.length + " / " + Number(data.totalRows).toLocaleString("id-ID") + " kata";
+          if (pillText) {
+            pillText.textContent = data.totalRows > 0
+              ? ("SRS Sheets: " + data.cards.length + "/" + Number(data.totalRows).toLocaleString("id-ID"))
+              : "SRS Sheets (0 baris)";
           }
           rebuildDeckOrder(false);
           renderDashboard();
-        } catch (e) {}
+          if (showFeedback) {
+            showToast(data.totalRows > 0
+              ? ("Berhasil memuat " + data.cards.length + " kartu SRS dari " + data.totalRows + " baris Kamus_Flashcard.")
+              : "Tab Kamus_Flashcard sudah dibuat di Sheets, masih kosong (0 baris).");
+          }
+        } catch (err) {
+          if (pillText) pillText.textContent = "Gagal Muat SRS";
+          if (showFeedback) showToast("Gagal mengambil Kamus_Flashcard: " + err.message);
+        }
       }
+      document.getElementById("btnSyncSrsSheets")?.addEventListener("click", () => pullSrsQueueFromSheets(true, true));
 
       async function pushSrsUpdateToSheets(cardObj, rating, interval, nextIso) {
         if (!syncCfg.url || !syncCfg.autoSync || !cardObj) return;
@@ -2129,7 +2147,7 @@
       });
 
       document.getElementById("btnPushSheets").addEventListener("click", () => pushToSheets(false));
-      document.getElementById("btnPullSheets").addEventListener("click", () => pullFromSheets());
+      document.getElementById("btnPullSheets").addEventListener("click", () => { pullFromSheets(); pullSrsQueueFromSheets(true, false); });
 
       document.getElementById("btnExportJson").addEventListener("click", () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -2448,7 +2466,9 @@
       // Init
       if (syncCfg.autoSync && syncCfg.url) {
         document.getElementById("syncStatusText").textContent = "Auto-Sync Aktif";
-        pullSrsQueueFromSheets(true);
+      }
+      if (syncCfg.url) {
+        pullSrsQueueFromSheets(true, false);
       }
       renderTracker();
       rebuildDeckOrder(false);
