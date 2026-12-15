@@ -67,6 +67,9 @@
       <button type="button" data-tab="tracker" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition text-left">
         <span>📖</span><span>Al-Qur’an</span>
       </button>
+      <button type="button" data-tab="memorize" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition text-left">
+        <span>🧠</span><span>Bantu Hafal</span>
+      </button>
       <button type="button" data-tab="flashcard" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition text-left">
         <span>🗂️</span><span>Flashcard</span>
       </button>
@@ -106,6 +109,7 @@
         <p id="dashboardDate" class="text-sm text-emerald-100 mt-1"></p>
         <div class="mt-4 flex flex-wrap gap-2">
           <button type="button" data-go="tracker" class="dash-go rounded-xl bg-white text-emerald-800 px-3 py-2 text-xs font-bold">Mulai Al-Qur’an</button>
+          <button type="button" data-go="memorize" class="dash-go rounded-xl bg-emerald-800/50 text-white px-3 py-2 text-xs font-semibold">Bantu Hafal &amp; Arti</button>
           <button type="button" data-go="arabic" class="dash-go rounded-xl bg-emerald-800/50 text-white px-3 py-2 text-xs font-semibold">Belajar Arab</button>
           <button type="button" data-go="flashcard" class="dash-go rounded-xl bg-emerald-800/50 text-white px-3 py-2 text-xs font-semibold">Flashcard</button>
           <button type="button" data-go="ibadah" class="dash-go rounded-xl bg-emerald-800/50 text-white px-3 py-2 text-xs font-semibold">Catat Ibadah</button>
@@ -460,6 +464,64 @@
         <div class="flex items-center justify-between"><h3 class="font-bold text-sm">Riwayat olahraga</h3><span id="workoutLogCount" class="text-xs text-slate-500">0 catatan</span></div>
         <div id="workoutHistory" class="space-y-2"></div>
       </div>
+    </section>
+
+    <!-- TAB BANTU HAFAL AL-QUR'AN & ARTI -->
+    <section id="tab-memorize" class="hidden space-y-4">
+      <div class="rounded-2xl bg-gradient-to-br from-emerald-800 to-teal-700 text-white p-5 shadow-sm">
+        <p class="text-xs text-emerald-100">SISTEM TIKRAR &amp; PEMAHAMAN MAKNA</p>
+        <h2 class="text-xl font-bold mt-1">Hafal Ayat Al-Qur’an Beserta Artinya</h2>
+        <p class="text-xs sm:text-sm text-emerald-100 mt-1">Pilih surat mana saja (1–114), atur rentang ayat, putar murottal berulang, lalu uji hafalan dengan menyembunyikan teks Arab atau artinya.</p>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <label class="sm:col-span-5 text-xs font-semibold text-slate-600">
+            Pilih Surat yang Mau Dihafal
+            <select id="memSurahSelect" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50 font-medium"></select>
+          </label>
+          <label class="sm:col-span-2 text-xs font-semibold text-slate-600">
+            Dari Ayat
+            <input id="memStartAyat" type="number" min="1" value="1" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
+          </label>
+          <label class="sm:col-span-2 text-xs font-semibold text-slate-600">
+            Sampai Ayat
+            <input id="memEndAyat" type="number" min="1" value="7" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-slate-50" />
+          </label>
+          <div class="sm:col-span-3 flex gap-2">
+            <button id="btnLoadMemSurah" type="button" class="w-full px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition">Muat Ayat</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5" id="memModeBtns">
+            <button type="button" data-mem-mode="full" class="mem-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white">👁️ Arab + Arti</button>
+            <button type="button" data-mem-mode="hide-ar" class="mem-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">🙈 Sembunyikan Arab</button>
+            <button type="button" data-mem-mode="hide-id" class="mem-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">🫥 Sembunyikan Arti</button>
+            <button type="button" data-mem-mode="first-word" class="mem-mode-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">🧩 Kata Pertama</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <span>Qari:</span>
+            <select id="memReciterSelect" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold">
+              <option value="ar.minshawi" selected>Al-Minshawi (Murattal)</option>
+              <option value="ar.husary">Al-Husary (Murattal)</option>
+              <option value="ar.alafasy">Mishary Alafasy</option>
+              <option value="ar.abdulbasitmurattal">Abdul Basit (Murattal)</option>
+              <option value="ar.hudhaify">Ali Al-Hudhaify</option>
+            </select>
+            <span>Ulang:</span>
+            <select id="memRepeatSelect" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold">
+              <option value="1">1x</option>
+              <option value="3" selected>3x</option>
+              <option value="5">5x</option>
+              <option value="10">10x</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="memStatusBanner" class="hidden rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900"></div>
+      <div id="memVersesList" class="space-y-3"></div>
     </section>
     </main>
   </div>
@@ -865,7 +927,7 @@
 
       function switchTab(tabName) {
         activeTab = tabName;
-        ["dashboard", "tracker", "flashcard", "arabic", "schedule", "workout", "ibadah"].forEach((name) => {
+        ["dashboard", "tracker", "memorize", "flashcard", "arabic", "schedule", "workout", "ibadah"].forEach((name) => {
           document.getElementById("tab-" + name).classList.toggle("hidden", name !== tabName);
         });
         document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -2091,6 +2153,234 @@
         renderSchedule(); renderDashboard(); renderWorkout(); renderIbadah();
         showToast("Progres telah direset.");
       });
+
+
+      // ---- BANTU HAFAL AL-QUR'AN & ARTI ----
+      const OFFLINE_SURAHS = {"1": [{"n": 1, "ar": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", "id": "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang."}, {"n": 2, "ar": "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", "id": "Segala puji bagi Allah, Tuhan seluruh alam."}, {"n": 3, "ar": "الرَّحْمَٰنِ الرَّحِيمِ", "id": "Yang Maha Pengasih, Maha Penyayang."}, {"n": 4, "ar": "مَالِكِ يَوْمِ الدِّينِ", "id": "Pemilik hari pembalasan."}, {"n": 5, "ar": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", "id": "Hanya kepada Engkaulah kami menyembah dan hanya kepada Engkaulah kami mohon pertolongan."}, {"n": 6, "ar": "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ", "id": "Tunjukilah kami jalan yang lurus."}, {"n": 7, "ar": "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ", "id": "(yaitu) jalan orang-orang yang telah Engkau beri nikmat kepadanya; bukan (jalan) mereka yang dimurkai, dan bukan (pula jalan) mereka yang sesat."}], "103": [{"n": 1, "ar": "وَالْعَصْرِ", "id": "Demi masa."}, {"n": 2, "ar": "إِنَّ الْإِنْسَانَ لَفِي خُسْرٍ", "id": "Sungguh, manusia berada dalam kerugian,"}, {"n": 3, "ar": "إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ", "id": "kecuali orang-orang yang beriman dan mengerjakan kebajikan serta saling menasihati untuk kebenaran dan saling menasihati untuk kesabaran."}], "108": [{"n": 1, "ar": "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ", "id": "Sungguh, Kami telah memberimu (Muhammad) nikmat yang banyak."}, {"n": 2, "ar": "فَصَلِّ لِرَبِّكَ وَانْحَرْ", "id": "Maka laksanakanlah salat karena Tuhanmu, dan berkurbanlah (sebagai ibadah dan mendekatkan diri kepada Allah)."}, {"n": 3, "ar": "إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ", "id": "Sungguh, orang-orang yang membencimu dialah yang terputus (dari rahmat Allah)."}], "112": [{"n": 1, "ar": "قُلْ هُوَ اللَّهُ أَحَدٌ", "id": "Katakanlah (Muhammad), \"Dialah Allah, Yang Maha Esa.\""}, {"n": 2, "ar": "اللَّهُ الصَّمَدُ", "id": "Allah tempat meminta segala sesuatu."}, {"n": 3, "ar": "لَمْ يَلِدْ وَلَمْ يُولَدْ", "id": "(Allah) tidak beranak dan tidak pula diperanakkan."}, {"n": 4, "ar": "وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ", "id": "Dan tidak ada sesuatu yang setara dengan Dia."}], "113": [{"n": 1, "ar": "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", "id": "Katakanlah, \"Aku berlindung kepada Tuhan yang menguasai subuh (fajar),\""}, {"n": 2, "ar": "مِنْ شَرِّ مَا خَلَقَ", "id": "dari kejahatan (makhluk yang) Dia ciptakan,"}, {"n": 3, "ar": "وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ", "id": "dan dari kejahatan malam apabila telah gelap gulita,"}, {"n": 4, "ar": "وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ", "id": "dan dari kejahatan (perempuan-perempuan) penyihir yang meniup pada buhul-buhul (talinya),"}, {"n": 5, "ar": "وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ", "id": "dan dari kejahatan orang yang dengki apabila dia dengki.\""}], "114": [{"n": 1, "ar": "قُلْ أَعُوذُ بِرَبِّ النَّاسِ", "id": "Katakanlah, \"Aku berlindung kepada Tuhannya manusia,\""}, {"n": 2, "ar": "مَلِكِ النَّاسِ", "id": "Raja manusia,"}, {"n": 3, "ar": "إِلَٰهِ النَّاسِ", "id": "sembahan manusia,"}, {"n": 4, "ar": "مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ", "id": "dari kejahatan (bisikan) setan yang bersembunyi,"}, {"n": 5, "ar": "الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ", "id": "yang membisikkan (kejahatan) ke dalam dada manusia,"}, {"n": 6, "ar": "مِنَ الْجِنَّةِ وَالنَّاسِ", "id": "dari (golongan) jin dan manusia.\""}]};
+      const SURAH_CACHE_KEY = "quran_surah_verses_cache_v1";
+      const TIKRAR_KEY = "quran_tikrar_counts_v1";
+      let memMode = "full";
+      let currentMemAudio = null;
+      let tikrarCounts = {};
+      try { tikrarCounts = JSON.parse(localStorage.getItem(TIKRAR_KEY) || "{}") || {}; } catch (e) { tikrarCounts = {}; }
+
+      function saveTikrar() {
+        try { localStorage.setItem(TIKRAR_KEY, JSON.stringify(tikrarCounts)); } catch (e) {}
+      }
+      function getCachedSurah(no) {
+        if (OFFLINE_SURAHS[String(no)]) return OFFLINE_SURAHS[String(no)];
+        try {
+          const cache = JSON.parse(localStorage.getItem(SURAH_CACHE_KEY) || "{}");
+          return cache[String(no)] || null;
+        } catch (e) { return null; }
+      }
+      function setCachedSurah(no, ayahs) {
+        try {
+          const cache = JSON.parse(localStorage.getItem(SURAH_CACHE_KEY) || "{}");
+          cache[String(no)] = ayahs;
+          localStorage.setItem(SURAH_CACHE_KEY, JSON.stringify(cache));
+        } catch (e) {}
+      }
+      function getGlobalAyahNumber(surahNo, ayahNo) {
+        const idx = SURAHS.findIndex(s => s.no === Number(surahNo));
+        if (idx < 0) return ayahNo;
+        return SURAHS.slice(0, idx).reduce((n, s) => n + s.verses, 0) + Number(ayahNo);
+      }
+
+      const memSurahSelect = document.getElementById("memSurahSelect");
+      if (memSurahSelect) {
+        SURAHS.forEach((s) => {
+          const opt = document.createElement("option");
+          opt.value = String(s.no);
+          opt.textContent = s.no + ". " + s.name + " (" + s.arabic + " • " + s.verses + " ayat)";
+          if (s.no === 78) opt.selected = true;
+          memSurahSelect.appendChild(opt);
+        });
+        const syncMemBounds = () => {
+          const s = SURAHS.find(x => x.no === Number(memSurahSelect.value));
+          if (!s) return;
+          const stEl = document.getElementById("memStartAyat");
+          const enEl = document.getElementById("memEndAyat");
+          stEl.max = String(s.verses);
+          enEl.max = String(s.verses);
+          stEl.value = "1";
+          enEl.value = String(Math.min(10, s.verses));
+        };
+        memSurahSelect.addEventListener("change", () => { syncMemBounds(); loadAndRenderMemSurah(); });
+        syncMemBounds();
+      }
+
+      async function fetchSurahVerses(surahNo) {
+        const cached = getCachedSurah(surahNo);
+        if (cached) return cached;
+        const banner = document.getElementById("memStatusBanner");
+        banner.classList.remove("hidden");
+        banner.textContent = "Mengambil teks Arab & terjemahan resmi dari server...";
+        try {
+          const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNo}/editions/quran-uthmani,id.indonesian`);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const json = await res.json();
+          if (json.code !== 200 || !Array.isArray(json.data) || json.data.length < 2) throw new Error("Format API tidak sesuai");
+          const arAyahs = json.data[0].ayahs || [];
+          const idAyahs = json.data[1].ayahs || [];
+          const merged = arAyahs.map((a, i) => ({
+            n: a.numberInSurah,
+            ar: a.text,
+            id: (idAyahs[i] && idAyahs[i].text) ? idAyahs[i].text : ""
+          }));
+          setCachedSurah(surahNo, merged);
+          banner.classList.add("hidden");
+          return merged;
+        } catch (err) {
+          banner.classList.remove("hidden");
+          banner.innerHTML = "Tidak dapat mengunduh teks surat saat offline. Surat bawaan siap pakai offline: <strong>Al-Fatihah, Al-'Asr, Al-Kautsar, Al-Ikhlas, Al-Falaq, An-Nas</strong>.";
+          return null;
+        }
+      }
+
+      let currentLoadedAyahs = [];
+      async function loadAndRenderMemSurah() {
+        const surahNo = Number(document.getElementById("memSurahSelect")?.value || 1);
+        const listEl = document.getElementById("memVersesList");
+        if (!listEl) return;
+        listEl.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">Memuat ayat surat...</div>';
+        const ayahs = await fetchSurahVerses(surahNo);
+        if (!ayahs) {
+          listEl.innerHTML = '<div class="bg-white rounded-2xl border border-rose-200 p-6 text-center text-xs text-rose-700">Gagal memuat ayat. Periksa koneksi internet atau pilih surat bawaan offline (Al-Fatihah, Al-Ikhlas, Al-Falaq, An-Nas).</div>';
+          return;
+        }
+        currentLoadedAyahs = ayahs;
+        renderMemVerses();
+      }
+
+      function renderMemVerses() {
+        const surahNo = Number(document.getElementById("memSurahSelect")?.value || 1);
+        const surah = SURAHS.find(s => s.no === surahNo);
+        const start = Math.max(1, Number(document.getElementById("memStartAyat")?.value) || 1);
+        const end = Math.min(surah ? surah.verses : 286, Math.max(start, Number(document.getElementById("memEndAyat")?.value) || 10));
+        const listEl = document.getElementById("memVersesList");
+        if (!listEl || !currentLoadedAyahs.length) return;
+
+        const slice = currentLoadedAyahs.filter(a => a.n >= start && a.n <= end);
+        listEl.innerHTML = slice.map((a) => {
+          const key = surahNo + ":" + a.n;
+          const rep = tikrarCounts[key] || 0;
+          const memDone = isVerseMemorized(surahNo, a.n);
+          const words = a.ar.split(/\s+/);
+          const arDisplay = memMode === "first-word"
+            ? `${escapeHtml(words[0] || "")} <span class="blur-sm hover:blur-none transition cursor-pointer select-none" title="Klik/arahkan kursor untuk melihat">${escapeHtml(words.slice(1).join(" "))}</span>`
+            : escapeHtml(a.ar);
+          const arBlurClass = memMode === "hide-ar" ? "blur-md hover:blur-none transition cursor-pointer" : "";
+          const idBlurClass = memMode === "hide-id" ? "blur-sm hover:blur-none transition cursor-pointer" : "";
+
+          return `
+            <div class="bg-white rounded-2xl border ${memDone ? "border-emerald-300 bg-emerald-50/20" : "border-slate-200"} p-4 shadow-xs space-y-3" data-ayah-card="${a.n}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">${escapeHtml(surah ? surah.name : "")} • Ayat ${a.n}</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" class="mem-play-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 transition" data-surah="${surahNo}" data-ayah="${a.n}">🔊 Putar</button>
+                  <button type="button" class="mem-tikrar-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition" data-key="${key}">+1 Tikrar (${rep}x)</button>
+                  <button type="button" class="mem-mark-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold ${memDone ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800"} transition" data-surah="${surahNo}" data-ayah="${a.n}">${memDone ? "✓ Sudah Hafal" : "Tandai Hafal"}</button>
+                </div>
+              </div>
+              <div class="mem-ar-box arabic-text text-right text-2xl sm:text-3xl leading-loose text-slate-900 py-2 px-3 rounded-xl bg-slate-50/80 ${arBlurClass}" dir="rtl">${arDisplay}</div>
+              <p class="mem-id-box text-xs sm:text-sm text-slate-700 leading-relaxed px-1 ${idBlurClass}"><strong>Artinya:</strong> ${escapeHtml(a.id)}</p>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function playAyahWithRepeat(surahNo, ayahNo, timesLeft) {
+        if (currentMemAudio) { currentMemAudio.pause(); currentMemAudio = null; }
+        if (timesLeft <= 0) return;
+        const globalNo = getGlobalAyahNumber(surahNo, ayahNo);
+        const reciter = document.getElementById("memReciterSelect")?.value || "ar.minshawi";
+        const audio = new Audio(`https://cdn.islamic.network/quran/audio/128/${reciter}/${globalNo}.mp3`);
+        currentMemAudio = audio;
+        audio.onended = () => {
+          if (timesLeft - 1 > 0) playAyahWithRepeat(surahNo, ayahNo, timesLeft - 1);
+        };
+        audio.onerror = () => {
+          const item = currentLoadedAyahs.find(x => x.n === ayahNo);
+          if (item && "speechSynthesis" in window) {
+            try {
+              window.speechSynthesis.cancel();
+              const u = new SpeechSynthesisUtterance(item.ar);
+              u.lang = "ar-SA"; u.rate = 0.85;
+              window.speechSynthesis.speak(u);
+            } catch (e) {}
+          } else {
+            showToast("Audio murottal butuh koneksi internet.");
+          }
+        };
+        audio.play().catch(() => audio.onerror());
+      }
+
+      document.getElementById("btnLoadMemSurah")?.addEventListener("click", loadAndRenderMemSurah);
+      document.getElementById("memModeBtns")?.addEventListener("click", (e) => {
+        const b = e.target.closest(".mem-mode-btn");
+        if (!b) return;
+        memMode = b.dataset.memMode;
+        document.querySelectorAll(".mem-mode-btn").forEach(btn => {
+          const act = btn.dataset.memMode === memMode;
+          btn.classList.toggle("bg-emerald-600", act);
+          btn.classList.toggle("text-white", act);
+          btn.classList.toggle("bg-slate-100", !act);
+          btn.classList.toggle("text-slate-700", !act);
+        });
+        renderMemVerses();
+      });
+
+      document.getElementById("memVersesList")?.addEventListener("click", (e) => {
+        const arBox = e.target.closest(".mem-ar-box");
+        if (arBox && memMode === "hide-ar") { arBox.classList.toggle("blur-md"); return; }
+        const idBox = e.target.closest(".mem-id-box");
+        if (idBox && memMode === "hide-id") { idBox.classList.toggle("blur-sm"); return; }
+
+        const playBtn = e.target.closest(".mem-play-btn");
+        if (playBtn) {
+          const rep = Number(document.getElementById("memRepeatSelect")?.value || 1);
+          playAyahWithRepeat(Number(playBtn.dataset.surah), Number(playBtn.dataset.ayah), rep);
+          showToast(`Memutar ayat ${playBtn.dataset.ayah} (${rep}x)...`);
+          return;
+        }
+        const tikBtn = e.target.closest(".mem-tikrar-btn");
+        if (tikBtn) {
+          const k = tikBtn.dataset.key;
+          tikrarCounts[k] = (tikrarCounts[k] || 0) + 1;
+          saveTikrar();
+          renderMemVerses();
+          return;
+        }
+        const markBtn = e.target.closest(".mem-mark-btn");
+        if (markBtn) {
+          const sNo = Number(markBtn.dataset.surah);
+          const aNo = Number(markBtn.dataset.ayah);
+          const sObj = SURAHS.find(x => x.no === sNo);
+          if (!sObj) return;
+          state.surahs[sNo] = state.surahs[sNo] || { memorizedVerses: 0, status: "belum", murajaahCount: 0, verseRanges: [] };
+          const st = state.surahs[sNo];
+          st.memorizedVerses = Math.max(st.memorizedVerses || 0, Math.min(sObj.verses, aNo));
+          const ranges = (st.verseRanges || []).concat([{ start: aNo, end: aNo }]).sort((a,b) => a.start-b.start);
+          const merged = [];
+          ranges.forEach(r => { const last = merged[merged.length-1]; if (last && r.start <= last.end + 1) last.end = Math.max(last.end, r.end); else merged.push({ start:r.start, end:r.end }); });
+          st.verseRanges = merged;
+          st.status = st.memorizedVerses >= sObj.verses ? "hafal" : "proses";
+          saveState(); renderTracker(); renderSchedule(); renderDashboard(); renderMemVerses();
+          showToast(`${sObj.name} ayat ${aNo} ditandai hafal!`);
+        }
+      });
+      const memReciterSelect = document.getElementById("memReciterSelect");
+      if (memReciterSelect) {
+        try {
+          const savedRec = localStorage.getItem("quran_mem_reciter_v1");
+          if (savedRec) memReciterSelect.value = savedRec;
+        } catch (e) {}
+        memReciterSelect.addEventListener("change", () => {
+          try { localStorage.setItem("quran_mem_reciter_v1", memReciterSelect.value); } catch (e) {}
+        });
+      }
+      loadAndRenderMemSurah();
 
       // Init
       if (syncCfg.autoSync && syncCfg.url) {
