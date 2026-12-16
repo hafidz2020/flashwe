@@ -79,8 +79,9 @@
       <button type="button" data-tab="schedule" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition text-left">
         <span>📅</span><span>Jadwal & Riwayat</span>
       </button>
-      <button type="button" data-tab="workout" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition text-left">
-        <span>💪</span><span>Olahraga</span>
+      <button type="button" data-external-page="fitlog.html" class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition text-left">
+        <span class="flex items-center gap-3"><span>💪</span><span>Olahraga</span></span>
+        <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">FitLog ↗</span>
       </button>
       <button type="button" data-tab="ibadah" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition text-left">
         <span>🤲</span><span>Ibadah</span>
@@ -140,7 +141,7 @@
         <div id="dashStreakGrid" class="grid grid-cols-7 gap-2"></div>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4"><div class="flex justify-between items-center"><h3 class="font-bold text-sm">Kartu yang perlu diulang</h3><button id="dashReviewCards" class="text-xs font-semibold text-indigo-700">Mulai review →</button></div><p id="dashReviewSummary" class="text-xs text-slate-500 mt-1">Belum ada data review.</p></div>
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3"><div><h3 class="font-bold text-sm">Aktivitas olahraga</h3><p id="dashWorkoutSummary" class="text-xs text-slate-500 mt-1">Belum ada catatan olahraga minggu ini.</p></div><button type="button" data-go="workout" class="dash-go rounded-xl bg-emerald-50 text-emerald-800 px-3 py-2 text-xs font-semibold">Buka jadwal olahraga</button></div>
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3"><div><h3 class="font-bold text-sm">Aktivitas olahraga (FitLog Pro)</h3><p id="dashWorkoutSummary" class="text-xs text-slate-500 mt-1">Kelola jadwal latihan, Tabata, &amp; progres beban di FitLog Pro.</p></div><button type="button" data-external-page="fitlog.html" class="rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-3 py-2 text-xs font-semibold transition">Buka FitLog Pro ↗</button></div>
     </section>
 
     <!-- TAB 1: TRACKER 30 JUZ (114 SURAT) -->
@@ -976,7 +977,13 @@
           renderTracker();
           rebuildDeckOrder(false);
           renderArabicLessons();
-          renderSchedule(); renderDashboard(); renderWorkout(); renderIbadah();
+          renderSchedule(); renderDashboard(); renderWorkout();
+      document.querySelectorAll("[data-external-page]").forEach(el => {
+        el.addEventListener("click", () => {
+          const targetPage = el.getAttribute("data-external-page");
+          if (targetPage) window.location.href = targetPage;
+        });
+      }); renderIbadah();
           document.getElementById("syncStatusText").textContent = "Tersinkron ✓";
           showToast("Data berhasil ditarik dari Google Sheets!");
         } catch (err) {
@@ -2224,7 +2231,17 @@
         const history=document.getElementById("workoutHistory");
         history.innerHTML=state.workoutLogs.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20).map(x=>`<div class="rounded-xl border border-slate-200 p-3 flex flex-wrap items-start justify-between gap-2"><div><div class="text-sm font-semibold">${escapeHtml(x.type)}</div><div class="text-xs text-slate-500">${escapeHtml(x.date)} · ${Number(x.duration)} menit · RPE ${Number(x.rpe)||'—'}</div>${x.notes?`<p class="text-xs text-slate-600 mt-1">${escapeHtml(x.notes)}</p>`:''}</div><button type="button" data-delete-workout="${x.id}" class="text-xs text-rose-600 font-semibold">Hapus</button></div>`).join("") || '<p class="text-xs text-slate-500">Belum ada catatan. Catat latihan pertama Anda di atas.</p>';
         const dash=document.getElementById("dashWorkoutSummary");
-        if(dash) dash.textContent=`${logs.length} sesi · ${logs.reduce((n,x)=>n+(Number(x.duration)||0),0)} menit minggu ini`;
+        if(dash) {
+          let fitLogs = [];
+          try { fitLogs = JSON.parse(localStorage.getItem("fitlog_logs_v3") || "[]") || []; } catch(e) {}
+          const fitWeek = fitLogs.filter(x => x.date >= start && x.date < end.toISOString().slice(0,10));
+          if (fitWeek.length) {
+            const totSets = fitWeek.reduce((n,x)=>n+(Number(x.totalSetsCompleted)||0),0);
+            dash.textContent = `${fitWeek.length} sesi FitLog · ${totSets} set/ronde minggu ini`;
+          } else {
+            dash.textContent = logs.length ? `${logs.length} sesi · ${logs.reduce((n,x)=>n+(Number(x.duration)||0),0)} menit minggu ini` : "Kelola jadwal latihan, Tabata, & progres beban di FitLog Pro.";
+          }
+        }
       }
       function escapeHtml(value) { return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
       document.getElementById("saveWorkoutPlan").addEventListener("click",()=>{
