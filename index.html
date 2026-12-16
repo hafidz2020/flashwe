@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Personal Learning System — Al-Qur’an, Bahasa Inggris, Arab, Mandarin & Olahraga</title>
+  <title>Personal Learning System — Al-Qur’an, Bahasa Inggris, Arab & Mandarin</title>
+  <meta name="theme-color" content="#047857" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -79,10 +86,6 @@
       <button type="button" data-tab="schedule" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition text-left">
         <span>📅</span><span>Jadwal & Riwayat</span>
       </button>
-      <a type="button" href="https://hafidz2020.github.io/flashwe/fitlog.html" class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition text-left">
-        <span class="flex items-center gap-3"><span>💪</span><span>Olahraga</span></span>
-        <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">FitLog ↗</span>
-      </a>
       <button type="button" data-tab="ibadah" class="tab-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition text-left">
         <span>🤲</span><span>Ibadah</span>
       </button>
@@ -141,7 +144,6 @@
         <div id="dashStreakGrid" class="grid grid-cols-7 gap-2"></div>
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4"><div class="flex justify-between items-center"><h3 class="font-bold text-sm">Kartu yang perlu diulang</h3><button id="dashReviewCards" class="text-xs font-semibold text-indigo-700">Mulai review →</button></div><p id="dashReviewSummary" class="text-xs text-slate-500 mt-1">Belum ada data review.</p></div>
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3"><div><h3 class="font-bold text-sm">Aktivitas olahraga (FitLog Pro)</h3><p id="dashWorkoutSummary" class="text-xs text-slate-500 mt-1">Kelola jadwal latihan, Tabata, &amp; progres beban di FitLog Pro.</p></div><a type="button" href="https://hafidz2020.github.io/flashwe/fitlog.html" class="rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-3 py-2 text-xs font-semibold transition">Buka FitLog Pro ↗</a></div>
     </section>
 
     <!-- TAB 1: TRACKER 30 JUZ (114 SURAT) -->
@@ -435,41 +437,6 @@
       </div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3"><div class="flex items-center justify-between"><h3 class="font-bold text-sm">Riwayat sholat</h3><span id="prayerHistoryCount" class="text-xs text-slate-500">0 hari</span></div><div id="prayerHistory" class="space-y-2"></div></div>
       <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3"><div class="flex items-center justify-between"><h3 class="font-bold text-sm">Riwayat membaca Al-Qur’an</h3><span id="quranReadingCount" class="text-xs text-slate-500">0 catatan</span></div><div id="quranReadingHistory" class="space-y-2"></div></div>
-    </section>
-
-    <!-- TAB 5: TRACKING & JADWAL OLAHRAGA -->
-    <section id="tab-workout" class="hidden space-y-4">
-      <div class="rounded-2xl bg-gradient-to-br from-sky-700 to-indigo-700 text-white p-5">
-        <p class="text-xs text-sky-100">KEBUGARAN PRIBADI</p>
-        <h2 class="text-xl font-bold mt-1">Latihan teratur, bertahap, dan tercatat.</h2>
-        <p class="text-sm text-sky-100 mt-1">Program contoh: 3 sesi kekuatan, 2 sesi kardio ringan/mobilitas, dan 2 hari pemulihan.</p>
-        <div class="grid grid-cols-3 gap-2 mt-4">
-          <div class="bg-white/10 rounded-xl p-3"><div class="text-xs text-sky-100">Sesi minggu ini</div><div id="workoutWeekCount" class="text-2xl font-bold">0</div></div>
-          <div class="bg-white/10 rounded-xl p-3"><div class="text-xs text-sky-100">Total menit</div><div id="workoutWeekMinutes" class="text-2xl font-bold">0</div></div>
-          <div class="bg-white/10 rounded-xl p-3"><div class="text-xs text-sky-100">Rata-rata RPE</div><div id="workoutWeekRpe" class="text-2xl font-bold">—</div></div>
-        </div>
-      </div>
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-sm">Jadwal latihan mingguan</h3><span class="text-xs text-slate-500">Ubah hari, jenis, dan rincian latihan sesuai kebutuhan</span></div>
-        <div id="workoutPlanEditor" class="space-y-3"></div>
-        <div class="flex flex-wrap gap-2"><button id="saveWorkoutPlan" type="button" class="rounded-xl bg-sky-700 text-white px-4 py-2 text-sm font-semibold">Simpan jadwal mingguan</button><button id="resetWorkoutPlan" type="button" class="rounded-xl border border-slate-300 text-slate-700 px-4 py-2 text-sm font-semibold">Kembalikan jadwal awal</button></div>
-        <p class="text-xs text-slate-500">Mulai dengan intensitas ringan–sedang. Sisakan 5–10 menit pemanasan dan pendinginan. Hentikan latihan jika muncul nyeri dada, pusing berat, sesak tidak biasa, atau gejala mengkhawatirkan.</p>
-      </div>
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-        <h3 class="font-bold text-sm">Catat sesi olahraga</h3>
-        <form id="workoutLogForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label class="text-xs font-semibold text-slate-600">Tanggal<input id="workoutDate" type="date" required class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
-          <label class="text-xs font-semibold text-slate-600">Jenis latihan<select id="workoutType" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"><option>Kekuatan tubuh atas</option><option>Kekuatan tubuh bawah</option><option>Full body</option><option>Bersepeda</option><option>Jalan cepat</option><option>Mobilitas / peregangan</option><option>Karate / teknik</option><option>Lainnya</option></select></label>
-          <label class="text-xs font-semibold text-slate-600">Durasi (menit)<input id="workoutDuration" type="number" min="1" max="300" required placeholder="25" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></label>
-          <label class="text-xs font-semibold text-slate-600">Intensitas (RPE 1–10)<select id="workoutRpe" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"><option value="3">3 — Ringan</option><option value="4">4</option><option value="5" selected>5 — Sedang</option><option value="6">6</option><option value="7">7 — Berat</option><option value="8">8</option><option value="9">9 — Sangat berat</option><option value="10">10 — Maksimal</option></select></label>
-          <label class="text-xs font-semibold text-slate-600 sm:col-span-2">Aktivitas / catatan<textarea id="workoutNotes" rows="2" placeholder="Contoh: squat 3×10, row resistance band 3×12..." class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea></label>
-          <div class="sm:col-span-2 flex justify-end"><button type="submit" class="rounded-xl bg-sky-700 text-white px-4 py-2 text-sm font-semibold">Simpan catatan olahraga</button></div>
-        </form>
-      </div>
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between"><h3 class="font-bold text-sm">Riwayat olahraga</h3><span id="workoutLogCount" class="text-xs text-slate-500">0 catatan</span></div>
-        <div id="workoutHistory" class="space-y-2"></div>
-      </div>
     </section>
 
     <!-- TAB BANTU HAFAL AL-QUR'AN & ARTI -->
@@ -977,13 +944,7 @@
           renderTracker();
           rebuildDeckOrder(false);
           renderArabicLessons();
-          renderSchedule(); renderDashboard(); renderWorkout();
-      document.querySelectorAll("[data-external-page]").forEach(el => {
-        el.addEventListener("click", () => {
-          const targetPage = el.getAttribute("data-external-page");
-          if (targetPage) window.location.href = targetPage;
-        });
-      }); renderIbadah();
+          renderSchedule(); renderDashboard(); renderIbadah();
           document.getElementById("syncStatusText").textContent = "Tersinkron ✓";
           showToast("Data berhasil ditarik dari Google Sheets!");
         } catch (err) {
@@ -1015,7 +976,7 @@
 
       function switchTab(tabName) {
         activeTab = tabName;
-        ["dashboard", "tracker", "memorize", "flashcard", "arabic", "schedule", "workout", "ibadah"].forEach((name) => {
+        ["dashboard", "tracker", "memorize", "flashcard", "arabic", "schedule", "ibadah"].forEach((name) => {
           document.getElementById("tab-" + name).classList.toggle("hidden", name !== tabName);
         });
         document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -2033,9 +1994,8 @@
             const gCount = ["quran","arab","mandarin"].filter(k => g[k]).length;
             const sLog = (state.studyLogs || {})[iso] || {};
             const pLog = (state.prayerLogs || {})[iso];
-            const wHit = Array.isArray(state.workoutLogs) && state.workoutLogs.some(w => w.date === iso);
             const qHit = Array.isArray(state.quranReadingLogs) && state.quranReadingLogs.some(q => q.date === iso);
-            const score = gCount + (sLog.minutes > 0 || sLog.reviews > 0 ? 1 : 0) + (pLog ? 1 : 0) + (wHit ? 1 : 0) + (qHit ? 1 : 0);
+            const score = gCount + (sLog.minutes > 0 || sLog.reviews > 0 ? 1 : 0) + (pLog ? 1 : 0) + (qHit ? 1 : 0);
             days7.push({ iso, label: dayNames[dt.getDay()], dayNum: dt.getDate(), score, isToday: offset === 0 });
           }
           let streak = 0;
@@ -2198,79 +2158,7 @@
 
       document.getElementById("quranReadingHistory").addEventListener("click",e=>{const b=e.target.closest("[data-delete-qread]");if(!b)return;const id=b.dataset.deleteQread;openConfirmModal("Hapus Catatan Al-Qur’an?","Catatan membaca Al-Qur’an ini akan dihapus dari riwayat.",()=>{state.quranReadingLogs=state.quranReadingLogs.filter(x=>x.id!==id);saveState();renderIbadah();renderDashboard();showToast("Catatan dihapus.");});});
 
-      // ---- WORKOUT TRACKING ----
-      const DEFAULT_WORKOUT_PLAN = [
-        { day: "Senin", title: "Kekuatan tubuh atas", detail: "Push-up / chest press band, row band, shoulder press, core", kind: "Kekuatan tubuh atas" },
-        { day: "Selasa", title: "Kardio ringan", detail: "Jalan cepat atau bersepeda santai 20–30 menit", kind: "Bersepeda" },
-        { day: "Rabu", title: "Kekuatan tubuh bawah", detail: "Squat, hip hinge / deadlift ringan, glute bridge, calf raise", kind: "Kekuatan tubuh bawah" },
-        { day: "Kamis", title: "Mobilitas & pemulihan", detail: "Peregangan dinamis, mobilitas pinggul/bahu 15–20 menit", kind: "Mobilitas / peregangan" },
-        { day: "Jumat", title: "Istirahat", detail: "Pemulihan; jalan santai opsional", kind: "Istirahat" },
-        { day: "Sabtu", title: "Full body", detail: "Squat, row band, push-up, hip thrust, plank", kind: "Full body" },
-        { day: "Minggu", title: "Kardio / aktivitas pilihan", detail: "Bersepeda, jalan santai, atau istirahat aktif 20–30 menit", kind: "Jalan cepat" }
-      ];
-      function weekStartISO(date) { const d=new Date(date); d.setHours(0,0,0,0); const day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-      const WORKOUT_KINDS = ["Kekuatan tubuh atas","Kekuatan tubuh bawah","Full body","Bersepeda","Jalan cepat","Mobilitas / peregangan","Karate / teknik","Istirahat","Lainnya"];
-      function renderWorkout() {
-        state.workoutLogs = Array.isArray(state.workoutLogs) ? state.workoutLogs : [];
-        const plan = state.workoutPlan || DEFAULT_WORKOUT_PLAN;
-        const today = todayISO();
-        const planEl=document.getElementById("workoutPlanEditor");
-        if (!planEl) return;
-        planEl.innerHTML=plan.map((item,i)=>`<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <div class="sm:col-span-2 text-xs font-bold text-slate-700">${escapeHtml(item.day)}</div>
-          <label class="text-xs font-semibold text-slate-600">Nama / fokus latihan<input data-plan-title="${i}" value="${escapeHtml(item.title)}" class="mt-1 w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-normal"></label>
-          <label class="text-xs font-semibold text-slate-600">Kategori<select data-plan-kind="${i}" class="mt-1 w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-normal">${WORKOUT_KINDS.map(k=>`<option value="${escapeHtml(k)}" ${item.kind===k?'selected':''}>${escapeHtml(k)}</option>`).join('')}</select></label>
-          <label class="text-xs font-semibold text-slate-600 sm:col-span-2">Rincian latihan<textarea data-plan-detail="${i}" rows="2" class="mt-1 w-full border border-slate-200 rounded-lg px-3 py-2 text-sm font-normal">${escapeHtml(item.detail)}</textarea></label>
-        </div>`).join("");
-        const start=weekStartISO(new Date()); const end=new Date(start+"T00:00:00"); end.setDate(end.getDate()+7);
-        const logs=state.workoutLogs.filter(x=>x.date>=start && x.date<end.toISOString().slice(0,10));
-        document.getElementById("workoutWeekCount").textContent=logs.length;
-        document.getElementById("workoutWeekMinutes").textContent=logs.reduce((n,x)=>n+(Number(x.duration)||0),0);
-        document.getElementById("workoutWeekRpe").textContent=logs.length?(logs.reduce((n,x)=>n+(Number(x.rpe)||0),0)/logs.length).toFixed(1):"—";
-        document.getElementById("workoutLogCount").textContent=state.workoutLogs.length+" catatan";
-        const history=document.getElementById("workoutHistory");
-        history.innerHTML=state.workoutLogs.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20).map(x=>`<div class="rounded-xl border border-slate-200 p-3 flex flex-wrap items-start justify-between gap-2"><div><div class="text-sm font-semibold">${escapeHtml(x.type)}</div><div class="text-xs text-slate-500">${escapeHtml(x.date)} · ${Number(x.duration)} menit · RPE ${Number(x.rpe)||'—'}</div>${x.notes?`<p class="text-xs text-slate-600 mt-1">${escapeHtml(x.notes)}</p>`:''}</div><button type="button" data-delete-workout="${x.id}" class="text-xs text-rose-600 font-semibold">Hapus</button></div>`).join("") || '<p class="text-xs text-slate-500">Belum ada catatan. Catat latihan pertama Anda di atas.</p>';
-        const dash=document.getElementById("dashWorkoutSummary");
-        if(dash) {
-          let fitLogs = [];
-          try { fitLogs = JSON.parse(localStorage.getItem("fitlog_logs_v3") || "[]") || []; } catch(e) {}
-          const fitWeek = fitLogs.filter(x => x.date >= start && x.date < end.toISOString().slice(0,10));
-          if (fitWeek.length) {
-            const totSets = fitWeek.reduce((n,x)=>n+(Number(x.totalSetsCompleted)||0),0);
-            dash.textContent = `${fitWeek.length} sesi FitLog · ${totSets} set/ronde minggu ini`;
-          } else {
-            dash.textContent = logs.length ? `${logs.length} sesi · ${logs.reduce((n,x)=>n+(Number(x.duration)||0),0)} menit minggu ini` : "Kelola jadwal latihan, Tabata, & progres beban di FitLog Pro.";
-          }
-        }
-      }
       function escapeHtml(value) { return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-      document.getElementById("saveWorkoutPlan").addEventListener("click",()=>{
-        const current=state.workoutPlan || DEFAULT_WORKOUT_PLAN;
-        state.workoutPlan=current.map((item,i)=>({
-          day:item.day,
-          title:document.querySelector(`[data-plan-title="${i}"]`).value.trim() || item.day,
-          kind:document.querySelector(`[data-plan-kind="${i}"]`).value,
-          detail:document.querySelector(`[data-plan-detail="${i}"]`).value.trim()
-        }));
-        saveState(); renderWorkout(); renderDashboard(); showToast("Jadwal latihan mingguan berhasil disimpan.");
-      });
-      document.getElementById("resetWorkoutPlan").addEventListener("click",()=>{
-        openConfirmModal("Reset Jadwal Olahraga?","Kembalikan jadwal olahraga mingguan ke susunan awal?",()=>{
-          state.workoutPlan=DEFAULT_WORKOUT_PLAN.map(x=>({...x})); saveState(); renderWorkout(); renderDashboard(); showToast("Jadwal awal berhasil dikembalikan.");
-        },"Ya, Reset","bg-amber-600 hover:bg-amber-700");
-      });
-      document.getElementById("workoutDate").value=todayISO();
-      document.getElementById("workoutLogForm").addEventListener("submit",e=>{
-        e.preventDefault(); const duration=Number(document.getElementById("workoutDuration").value);
-        const date=document.getElementById("workoutDate").value;
-        if(!date){showToast("Tanggal latihan wajib diisi.");return;}
-        if(!Number.isFinite(duration)||duration<1||duration>300){showToast("Durasi harus 1–300 menit.");return;}
-        state.workoutLogs=Array.isArray(state.workoutLogs)?state.workoutLogs:[];
-        state.workoutLogs.push({id:"w_"+Date.now(),date,type:document.getElementById("workoutType").value,duration,rpe:Number(document.getElementById("workoutRpe").value),notes:document.getElementById("workoutNotes").value.trim(),createdAt:new Date().toISOString()});
-        saveState(); e.target.reset(); document.getElementById("workoutDate").value=todayISO(); renderWorkout(); renderDashboard();
-        document.getElementById("workoutHistory").scrollIntoView({behavior:"smooth",block:"nearest"}); showToast("Catatan langsung masuk ke riwayat olahraga dan tersimpan di perangkat ini.");
-      });
-      document.getElementById("workoutHistory").addEventListener("click",e=>{const b=e.target.closest("[data-delete-workout]");if(!b)return;const id=b.dataset.deleteWorkout;openConfirmModal("Hapus Catatan Olahraga?","Catatan sesi olahraga ini akan dihapus permanen.",()=>{state.workoutLogs=state.workoutLogs.filter(x=>x.id!==id);saveState();renderWorkout();renderDashboard();showToast("Catatan olahraga dihapus.");});});
 
       // ---- MODALS: SYNC, ADD CARD, RESET ----
       const modalSync = document.getElementById("modalSync");
@@ -2314,7 +2202,7 @@
             const def = createDefaultState(); state = Object.assign(def, parsed);
             state.surahs = Object.assign(def.surahs, parsed.surahs || {});
             state.cycleLockedVerses = parsed.cycleLockedVerses || {}; state.lessonNotes = parsed.lessonNotes || {}; state.cardReviews = parsed.cardReviews || {}; state.dailyGoals = parsed.dailyGoals || {}; state.studyLogs = parsed.studyLogs || {}; state.cycleHistory = parsed.cycleHistory || []; state.prayerLogs = parsed.prayerLogs || {}; state.quranReadingLogs = Array.isArray(parsed.quranReadingLogs) ? parsed.quranReadingLogs : [];
-            saveState(); renderTracker(); rebuildDeckOrder(false); renderArabicLessons(); renderSchedule(); renderDashboard(); renderWorkout(); renderIbadah(); showToast("Backup berhasil dipulihkan.");
+            saveState(); renderTracker(); rebuildDeckOrder(false); renderArabicLessons(); renderSchedule(); renderDashboard(); renderIbadah(); showToast("Backup berhasil dipulihkan.");
           },"Pulihkan","bg-emerald-600 hover:bg-emerald-700");
         } catch(err) { showToast("Backup gagal dibaca: " + err.message); }
         e.target.value="";
@@ -2510,7 +2398,7 @@
         renderTracker();
         rebuildDeckOrder(false);
         renderArabicLessons();
-        renderSchedule(); renderDashboard(); renderWorkout(); renderIbadah();
+        renderSchedule(); renderDashboard(); renderIbadah();
         showToast("Progres telah direset.");
       });
 
@@ -2754,9 +2642,11 @@
       renderArabicLessons();
       renderSchedule();
       renderDashboard();
-      renderWorkout();
-      renderIbadah();
+            renderIbadah();
       switchTab("dashboard");
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
     })();
   </script>
 </body>
