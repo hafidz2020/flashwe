@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sistem Akuntansi Cloud — Simple Accounting</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     @media print {
       .no-print { display: none !important; }
@@ -37,6 +38,9 @@
 
         <button onclick="fetchAllData()" id="btnRefresh" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg border border-slate-700 transition">
           ↻ Sinkronkan
+        </button>
+        <button onclick="openExportExcelModal()" class="bg-teal-700 hover:bg-teal-600 text-xs font-semibold px-3 py-2 rounded-lg border border-teal-600 transition">
+          📊 Export Excel
         </button>
         <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg border border-slate-700 transition">
           🖨 Cetak / PDF
@@ -569,6 +573,53 @@
     </div>
   </div>
 
+  <!-- MODAL EXPORT EXCEL -->
+  <div id="exportExcelModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-800">Export Laporan ke Excel (.xlsx)</h3>
+        <button type="button" onclick="toggleAllExportCheckboxes()" class="text-xs text-teal-700 hover:underline font-semibold">Pilih / Batal Semua</button>
+      </div>
+      <p class="text-xs text-slate-500">Pilih laporan yang akan diekspor untuk periode <strong id="expPeriodLabel"></strong>. Setiap laporan akan dibuat menjadi sheet tersendiri dalam satu file Excel.</p>
+
+      <div class="space-y-2.5 border border-slate-200 rounded-lg p-3.5 bg-slate-50 text-xs">
+        <label class="flex items-center gap-2.5 cursor-pointer">
+          <input type="checkbox" id="expChkNeraca" checked class="exp-chk w-4 h-4 accent-teal-600 rounded" />
+          <span class="font-medium text-slate-800">Laporan Posisi Keuangan (Neraca)</span>
+        </label>
+        <label class="flex items-center gap-2.5 cursor-pointer">
+          <input type="checkbox" id="expChkLabaRugi" checked class="exp-chk w-4 h-4 accent-teal-600 rounded" />
+          <span class="font-medium text-slate-800">Laporan Laba Rugi</span>
+        </label>
+        <label class="flex items-center gap-2.5 cursor-pointer">
+          <input type="checkbox" id="expChkNeracaLajur" checked class="exp-chk w-4 h-4 accent-teal-600 rounded" />
+          <span class="font-medium text-slate-800">Laporan Neraca Lajur (Worksheet 10 Kolom)</span>
+        </label>
+        <div class="pt-1 border-t border-slate-200 space-y-2">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" id="expChkArusKas" checked onchange="document.getElementById('expCashFlowMethodWrap').classList.toggle('hidden', !this.checked)" class="exp-chk w-4 h-4 accent-teal-600 rounded" />
+            <span class="font-medium text-slate-800">Laporan Arus Kas</span>
+          </label>
+          <div id="expCashFlowMethodWrap" class="pl-6">
+            <label class="block text-[11px] text-slate-500 mb-1">Metode Arus Kas:</label>
+            <select id="expCashFlowMethod" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs">
+              <option value="direct">Metode Langsung</option>
+              <option value="indirect">Metode Tidak Langsung</option>
+              <option value="both">Keduanya (Langsung & Tidak Langsung)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-400">Catatan: Mode komparasi (Periode Tunggal / MoM / Jan–Des) pada Neraca, Laba Rugi, dan Arus Kas mengikuti pilihan mode pada masing-masing tab laporan.</p>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeExportExcelModal()" class="px-4 py-2 text-xs rounded-lg border border-slate-300">Batal</button>
+        <button onclick="exportSelectedReportsToExcel()" class="px-4 py-2 text-xs rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold">⬇ Download Excel (.xlsx)</button>
+      </div>
+    </div>
+  </div>
+
 <script>
 /* ==================== STATE & INITIALIZATION ==================== */
 let DB = { coa: [], saldoAwal: [], jurnal: [], pembantu: [], logTutupBuku: [] };
@@ -638,21 +689,6 @@ function applyCompanyBranding() {
       el.classList.add("hidden");
     });
   }
-}
-
-/* ==================== NORMALIZATION HELPERS ==================== */
-function normalizeCode(val) {
-  return String(val ?? "").trim();
-}
-
-function findCoaByCode(rawCode) {
-  const code = normalizeCode(rawCode);
-  if (!code) return null;
-  let acc = DB.coa.find(c => normalizeCode(c.Kode_Akun) === code);
-  if (!acc && /^\d+$/.test(code)) {
-    acc = DB.coa.find(c => normalizeCode(c.Kode_Akun).replace(/^0+/, "") === code.replace(/^0+/, ""));
-  }
-  return acc || null;
 }
 
 /* ==================== NAVIGATION DROPDOWNS & TABS ==================== */
@@ -2521,6 +2557,637 @@ function renderCoaMaster() {
       <td class="px-3 py-2">${c.Pos_Arus_Kas}</td>
     </tr>
   `).join("");
+}
+
+/* ==================== EXPORT TO EXCEL (.XLSX) ==================== */
+function openExportExcelModal() {
+  document.getElementById("expPeriodLabel").textContent = CALC.periode || document.getElementById("periodSelect").value;
+  document.getElementById("exportExcelModal").classList.remove("hidden");
+  document.getElementById("exportExcelModal").classList.add("flex");
+}
+
+function closeExportExcelModal() {
+  document.getElementById("exportExcelModal").classList.add("hidden");
+  document.getElementById("exportExcelModal").classList.remove("flex");
+}
+
+function toggleAllExportCheckboxes() {
+  const chks = Array.from(document.querySelectorAll(".exp-chk"));
+  const allChecked = chks.every(c => c.checked);
+  chks.forEach(c => { c.checked = !allChecked; });
+  document.getElementById("expCashFlowMethodWrap").classList.toggle("hidden", !document.getElementById("expChkArusKas").checked);
+}
+
+function createStyledSheetFromAoa(aoa, numericStartCol = 1) {
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  const range = XLSX.utils.decode_range(ws["!ref"] || "A1:A1");
+
+  const colWidths = [];
+  for (let C = range.s.c; C <= range.e.c; ++C) {
+    let maxLen = 10;
+    for (let R = range.s.r; R <= range.e.r; ++R) {
+      const addr = XLSX.utils.encode_cell({ r: R, c: C });
+      const cell = ws[addr];
+      if (!cell || cell.v === null || cell.v === undefined) continue;
+      if (typeof cell.v === "number" && C >= numericStartCol) {
+        cell.z = '#,##0;(#,##0);"-"';
+      }
+      const strLen = typeof cell.v === "number"
+        ? formatNum(cell.v).length + 3
+        : String(cell.v).length;
+      if (R >= 3 && strLen > maxLen) maxLen = Math.min(strLen, 45);
+    }
+    colWidths.push({ wch: maxLen + 2 });
+  }
+  ws["!cols"] = colWidths;
+  return ws;
+}
+
+function buildWorksheetAoa(companyName, periode) {
+  const hideZero = document.getElementById("nlHideZeroCheckbox").checked;
+  const rows = hideZero
+    ? CALC.worksheet.filter(r => r.saD || r.saK || r.mutD || r.mutK || r.nsdD || r.nsdK)
+    : CALC.worksheet;
+
+  const aoa = [
+    [companyName],
+    ["NERACA LAJUR (WORKSHEET 10 KOLOM)"],
+    [`Periode: ${periode}`],
+    [],
+    ["Kode Akun", "Nama Akun", "Saldo Awal Debit", "Saldo Awal Kredit", "Mutasi Debit", "Mutasi Kredit", "NSD Debit", "NSD Kredit", "Laba Rugi Debit", "Laba Rugi Kredit", "Neraca Debit", "Neraca Kredit"]
+  ];
+
+  rows.forEach(r => {
+    aoa.push([
+      r.Kode_Akun, r.Nama_Akun,
+      r.saD || 0, r.saK || 0,
+      r.mutD || 0, r.mutK || 0,
+      r.nsdD || 0, r.nsdK || 0,
+      r.lrD || 0, r.lrK || 0,
+      r.bsD || 0, r.bsK || 0
+    ]);
+  });
+
+  const t = CALC.totals;
+  const lb = CALC.labaBersih;
+  const lrBalD = lb > 0 ? lb : 0;
+  const lrBalK = lb < 0 ? Math.abs(lb) : 0;
+  const bsBalD = lb < 0 ? Math.abs(lb) : 0;
+  const bsBalK = lb > 0 ? lb : 0;
+
+  aoa.push([
+    "", "JUMLAH",
+    t.saD || 0, t.saK || 0,
+    t.mutD || 0, t.mutK || 0,
+    t.nsdD || 0, t.nsdK || 0,
+    t.lrD || 0, t.lrK || 0,
+    t.bsD || 0, t.bsK || 0
+  ]);
+  aoa.push([
+    "", lb >= 0 ? "LABA BERSIH PERIODE INI" : "RUGI BERSIH PERIODE INI",
+    "", "", "", "", "", "",
+    lrBalD, lrBalK, bsBalD, bsBalK
+  ]);
+  aoa.push([
+    "", "TOTAL SEIMBANG",
+    t.saD || 0, t.saK || 0,
+    t.mutD || 0, t.mutK || 0,
+    t.nsdD || 0, t.nsdK || 0,
+    (t.lrD || 0) + lrBalD, (t.lrK || 0) + lrBalK,
+    (t.bsD || 0) + bsBalD, (t.bsK || 0) + bsBalK
+  ]);
+
+  return createStyledSheetFromAoa(aoa, 2);
+}
+
+function buildBalanceSheetAoa(companyName, periode, memo) {
+  const mode = document.getElementById("bsCompareMode").value;
+
+  if (mode === "single") {
+    const aoa = [
+      [companyName],
+      ["LAPORAN POSISI KEUANGAN (NERACA)"],
+      [`Per Akhir Periode: ${periode}`],
+      [],
+      ["Kode Akun", "Nama Akun", "Jumlah (Rp)"]
+    ];
+
+    const aset = CALC.worksheet.filter(w => w.Kategori === "Aset" && (w.bsD - w.bsK) !== 0);
+    const liabilitas = CALC.worksheet.filter(w => w.Kategori === "Liabilitas" && (w.bsK - w.bsD) !== 0);
+    const ekuitas = CALC.worksheet.filter(w => w.Kategori === "Ekuitas" && (w.bsK - w.bsD) !== 0);
+
+    const totAset = aset.reduce((s, w) => s + (w.bsD - w.bsK), 0);
+    const totLiabilitas = liabilitas.reduce((s, w) => s + (w.bsK - w.bsD), 0);
+    const totEkuitas = ekuitas.reduce((s, w) => s + (w.bsK - w.bsD), 0) + CALC.labaBersih;
+
+    aoa.push(["", "ASET", ""]);
+    aset.forEach(i => aoa.push([i.Kode_Akun, i.Nama_Akun, i.bsD - i.bsK]));
+    aoa.push(["", "TOTAL ASET", totAset]);
+    aoa.push([]);
+
+    aoa.push(["", "LIABILITAS", ""]);
+    liabilitas.forEach(i => aoa.push([i.Kode_Akun, i.Nama_Akun, i.bsK - i.bsD]));
+    aoa.push(["", "Total Liabilitas", totLiabilitas]);
+    aoa.push([]);
+
+    aoa.push(["", "EKUITAS", ""]);
+    ekuitas.forEach(i => aoa.push([i.Kode_Akun, i.Nama_Akun, i.bsK - i.bsD]));
+    aoa.push(["", "Laba / (Rugi) Periode Berjalan", CALC.labaBersih]);
+    aoa.push(["", "Total Ekuitas", totEkuitas]);
+    aoa.push([]);
+    aoa.push(["", "TOTAL LIABILITAS & EKUITAS", totLiabilitas + totEkuitas]);
+
+    return createStyledSheetFromAoa(aoa, 2);
+  }
+
+  if (mode === "prev_month") {
+    const compPeriode = getPreviousMonthPeriod(periode);
+    const wsCurr = computeWorksheetForPeriod(periode, memo);
+    const wsPrev = computeWorksheetForPeriod(compPeriode, memo);
+
+    const aoa = [
+      [companyName],
+      ["LAPORAN POSISI KEUANGAN KOMPARATIF (MoM)"],
+      [`Per Akhir ${periode} vs ${compPeriode}`],
+      [],
+      ["Kode Akun", "Nama Akun", `${periode} (Rp)`, `${compPeriode} (Rp)`, "Selisih (Rp)"]
+    ];
+
+    const pushGroup = (kategori, title, totalTitle) => {
+      aoa.push(["", title, "", "", ""]);
+      let sC = 0, sP = 0;
+      DB.coa.filter(c => c.Kategori === kategori).forEach(acc => {
+        const cVal = wsCurr.byCode[acc.Kode_Akun]?.bsNetBalance || 0;
+        const pVal = wsPrev.byCode[acc.Kode_Akun]?.bsNetBalance || 0;
+        if (cVal === 0 && pVal === 0) return;
+        sC += cVal; sP += pVal;
+        aoa.push([acc.Kode_Akun, acc.Nama_Akun, cVal, pVal, cVal - pVal]);
+      });
+      if (kategori === "Ekuitas") {
+        sC += wsCurr.labaYtdBerjalan; sP += wsPrev.labaYtdBerjalan;
+        aoa.push(["", "Laba / (Rugi) Periode Berjalan", wsCurr.labaYtdBerjalan, wsPrev.labaYtdBerjalan, wsCurr.labaYtdBerjalan - wsPrev.labaYtdBerjalan]);
+      }
+      aoa.push(["", totalTitle, sC, sP, sC - sP]);
+      aoa.push([]);
+      return { sC, sP };
+    };
+
+    pushGroup("Aset", "ASET", "TOTAL ASET");
+    const gL = pushGroup("Liabilitas", "LIABILITAS", "Total Liabilitas");
+    const gE = pushGroup("Ekuitas", "EKUITAS", "Total Ekuitas");
+    aoa.push(["", "TOTAL LIABILITAS & EKUITAS", gL.sC + gE.sC, gL.sP + gE.sP, (gL.sC + gE.sC) - (gL.sP + gE.sP)]);
+
+    return createStyledSheetFromAoa(aoa, 2);
+  }
+
+  // JAN - DES
+  const year = periode.split("-")[0];
+  const months = Array.from({ length: 12 }, (_, idx) => `${year}-${String(idx + 1).padStart(2, "0")}`);
+  const wsMonths = months.map(m => computeWorksheetForPeriod(m, memo));
+
+  const aoa = [
+    [companyName],
+    [`LAPORAN POSISI KEUANGAN KOMPARATIF TAHUN ${year}`],
+    [`Posisi Akhir Bulan Januari – Desember ${year}`],
+    [],
+    ["Kode Akun", "Nama Akun", ...MONTH_NAMES_SHORT.map(m => `${m} ${year}`)]
+  ];
+
+  const pushYearGroup = (kategori, title, totalTitle) => {
+    aoa.push(["", title, ...Array(12).fill("")]);
+    const tot = Array(12).fill(0);
+    DB.coa.filter(c => c.Kategori === kategori).forEach(acc => {
+      const vals = wsMonths.map(ws => ws.byCode[acc.Kode_Akun]?.bsNetBalance || 0);
+      if (vals.every(v => v === 0)) return;
+      vals.forEach((v, i) => tot[i] += v);
+      aoa.push([acc.Kode_Akun, acc.Nama_Akun, ...vals]);
+    });
+    if (kategori === "Ekuitas") {
+      const lbVals = wsMonths.map(ws => ws.labaYtdBerjalan);
+      lbVals.forEach((v, i) => tot[i] += v);
+      aoa.push(["", "Laba / (Rugi) Periode Berjalan", ...lbVals]);
+    }
+    aoa.push(["", totalTitle, ...tot]);
+    aoa.push([]);
+    return tot;
+  };
+
+  pushYearGroup("Aset", "ASET", "TOTAL ASET");
+  const tL = pushYearGroup("Liabilitas", "LIABILITAS", "Total Liabilitas");
+  const tE = pushYearGroup("Ekuitas", "EKUITAS", "Total Ekuitas");
+  aoa.push(["", "TOTAL LIABILITAS & EKUITAS", ...tL.map((v, i) => v + tE[i])]);
+
+  return createStyledSheetFromAoa(aoa, 2);
+}
+
+function buildIncomeStatementAoa(companyName, periode, memo) {
+  const mode = document.getElementById("lrCompareMode").value;
+
+  if (mode === "single") {
+    const aoa = [
+      [companyName],
+      ["LAPORAN LABA RUGI"],
+      [`Periode: ${periode}`],
+      [],
+      ["Kode Akun", "Nama Akun", "Jumlah (Rp)"]
+    ];
+
+    const pendapatan = CALC.worksheet.filter(w => w.Kategori === "Pendapatan" && w.saldoAkhirNet !== 0);
+    const hpp = CALC.worksheet.filter(w => w.Kategori === "HPP" && w.saldoAkhirNet !== 0);
+    const beban = CALC.worksheet.filter(w => w.Kategori === "Beban" && w.saldoAkhirNet !== 0);
+
+    const totPendapatan = sumBy(pendapatan, "saldoAkhirNet");
+    const totHpp = sumBy(hpp, "saldoAkhirNet");
+    const labaKotor = totPendapatan - totHpp;
+    const totBeban = sumBy(beban, "saldoAkhirNet");
+
+    aoa.push(["", "PENDAPATAN", ""]);
+    pendapatan.forEach(i => aoa.push([i.Kode_Akun, i.Nama_Akun, i.saldoAkhirNet]));
+    aoa.push(["", "Total Pendapatan", totPendapatan]);
+    aoa.push([]);
+
+    aoa.push(["", "HARGA POKOK PENJUALAN (HPP)", ""]);
+    hpp.forEach(i => aoa.push([i.Kode_Akun, i.Nama_Akun, i.saldoAkhirNet]));
+    aoa.push(["", "Total HPP", totHpp]);
+    aoa.push(["", "LABA KOTOR", labaKotor]);
+    aoa.push([]);
+
+    aoa.push(["", "BEBAN OPERASIONAL & LAINNYA", ""]);
+    beban.forEach(i => aoa.push([i.Kode_Akun, i.Nama_Akun, i.saldoAkhirNet]));
+    aoa.push(["", "Total Beban", totBeban]);
+    aoa.push([]);
+    aoa.push(["", "LABA / (RUGI) BERSIH", labaKotor - totBeban]);
+
+    return createStyledSheetFromAoa(aoa, 2);
+  }
+
+  if (mode === "prev_month") {
+    const compPeriode = getPreviousMonthPeriod(periode);
+    const wsCurr = computeWorksheetForPeriod(periode, memo);
+    const wsPrev = computeWorksheetForPeriod(compPeriode, memo);
+
+    const aoa = [
+      [companyName],
+      ["LAPORAN LABA RUGI KOMPARATIF (MoM)"],
+      [`Periode: ${periode} vs ${compPeriode}`],
+      [],
+      ["Kode Akun", "Nama Akun", `${periode} (Rp)`, `${compPeriode} (Rp)`, "Selisih (Rp)"]
+    ];
+
+    const pushGroup = (kategori, title, totalTitle) => {
+      aoa.push(["", title, "", "", ""]);
+      let sC = 0, sP = 0;
+      DB.coa.filter(c => c.Kategori === kategori).forEach(acc => {
+        const cVal = wsCurr.byCode[acc.Kode_Akun]?.saldoAkhirNet || 0;
+        const pVal = wsPrev.byCode[acc.Kode_Akun]?.saldoAkhirNet || 0;
+        if (cVal === 0 && pVal === 0) return;
+        sC += cVal; sP += pVal;
+        aoa.push([acc.Kode_Akun, acc.Nama_Akun, cVal, pVal, cVal - pVal]);
+      });
+      aoa.push(["", totalTitle, sC, sP, sC - sP]);
+      aoa.push([]);
+      return { sC, sP };
+    };
+
+    const gP = pushGroup("Pendapatan", "PENDAPATAN", "Total Pendapatan");
+    const gH = pushGroup("HPP", "HARGA POKOK PENJUALAN (HPP)", "Total HPP");
+    const lkC = gP.sC - gH.sC, lkP = gP.sP - gH.sP;
+    aoa.push(["", "LABA KOTOR", lkC, lkP, lkC - lkP]);
+    aoa.push([]);
+    const gB = pushGroup("Beban", "BEBAN OPERASIONAL & LAINNYA", "Total Beban");
+    const lbC = lkC - gB.sC, lbP = lkP - gB.sP;
+    aoa.push(["", "LABA / (RUGI) BERSIH", lbC, lbP, lbC - lbP]);
+
+    return createStyledSheetFromAoa(aoa, 2);
+  }
+
+  // JAN - DES
+  const year = periode.split("-")[0];
+  const months = Array.from({ length: 12 }, (_, idx) => `${year}-${String(idx + 1).padStart(2, "0")}`);
+  const wsMonths = months.map(m => computeWorksheetForPeriod(m, memo));
+
+  const aoa = [
+    [companyName],
+    [`LAPORAN LABA RUGI KOMPARATIF TAHUN ${year}`],
+    [`Periode Januari – Desember ${year}`],
+    [],
+    ["Kode Akun", "Nama Akun", ...MONTH_NAMES_SHORT, `Total ${year}`]
+  ];
+
+  const pushYearGroup = (kategori, title, totalTitle) => {
+    aoa.push(["", title, ...Array(13).fill("")]);
+    const tot = Array(12).fill(0);
+    let grand = 0;
+    DB.coa.filter(c => c.Kategori === kategori).forEach(acc => {
+      const vals = wsMonths.map(ws => ws.byCode[acc.Kode_Akun]?.saldoAkhirNet || 0);
+      const rowTot = vals.reduce((a, b) => a + b, 0);
+      if (rowTot === 0 && vals.every(v => v === 0)) return;
+      vals.forEach((v, i) => tot[i] += v);
+      grand += rowTot;
+      aoa.push([acc.Kode_Akun, acc.Nama_Akun, ...vals, rowTot]);
+    });
+    aoa.push(["", totalTitle, ...tot, grand]);
+    aoa.push([]);
+    return { tot, grand };
+  };
+
+  const yP = pushYearGroup("Pendapatan", "PENDAPATAN", "Total Pendapatan");
+  const yH = pushYearGroup("HPP", "HARGA POKOK PENJUALAN (HPP)", "Total HPP");
+  const lkM = yP.tot.map((v, i) => v - yH.tot[i]);
+  const lkG = yP.grand - yH.grand;
+  aoa.push(["", "LABA KOTOR", ...lkM, lkG]);
+  aoa.push([]);
+  const yB = pushYearGroup("Beban", "BEBAN OPERASIONAL & LAINNYA", "Total Beban");
+  aoa.push(["", "LABA / (RUGI) BERSIH", ...lkM.map((v, i) => v - yB.tot[i]), lkG - yB.grand]);
+
+  return createStyledSheetFromAoa(aoa, 2);
+}
+
+function buildDirectCashFlowAoa(companyName, periode, memo) {
+  const mode = document.getElementById("cfDirectCompareMode").value;
+
+  if (mode === "single") {
+    const cf = computeDirectCashFlowForPeriod(periode, memo);
+    const aoa = [
+      [companyName],
+      ["LAPORAN ARUS KAS — METODE LANGSUNG"],
+      [`Periode: ${periode}`],
+      [],
+      ["Uraian Arus Kas", "Jumlah (Rp)"]
+    ];
+
+    const pushBucket = (title, mapObj, subVal) => {
+      aoa.push([title, ""]);
+      const entries = Object.entries(mapObj);
+      if (entries.length) entries.forEach(([k, v]) => aoa.push([k, v]));
+      else aoa.push(["Tidak ada arus kas", 0]);
+      aoa.push([`Arus Kas Bersih ${title}`, subVal]);
+      aoa.push([]);
+    };
+
+    pushBucket("AKTIVITAS OPERASI", cf.groups.Operasi, cf.subOp);
+    pushBucket("AKTIVITAS INVESTASI", cf.groups.Investasi, cf.subInv);
+    pushBucket("AKTIVITAS PENDANAAN", cf.groups.Pendanaan, cf.subFin);
+
+    aoa.push(["Kenaikan / (Penurunan) Bersih Kas", cf.netCash]);
+    aoa.push(["Saldo Kas & Bank Awal Periode", cf.kasAwal]);
+    aoa.push(["Saldo Kas & Bank Akhir Periode", cf.saldoKasAkhirHitung]);
+
+    return createStyledSheetFromAoa(aoa, 1);
+  }
+
+  if (mode === "prev_month") {
+    const compPeriode = getPreviousMonthPeriod(periode);
+    const cfC = computeDirectCashFlowForPeriod(periode, memo);
+    const cfP = computeDirectCashFlowForPeriod(compPeriode, memo);
+
+    const aoa = [
+      [companyName],
+      ["ARUS KAS KOMPARATIF — METODE LANGSUNG (MoM)"],
+      [`Periode: ${periode} vs ${compPeriode}`],
+      [],
+      ["Uraian Arus Kas", `${periode} (Rp)`, `${compPeriode} (Rp)`, "Selisih (Rp)"]
+    ];
+
+    const pushBucket = (key, title, totLbl, subC, subP) => {
+      aoa.push([title, "", "", ""]);
+      const labels = Array.from(new Set([...Object.keys(cfC.groups[key]), ...Object.keys(cfP.groups[key])]));
+      labels.forEach(lbl => {
+        const cV = cfC.groups[key][lbl] || 0;
+        const pV = cfP.groups[key][lbl] || 0;
+        aoa.push([lbl, cV, pV, cV - pV]);
+      });
+      aoa.push([totLbl, subC, subP, subC - subP]);
+      aoa.push([]);
+    };
+
+    pushBucket("Operasi", "AKTIVITAS OPERASI", "Arus Kas Bersih Operasi", cfC.subOp, cfP.subOp);
+    pushBucket("Investasi", "AKTIVITAS INVESTASI", "Arus Kas Bersih Investasi", cfC.subInv, cfP.subInv);
+    pushBucket("Pendanaan", "AKTIVITAS PENDANAAN", "Arus Kas Bersih Pendanaan", cfC.subFin, cfP.subFin);
+
+    aoa.push(["Kenaikan / (Penurunan) Bersih Kas", cfC.netCash, cfP.netCash, cfC.netCash - cfP.netCash]);
+    aoa.push(["Saldo Kas & Bank Awal Periode", cfC.kasAwal, cfP.kasAwal, cfC.kasAwal - cfP.kasAwal]);
+    aoa.push(["Saldo Kas & Bank Akhir Periode", cfC.saldoKasAkhirHitung, cfP.saldoKasAkhirHitung, cfC.saldoKasAkhirHitung - cfP.saldoKasAkhirHitung]);
+
+    return createStyledSheetFromAoa(aoa, 1);
+  }
+
+  // JAN - DES
+  const year = periode.split("-")[0];
+  const months = Array.from({ length: 12 }, (_, idx) => `${year}-${String(idx + 1).padStart(2, "0")}`);
+  const cfMonths = months.map(m => computeDirectCashFlowForPeriod(m, memo));
+
+  const aoa = [
+    [companyName],
+    [`ARUS KAS KOMPARATIF (LANGSUNG) TAHUN ${year}`],
+    [`Periode Januari – Desember ${year}`],
+    [],
+    ["Uraian Arus Kas", ...MONTH_NAMES_SHORT, `Total ${year}`]
+  ];
+
+  const pushYearBucket = (key, title, totLbl, subProp) => {
+    aoa.push([title, ...Array(13).fill("")]);
+    const labels = Array.from(new Set(cfMonths.flatMap(c => Object.keys(c.groups[key]))));
+    labels.forEach(lbl => {
+      const vals = cfMonths.map(c => c.groups[key][lbl] || 0);
+      aoa.push([lbl, ...vals, vals.reduce((a, b) => a + b, 0)]);
+    });
+    const subM = cfMonths.map(c => c[subProp]);
+    aoa.push([totLbl, ...subM, subM.reduce((a, b) => a + b, 0)]);
+    aoa.push([]);
+  };
+
+  pushYearBucket("Operasi", "AKTIVITAS OPERASI", "Arus Kas Bersih Operasi", "subOp");
+  pushYearBucket("Investasi", "AKTIVITAS INVESTASI", "Arus Kas Bersih Investasi", "subInv");
+  pushYearBucket("Pendanaan", "AKTIVITAS PENDANAAN", "Arus Kas Bersih Pendanaan", "subFin");
+
+  const netM = cfMonths.map(c => c.netCash);
+  const awalM = cfMonths.map(c => c.kasAwal);
+  const akhirM = cfMonths.map(c => c.saldoKasAkhirHitung);
+  aoa.push(["Kenaikan / (Penurunan) Bersih Kas", ...netM, netM.reduce((a, b) => a + b, 0)]);
+  aoa.push(["Saldo Kas & Bank Awal", ...awalM, awalM[0]]);
+  aoa.push(["Saldo Kas & Bank Akhir", ...akhirM, akhirM[11]]);
+
+  return createStyledSheetFromAoa(aoa, 1);
+}
+
+function buildIndirectCashFlowAoa(companyName, periode, memo) {
+  const mode = document.getElementById("cfIndirectCompareMode").value;
+
+  if (mode === "single") {
+    const cf = computeIndirectCashFlowForPeriod(periode, memo);
+    const aoa = [
+      [companyName],
+      ["LAPORAN ARUS KAS — METODE TIDAK LANGSUNG"],
+      [`Periode: ${periode}`],
+      [],
+      ["Uraian Rekonsiliasi Arus Kas", "Jumlah (Rp)"]
+    ];
+
+    aoa.push(["AKTIVITAS OPERASI", ""]);
+    aoa.push(["Laba / (Rugi) Bersih", cf.labaBersih]);
+    Object.entries(cf.nonKasMap).forEach(([k, v]) => aoa.push([k, v]));
+    Object.entries(cf.wcMap).forEach(([k, v]) => aoa.push([k, v]));
+    aoa.push(["Arus Kas Bersih Aktivitas Operasi", cf.subOp]);
+    aoa.push([]);
+
+    aoa.push(["AKTIVITAS INVESTASI", ""]);
+    Object.entries(cf.invMap).forEach(([k, v]) => aoa.push([k, v]));
+    aoa.push(["Arus Kas Bersih Aktivitas Investasi", cf.subInv]);
+    aoa.push([]);
+
+    aoa.push(["AKTIVITAS PENDANAAN", ""]);
+    Object.entries(cf.finMap).forEach(([k, v]) => aoa.push([k, v]));
+    aoa.push(["Arus Kas Bersih Aktivitas Pendanaan", cf.subFin]);
+    aoa.push([]);
+
+    aoa.push(["Kenaikan / (Penurunan) Bersih Kas", cf.netCash]);
+    aoa.push(["Saldo Kas & Bank Awal Periode", cf.kasAwal]);
+    aoa.push(["Saldo Kas & Bank Akhir Periode", cf.saldoKasAkhirHitung]);
+
+    return createStyledSheetFromAoa(aoa, 1);
+  }
+
+  if (mode === "prev_month") {
+    const compPeriode = getPreviousMonthPeriod(periode);
+    const cfC = computeIndirectCashFlowForPeriod(periode, memo);
+    const cfP = computeIndirectCashFlowForPeriod(compPeriode, memo);
+
+    const aoa = [
+      [companyName],
+      ["ARUS KAS KOMPARATIF — METODE TIDAK LANGSUNG (MoM)"],
+      [`Periode: ${periode} vs ${compPeriode}`],
+      [],
+      ["Uraian Rekonsiliasi Arus Kas", `${periode} (Rp)`, `${compPeriode} (Rp)`, "Selisih (Rp)"]
+    ];
+
+    const pushMaps = (mC, mP) => {
+      Array.from(new Set([...Object.keys(mC), ...Object.keys(mP)])).forEach(lbl => {
+        const cV = mC[lbl] || 0, pV = mP[lbl] || 0;
+        aoa.push([lbl, cV, pV, cV - pV]);
+      });
+    };
+
+    aoa.push(["AKTIVITAS OPERASI", "", "", ""]);
+    aoa.push(["Laba / (Rugi) Bersih", cfC.labaBersih, cfP.labaBersih, cfC.labaBersih - cfP.labaBersih]);
+    pushMaps(cfC.nonKasMap, cfP.nonKasMap);
+    pushMaps(cfC.wcMap, cfP.wcMap);
+    aoa.push(["Arus Kas Bersih Aktivitas Operasi", cfC.subOp, cfP.subOp, cfC.subOp - cfP.subOp]);
+    aoa.push([]);
+
+    aoa.push(["AKTIVITAS INVESTASI", "", "", ""]);
+    pushMaps(cfC.invMap, cfP.invMap);
+    aoa.push(["Arus Kas Bersih Aktivitas Investasi", cfC.subInv, cfP.subInv, cfC.subInv - cfP.subInv]);
+    aoa.push([]);
+
+    aoa.push(["AKTIVITAS PENDANAAN", "", "", ""]);
+    pushMaps(cfC.finMap, cfP.finMap);
+    aoa.push(["Arus Kas Bersih Aktivitas Pendanaan", cfC.subFin, cfP.subFin, cfC.subFin - cfP.subFin]);
+    aoa.push([]);
+
+    aoa.push(["Kenaikan / (Penurunan) Bersih Kas", cfC.netCash, cfP.netCash, cfC.netCash - cfP.netCash]);
+    aoa.push(["Saldo Kas & Bank Awal Periode", cfC.kasAwal, cfP.kasAwal, cfC.kasAwal - cfP.kasAwal]);
+    aoa.push(["Saldo Kas & Bank Akhir Periode", cfC.saldoKasAkhirHitung, cfP.saldoKasAkhirHitung, cfC.saldoKasAkhirHitung - cfP.saldoKasAkhirHitung]);
+
+    return createStyledSheetFromAoa(aoa, 1);
+  }
+
+  // JAN - DES
+  const year = periode.split("-")[0];
+  const months = Array.from({ length: 12 }, (_, idx) => `${year}-${String(idx + 1).padStart(2, "0")}`);
+  const cfMonths = months.map(m => computeIndirectCashFlowForPeriod(m, memo));
+
+  const aoa = [
+    [companyName],
+    [`ARUS KAS KOMPARATIF (TIDAK LANGSUNG) TAHUN ${year}`],
+    [`Periode Januari – Desember ${year}`],
+    [],
+    ["Uraian Rekonsiliasi", ...MONTH_NAMES_SHORT, `Total ${year}`]
+  ];
+
+  const pushYearMap = (prop) => {
+    Array.from(new Set(cfMonths.flatMap(c => Object.keys(c[prop])))).forEach(lbl => {
+      const vals = cfMonths.map(c => c[prop][lbl] || 0);
+      aoa.push([lbl, ...vals, vals.reduce((a, b) => a + b, 0)]);
+    });
+  };
+
+  const lbM = cfMonths.map(c => c.labaBersih);
+  const opM = cfMonths.map(c => c.subOp);
+  const invM = cfMonths.map(c => c.subInv);
+  const finM = cfMonths.map(c => c.subFin);
+  const netM = cfMonths.map(c => c.netCash);
+  const awalM = cfMonths.map(c => c.kasAwal);
+  const akhirM = cfMonths.map(c => c.saldoKasAkhirHitung);
+
+  aoa.push(["AKTIVITAS OPERASI", ...Array(13).fill("")]);
+  aoa.push(["Laba / (Rugi) Bersih", ...lbM, lbM.reduce((a, b) => a + b, 0)]);
+  pushYearMap("nonKasMap");
+  pushYearMap("wcMap");
+  aoa.push(["Arus Kas Bersih Operasi", ...opM, opM.reduce((a, b) => a + b, 0)]);
+  aoa.push([]);
+
+  aoa.push(["AKTIVITAS INVESTASI", ...Array(13).fill("")]);
+  pushYearMap("invMap");
+  aoa.push(["Arus Kas Bersih Investasi", ...invM, invM.reduce((a, b) => a + b, 0)]);
+  aoa.push([]);
+
+  aoa.push(["AKTIVITAS PENDANAAN", ...Array(13).fill("")]);
+  pushYearMap("finMap");
+  aoa.push(["Arus Kas Bersih Pendanaan", ...finM, finM.reduce((a, b) => a + b, 0)]);
+  aoa.push([]);
+
+  aoa.push(["Kenaikan / (Penurunan) Bersih Kas", ...netM, netM.reduce((a, b) => a + b, 0)]);
+  aoa.push(["Saldo Kas & Bank Awal", ...awalM, awalM[0]]);
+  aoa.push(["Saldo Kas & Bank Akhir", ...akhirM, akhirM[11]]);
+
+  return createStyledSheetFromAoa(aoa, 1);
+}
+
+function exportSelectedReportsToExcel() {
+  if (typeof XLSX === "undefined") {
+    return alert("Library Excel (SheetJS) gagal dimuat. Periksa koneksi internet Anda.");
+  }
+
+  const incNeraca = document.getElementById("expChkNeraca").checked;
+  const incLabaRugi = document.getElementById("expChkLabaRugi").checked;
+  const incNeracaLajur = document.getElementById("expChkNeracaLajur").checked;
+  const incArusKas = document.getElementById("expChkArusKas").checked;
+  const cfMethod = document.getElementById("expCashFlowMethod").value;
+
+  if (!incNeraca && !incLabaRugi && !incNeracaLajur && !incArusKas) {
+    return alert("Pilih minimal satu laporan untuk diunduh.");
+  }
+
+  const periode = CALC.periode || document.getElementById("periodSelect").value;
+  const companyName = (localStorage.getItem("sa_company_name") || "").trim() || "Simple Accounting";
+  const memo = {};
+  const wb = XLSX.utils.book_new();
+
+  if (incNeraca) {
+    XLSX.utils.book_append_sheet(wb, buildBalanceSheetAoa(companyName, periode, memo), "Posisi Keuangan");
+  }
+  if (incLabaRugi) {
+    XLSX.utils.book_append_sheet(wb, buildIncomeStatementAoa(companyName, periode, memo), "Laba Rugi");
+  }
+  if (incNeracaLajur) {
+    XLSX.utils.book_append_sheet(wb, buildWorksheetAoa(companyName, periode), "Neraca Lajur");
+  }
+  if (incArusKas) {
+    if (cfMethod === "direct" || cfMethod === "both") {
+      XLSX.utils.book_append_sheet(wb, buildDirectCashFlowAoa(companyName, periode, memo), cfMethod === "both" ? "Arus Kas Langsung" : "Arus Kas");
+    }
+    if (cfMethod === "indirect" || cfMethod === "both") {
+      XLSX.utils.book_append_sheet(wb, buildIndirectCashFlowAoa(companyName, periode, memo), cfMethod === "both" ? "Arus Kas Tdk Langsung" : "Arus Kas");
+    }
+  }
+
+  const safeCompany = companyName.replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_|_$/g, "");
+  const fileName = `Laporan_Keuangan_${safeCompany}_${periode}.xlsx`;
+  XLSX.writeFile(wb, fileName);
+
+  closeExportExcelModal();
+  showBanner(`File Excel "${fileName}" berhasil diunduh.`, "success");
 }
 
 /* ==================== JOURNAL ENTRY FORM (ADD, EDIT, DELETE) ==================== */
