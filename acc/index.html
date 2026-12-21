@@ -3513,6 +3513,19 @@ function drillDownAccount(kodeAkun) {
   switchTab("bukubesar");
 }
 
+function normalizeCode(val) {
+  if (val === null || val === undefined) return "";
+  return String(val).trim();
+}
+
+function findCoaByCode(rawCode) {
+  const code = normalizeCode(rawCode);
+  if (!code) return null;
+  return DB.coa.find(c => normalizeCode(c.Kode_Akun) === code)
+      || DB.coa.find(c => normalizeCode(c.Kode_Akun).replace(/\.0+$/, "") === code.replace(/\.0+$/, ""))
+      || null;
+}
+
 function sumBy(arr, key) {
   return arr.reduce((sum, item) => sum + (Number(item[key]) || 0), 0);
 }
