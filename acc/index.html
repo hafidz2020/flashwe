@@ -245,10 +245,16 @@
           <div>
             <p class="report-company-name hidden text-xs font-bold uppercase tracking-wider text-emerald-700"></p>
             <h2 class="text-lg font-bold text-slate-800">Daftar Jurnal Umum — Periode <span id="journalListPeriodLabel"></span></h2>
-            <p class="text-xs text-slate-500">Menampilkan seluruh transaksi jurnal pada periode terpilih beserta aksi ubah dan hapus.</p>
+            <p class="text-xs text-slate-500">Diurutkan dari nomor jurnal terkecil ke terbesar. Gunakan tombol download untuk unduh Excel per periode atau tahun berjalan.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
-            <input type="text" id="journalSearchInput" oninput="renderJournalList()" placeholder="Cari ID, No. Bukti, Akun, Keterangan..." class="border border-slate-300 rounded-lg px-3 py-2 text-xs min-w-[260px]" />
+            <input type="text" id="journalSearchInput" oninput="renderJournalList()" placeholder="Cari ID, No. Bukti, Akun, Keterangan..." class="border border-slate-300 rounded-lg px-3 py-2 text-xs min-w-[230px]" />
+            <button onclick="quickDownloadSingleReport('journal', 'period')" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold px-3 py-2 rounded-lg" title="Download Daftar Jurnal Periode Terpilih">
+              ⬇ Excel (Periode)
+            </button>
+            <button onclick="quickDownloadSingleReport('journal', 'year')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg" title="Download Daftar Jurnal Tahun Berjalan">
+              ⬇ Excel (Tahun Berjalan)
+            </button>
             <button onclick="resetJournalFormToNew(); switchTab('jurnal')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
               + Jurnal Baru
             </button>
@@ -288,9 +294,15 @@
             <h2 class="text-lg font-bold text-slate-800">Buku Besar (General Ledger)</h2>
             <p class="text-xs text-slate-500">Mutasi dan saldo berjalan per akun pada periode terpilih.</p>
           </div>
-          <div class="flex items-center gap-2 no-print">
+          <div class="flex flex-wrap items-center gap-2 no-print">
             <label class="text-xs font-semibold">Cari Akun:</label>
-            <input type="text" id="glAccountInput" list="coaDataList" onchange="renderGeneralLedger()" onfocus="this.select()" placeholder="Ketik kode/nama akun..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm min-w-[280px]" />
+            <input type="text" id="glAccountInput" list="coaDataList" onchange="renderGeneralLedger()" onfocus="this.select()" placeholder="Ketik kode/nama akun..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm min-w-[250px]" />
+            <button onclick="quickDownloadSingleReport('gl', 'period')" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold px-3 py-2 rounded-lg" title="Download Semua Akun Buku Besar Periode Terpilih">
+              ⬇ Excel (Periode)
+            </button>
+            <button onclick="quickDownloadSingleReport('gl', 'year')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg" title="Download Semua Akun Buku Besar Tahun Berjalan">
+              ⬇ Excel (Tahun Berjalan)
+            </button>
           </div>
         </div>
         <div id="glHeaderInfo" class="mb-4 p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs flex flex-wrap gap-6"></div>
@@ -575,14 +587,14 @@
 
   <!-- MODAL EXPORT EXCEL -->
   <div id="exportExcelModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
+    <div class="bg-white rounded-xl shadow-xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-800">Export Laporan ke Excel (.xlsx)</h3>
+        <h3 class="text-lg font-bold text-slate-800">Export Laporan & Buku ke Excel (.xlsx)</h3>
         <button type="button" onclick="toggleAllExportCheckboxes()" class="text-xs text-teal-700 hover:underline font-semibold">Pilih / Batal Semua</button>
       </div>
-      <p class="text-xs text-slate-500">Pilih laporan yang akan diekspor untuk periode <strong id="expPeriodLabel"></strong>. Setiap laporan akan dibuat menjadi sheet tersendiri dalam satu file Excel.</p>
+      <p class="text-xs text-slate-500">Pilih laporan atau buku yang akan diekspor (acuan periode aktif: <strong id="expPeriodLabel"></strong>). Setiap pilihan akan dibuat menjadi sheet tersendiri dalam satu file Excel.</p>
 
-      <div class="space-y-2.5 border border-slate-200 rounded-lg p-3.5 bg-slate-50 text-xs">
+      <div class="space-y-3 border border-slate-200 rounded-lg p-3.5 bg-slate-50 text-xs">
         <label class="flex items-center gap-2.5 cursor-pointer">
           <input type="checkbox" id="expChkNeraca" checked class="exp-chk w-4 h-4 accent-teal-600 rounded" />
           <span class="font-medium text-slate-800">Laporan Posisi Keuangan (Neraca)</span>
@@ -595,7 +607,8 @@
           <input type="checkbox" id="expChkNeracaLajur" checked class="exp-chk w-4 h-4 accent-teal-600 rounded" />
           <span class="font-medium text-slate-800">Laporan Neraca Lajur (Worksheet 10 Kolom)</span>
         </label>
-        <div class="pt-1 border-t border-slate-200 space-y-2">
+
+        <div class="pt-2 border-t border-slate-200 space-y-2">
           <label class="flex items-center gap-2.5 cursor-pointer">
             <input type="checkbox" id="expChkArusKas" checked onchange="document.getElementById('expCashFlowMethodWrap').classList.toggle('hidden', !this.checked)" class="exp-chk w-4 h-4 accent-teal-600 rounded" />
             <span class="font-medium text-slate-800">Laporan Arus Kas</span>
@@ -606,6 +619,34 @@
               <option value="direct">Metode Langsung</option>
               <option value="indirect">Metode Tidak Langsung</option>
               <option value="both">Keduanya (Langsung & Tidak Langsung)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-200 space-y-2">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" id="expChkDaftarJurnal" onchange="document.getElementById('expJournalScopeWrap').classList.toggle('hidden', !this.checked)" class="exp-chk w-4 h-4 accent-teal-600 rounded" />
+            <span class="font-medium text-slate-800">Daftar Jurnal Umum (Urut Nomor Terkecil → Terbesar)</span>
+          </label>
+          <div id="expJournalScopeWrap" class="pl-6 hidden">
+            <label class="block text-[11px] text-slate-500 mb-1">Cakupan Data Daftar Jurnal:</label>
+            <select id="expJournalScope" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs">
+              <option value="period">Periode Terpilih (Bulan Ini)</option>
+              <option value="year">Selama Tahun Berjalan (Jan – Des)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-200 space-y-2">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" id="expChkBukuBesar" onchange="document.getElementById('expGlScopeWrap').classList.toggle('hidden', !this.checked)" class="exp-chk w-4 h-4 accent-teal-600 rounded" />
+            <span class="font-medium text-slate-800">Buku Besar (Semua Akun Bersaldo / Bermutasi)</span>
+          </label>
+          <div id="expGlScopeWrap" class="pl-6 hidden">
+            <label class="block text-[11px] text-slate-500 mb-1">Cakupan Data Buku Besar:</label>
+            <select id="expGlScope" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs">
+              <option value="period">Periode Terpilih (Bulan Ini)</option>
+              <option value="year">Selama Tahun Berjalan (Jan – Des)</option>
             </select>
           </div>
         </div>
@@ -816,6 +857,10 @@ function getPreviousMonthPeriod(periode) {
   const [y, m] = periode.split("-").map(Number);
   const d = new Date(y, m - 2, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function compareJournalIdAsc(idA, idB) {
+  return String(idA || "").localeCompare(String(idB || ""), undefined, { numeric: true, sensitivity: "base" });
 }
 
 function populateSelectors() {
@@ -1197,7 +1242,8 @@ function renderJournalList() {
     groupMap[id].lines.push(r);
   });
 
-  groups.sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)) || String(b.id).localeCompare(String(a.id)));
+  // Urutkan dari nomor jurnal terkecil ke terbesar (natural ascending)
+  groups.sort((a, b) => compareJournalIdAsc(a.id, b.id) || String(a.tanggal).localeCompare(String(b.tanggal)));
 
   const totDebit = sumBy(rows, "Debit");
   const totKredit = sumBy(rows, "Kredit");
@@ -1288,7 +1334,7 @@ function renderGeneralLedger() {
 
   const txRows = DB.jurnal
     .filter(r => String(r.Tanggal).startsWith(periode) && normalizeCode(r.Kode_Akun) === targetCode)
-    .sort((a, b) => String(a.Tanggal).localeCompare(String(b.Tanggal)));
+    .sort((a, b) => String(a.Tanggal).localeCompare(String(b.Tanggal)) || compareJournalIdAsc(a.ID_Jurnal, b.ID_Jurnal));
 
   let html = `
     <tr class="bg-slate-50 font-semibold">
@@ -1352,7 +1398,7 @@ function computeSubsidiaryStats(entityCode, accFilter, periode, normal) {
 
   const currTxRows = DB.jurnal
     .filter(r => String(r.Tanggal || "").startsWith(periode) && matchEntityAndAcc(r))
-    .sort((a, b) => String(a.Tanggal).localeCompare(String(b.Tanggal)));
+    .sort((a, b) => String(a.Tanggal).localeCompare(String(b.Tanggal)) || compareJournalIdAsc(a.ID_Jurnal, b.ID_Jurnal));
 
   const mutDebit = sumBy(currTxRows, "Debit");
   const mutKredit = sumBy(currTxRows, "Kredit");
@@ -2576,6 +2622,8 @@ function toggleAllExportCheckboxes() {
   const allChecked = chks.every(c => c.checked);
   chks.forEach(c => { c.checked = !allChecked; });
   document.getElementById("expCashFlowMethodWrap").classList.toggle("hidden", !document.getElementById("expChkArusKas").checked);
+  document.getElementById("expJournalScopeWrap").classList.toggle("hidden", !document.getElementById("expChkDaftarJurnal").checked);
+  document.getElementById("expGlScopeWrap").classList.toggle("hidden", !document.getElementById("expChkBukuBesar").checked);
 }
 
 function createStyledSheetFromAoa(aoa, numericStartCol = 1) {
@@ -2601,6 +2649,174 @@ function createStyledSheetFromAoa(aoa, numericStartCol = 1) {
   }
   ws["!cols"] = colWidths;
   return ws;
+}
+
+function buildJournalListAoa(companyName, periode, scope = "period") {
+  const year = periode.split("-")[0];
+  const isYear = scope === "year";
+  const prefix = isYear ? year : periode;
+
+  const filtered = DB.jurnal.filter(r => String(r.Tanggal || "").startsWith(prefix));
+  const sorted = [...filtered].sort((a, b) =>
+    compareJournalIdAsc(a.ID_Jurnal, b.ID_Jurnal) ||
+    String(a.Tanggal || "").localeCompare(String(b.Tanggal || ""))
+  );
+
+  const aoa = [
+    [companyName],
+    ["DAFTAR JURNAL UMUM"],
+    [isYear ? `Tahun Berjalan: Januari – Desember ${year}` : `Periode: ${periode}`],
+    [],
+    ["Tanggal", "ID Jurnal", "No. Bukti", "Kode Akun", "Nama Akun", "Kode Pembantu", "Keterangan", "Debit (Rp)", "Kredit (Rp)", "Arus Kas"]
+  ];
+
+  let totDebit = 0;
+  let totKredit = 0;
+
+  sorted.forEach(r => {
+    const accObj = findCoaByCode(r.Kode_Akun);
+    const code = accObj ? accObj.Kode_Akun : normalizeCode(r.Kode_Akun);
+    const name = accObj ? accObj.Nama_Akun : "";
+    const d = Number(r.Debit) || 0;
+    const k = Number(r.Kredit) || 0;
+    totDebit += d;
+    totKredit += k;
+
+    aoa.push([
+      r.Tanggal || "",
+      r.ID_Jurnal || "",
+      r.No_Bukti || "",
+      code,
+      name,
+      r.Kode_Pembantu || "",
+      r.Keterangan || "",
+      d,
+      k,
+      String(r.Kategori_Arus_Kas || "").trim() ? "YA" : ""
+    ]);
+  });
+
+  aoa.push([
+    "", "", "", "", "", "", "TOTAL",
+    totDebit, totKredit, ""
+  ]);
+
+  return createStyledSheetFromAoa(aoa, 7);
+}
+
+function buildGeneralLedgerAoa(companyName, periode, scope = "period", memo = {}) {
+  const year = periode.split("-")[0];
+  const isYear = scope === "year";
+  const prefix = isYear ? year : periode;
+  const startPeriode = isYear ? `${year}-01` : periode;
+
+  const wsOpening = computeWorksheetForPeriod(startPeriode, memo);
+
+  const aoa = [
+    [companyName],
+    ["BUKU BESAR (GENERAL LEDGER)"],
+    [isYear ? `Tahun Berjalan: Januari – Desember ${year}` : `Periode: ${periode}`],
+    [],
+    ["Kode Akun", "Nama Akun", "Tanggal", "ID Jurnal", "No. Bukti", "Pembantu", "Keterangan", "Debit (Rp)", "Kredit (Rp)", "Saldo (Rp)"]
+  ];
+
+  DB.coa.forEach(acc => {
+    const code = normalizeCode(acc.Kode_Akun);
+    const normal = String(acc.Saldo_Normal || "D").toUpperCase();
+    const wsAcc = wsOpening.byCode[code];
+    const saD = wsAcc ? wsAcc.saD : 0;
+    const saK = wsAcc ? wsAcc.saK : 0;
+
+    const txRows = DB.jurnal
+      .filter(r => String(r.Tanggal || "").startsWith(prefix) && normalizeCode(r.Kode_Akun) === code)
+      .sort((a, b) => String(a.Tanggal || "").localeCompare(String(b.Tanggal || "")) || compareJournalIdAsc(a.ID_Jurnal, b.ID_Jurnal));
+
+    if (saD === 0 && saK === 0 && txRows.length === 0) return;
+
+    let balance = normal === "D" ? (saD - saK) : (saK - saD);
+    let mutD = 0;
+    let mutK = 0;
+
+    aoa.push([
+      code,
+      `${acc.Nama_Akun} (${acc.Kategori} — Normal: ${normal === "D" ? "Debit" : "Kredit"})`,
+      "", "", "", "", "", "", "", ""
+    ]);
+
+    aoa.push([
+      code,
+      acc.Nama_Akun,
+      `${startPeriode}-01`,
+      "-",
+      "-",
+      "",
+      isYear ? `Saldo Awal Tahun ${year}` : `Saldo Awal Periode ${periode}`,
+      saD,
+      saK,
+      balance
+    ]);
+
+    txRows.forEach(r => {
+      const d = Number(r.Debit) || 0;
+      const k = Number(r.Kredit) || 0;
+      mutD += d;
+      mutK += k;
+      balance += normal === "D" ? (d - k) : (k - d);
+
+      aoa.push([
+        code,
+        acc.Nama_Akun,
+        r.Tanggal || "",
+        r.ID_Jurnal || "",
+        r.No_Bukti || "",
+        r.Kode_Pembantu || "",
+        r.Keterangan || "",
+        d,
+        k,
+        balance
+      ]);
+    });
+
+    aoa.push([
+      code,
+      acc.Nama_Akun,
+      "", "", "", "",
+      `Total Mutasi & Saldo Akhir (${code})`,
+      mutD,
+      mutK,
+      balance
+    ]);
+    aoa.push([]);
+  });
+
+  return createStyledSheetFromAoa(aoa, 7);
+}
+
+function quickDownloadSingleReport(type, scope) {
+  if (typeof XLSX === "undefined") {
+    return alert("Library Excel (SheetJS) gagal dimuat. Periksa koneksi internet Anda.");
+  }
+  const periode = CALC.periode || document.getElementById("periodSelect").value;
+  const year = periode.split("-")[0];
+  const companyName = (localStorage.getItem("sa_company_name") || "").trim() || "Simple Accounting";
+  const safeCompany = companyName.replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_|_$/g, "");
+  const scopeLabel = scope === "year" ? `Tahun_${year}` : periode;
+
+  const wb = XLSX.utils.book_new();
+  let fileName = "";
+
+  if (type === "journal") {
+    const sheetName = scope === "year" ? `Daftar Jurnal ${year}` : `Daftar Jurnal ${periode}`;
+    XLSX.utils.book_append_sheet(wb, buildJournalListAoa(companyName, periode, scope), sheetName.slice(0, 31));
+    fileName = `Daftar_Jurnal_${safeCompany}_${scopeLabel}.xlsx`;
+  } else if (type === "gl") {
+    const sheetName = scope === "year" ? `Buku Besar ${year}` : `Buku Besar ${periode}`;
+    XLSX.utils.book_append_sheet(wb, buildGeneralLedgerAoa(companyName, periode, scope, {}), sheetName.slice(0, 31));
+    fileName = `Buku_Besar_${safeCompany}_${scopeLabel}.xlsx`;
+  }
+
+  XLSX.writeFile(wb, fileName);
+  showBanner(`File Excel "${fileName}" berhasil diunduh.`, "success");
 }
 
 function buildWorksheetAoa(companyName, periode) {
@@ -3154,12 +3370,17 @@ function exportSelectedReportsToExcel() {
   const incNeracaLajur = document.getElementById("expChkNeracaLajur").checked;
   const incArusKas = document.getElementById("expChkArusKas").checked;
   const cfMethod = document.getElementById("expCashFlowMethod").value;
+  const incDaftarJurnal = document.getElementById("expChkDaftarJurnal").checked;
+  const journalScope = document.getElementById("expJournalScope").value;
+  const incBukuBesar = document.getElementById("expChkBukuBesar").checked;
+  const glScope = document.getElementById("expGlScope").value;
 
-  if (!incNeraca && !incLabaRugi && !incNeracaLajur && !incArusKas) {
-    return alert("Pilih minimal satu laporan untuk diunduh.");
+  if (!incNeraca && !incLabaRugi && !incNeracaLajur && !incArusKas && !incDaftarJurnal && !incBukuBesar) {
+    return alert("Pilih minimal satu laporan atau buku untuk diunduh.");
   }
 
   const periode = CALC.periode || document.getElementById("periodSelect").value;
+  const year = periode.split("-")[0];
   const companyName = (localStorage.getItem("sa_company_name") || "").trim() || "Simple Accounting";
   const memo = {};
   const wb = XLSX.utils.book_new();
@@ -3180,6 +3401,14 @@ function exportSelectedReportsToExcel() {
     if (cfMethod === "indirect" || cfMethod === "both") {
       XLSX.utils.book_append_sheet(wb, buildIndirectCashFlowAoa(companyName, periode, memo), cfMethod === "both" ? "Arus Kas Tdk Langsung" : "Arus Kas");
     }
+  }
+  if (incDaftarJurnal) {
+    const jSheetName = journalScope === "year" ? `Daftar Jurnal ${year}` : `Daftar Jurnal ${periode}`;
+    XLSX.utils.book_append_sheet(wb, buildJournalListAoa(companyName, periode, journalScope), jSheetName.slice(0, 31));
+  }
+  if (incBukuBesar) {
+    const glSheetName = glScope === "year" ? `Buku Besar ${year}` : `Buku Besar ${periode}`;
+    XLSX.utils.book_append_sheet(wb, buildGeneralLedgerAoa(companyName, periode, glScope, memo), glSheetName.slice(0, 31));
   }
 
   const safeCompany = companyName.replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_|_$/g, "");
