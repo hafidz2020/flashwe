@@ -24,10 +24,10 @@
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow no-print">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-slate-950">SA</div>
+        <div id="brandInitials" class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-slate-950 uppercase">SA</div>
         <div>
-          <h1 class="font-bold text-base leading-tight">Simple Accounting</h1>
-          <p class="text-xs text-slate-400">Google Sheets + GitHub Pages ERP</p>
+          <h1 id="brandTitle" class="font-bold text-base leading-tight">Simple Accounting</h1>
+          <p id="brandSubtitle" class="text-xs text-slate-400">Google Sheets + GitHub Pages ERP</p>
         </div>
       </div>
 
@@ -239,6 +239,7 @@
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
           <div>
+            <p class="report-company-name hidden text-xs font-bold uppercase tracking-wider text-emerald-700"></p>
             <h2 class="text-lg font-bold text-slate-800">Daftar Jurnal Umum — Periode <span id="journalListPeriodLabel"></span></h2>
             <p class="text-xs text-slate-500">Menampilkan seluruh transaksi jurnal pada periode terpilih beserta aksi ubah dan hapus.</p>
           </div>
@@ -279,6 +280,7 @@
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
           <div>
+            <p class="report-company-name hidden text-xs font-bold uppercase tracking-wider text-emerald-700"></p>
             <h2 class="text-lg font-bold text-slate-800">Buku Besar (General Ledger)</h2>
             <p class="text-xs text-slate-500">Mutasi dan saldo berjalan per akun pada periode terpilih.</p>
           </div>
@@ -313,6 +315,7 @@
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
           <div>
+            <p class="report-company-name hidden text-xs font-bold uppercase tracking-wider text-emerald-700"></p>
             <h2 class="text-lg font-bold text-slate-800">Ringkasan Saldo Akhir Entitas Pembantu — Periode <span id="slSummaryPeriodLabel"></span></h2>
             <p class="text-xs text-slate-500">Klik baris entitas untuk melihat rincian mutasi pada tabel di bawah. Mengikuti filter akun jika dipilih.</p>
           </div>
@@ -382,6 +385,7 @@
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 mb-5">
           <div>
+            <p class="report-company-name hidden text-xs font-bold uppercase tracking-wider text-emerald-700"></p>
             <h2 class="text-xl font-bold text-slate-900">NERACA LAJUR (WORKSHEET 10 KOLOM)</h2>
             <p class="text-xs text-slate-500 mt-0.5">Periode: <strong id="nlPeriodLabel"></strong> — Klik nama akun untuk rincian Buku Besar.</p>
           </div>
@@ -436,6 +440,7 @@
         </div>
 
         <div class="border-b border-slate-200 pb-4 mb-5 text-center">
+          <p class="report-company-name hidden text-sm font-bold uppercase tracking-wider text-slate-700 mb-0.5"></p>
           <h2 id="bsTitle" class="text-xl font-bold text-slate-900">LAPORAN POSISI KEUANGAN (NERACA)</h2>
           <p id="bsPeriodLabel" class="text-xs text-slate-500 mt-1">Per Akhir Periode</p>
         </div>
@@ -456,6 +461,7 @@
         </div>
 
         <div class="border-b border-slate-200 pb-4 mb-5 text-center">
+          <p class="report-company-name hidden text-sm font-bold uppercase tracking-wider text-slate-700 mb-0.5"></p>
           <h2 id="lrTitle" class="text-xl font-bold text-slate-900">LAPORAN LABA RUGI</h2>
           <p id="lrPeriodLabel" class="text-xs text-slate-500 mt-1">Periode Berjalan</p>
         </div>
@@ -476,6 +482,7 @@
         </div>
 
         <div class="border-b border-slate-200 pb-4 mb-5 text-center">
+          <p class="report-company-name hidden text-sm font-bold uppercase tracking-wider text-slate-700 mb-0.5"></p>
           <h2 id="cfDirectTitle" class="text-xl font-bold text-slate-900">LAPORAN ARUS KAS — METODE LANGSUNG</h2>
           <p id="cfDirectPeriodLabel" class="text-xs text-slate-500 mt-1">Berdasarkan transaksi Kas/Bank ter-checklist dan pemetaan COA</p>
         </div>
@@ -496,6 +503,7 @@
         </div>
 
         <div class="border-b border-slate-200 pb-4 mb-5 text-center">
+          <p class="report-company-name hidden text-sm font-bold uppercase tracking-wider text-slate-700 mb-0.5"></p>
           <h2 id="cfIndirectTitle" class="text-xl font-bold text-slate-900">LAPORAN ARUS KAS — METODE TIDAK LANGSUNG</h2>
           <p id="cfIndirectPeriodLabel" class="text-xs text-slate-500 mt-1">Rekonsiliasi Laba Bersih, Penyesuaian Non-Kas, dan Perubahan Modal Kerja</p>
         </div>
@@ -541,7 +549,11 @@
   <div id="configModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
       <h3 class="text-lg font-bold text-slate-800">Koneksi Google Apps Script</h3>
-      <p class="text-xs text-slate-500">Masukkan Web App URL dan API Token dari deployment Apps Script Anda.</p>
+      <p class="text-xs text-slate-500">Masukkan identitas perusahaan serta Web App URL dan API Token dari deployment Apps Script Anda.</p>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Perusahaan (Opsional)</label>
+        <input type="text" id="cfgCompanyName" placeholder="Kosongkan untuk default: Simple Accounting" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+      </div>
       <div>
         <label class="block text-xs font-semibold text-slate-700 mb-1">Web App URL (exec)</label>
         <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
@@ -576,6 +588,7 @@ const TAB_GROUPS = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
+  applyCompanyBranding();
   document.getElementById("jTanggal").value = new Date().toISOString().slice(0, 10);
   initDefaultJournalRows();
 
@@ -590,6 +603,42 @@ document.addEventListener("DOMContentLoaded", () => {
   if (savedUrl && savedToken) fetchAllData();
   else openConfigModal();
 });
+
+/* ==================== BRANDING / HEADER PERUSAHAAN ==================== */
+function applyCompanyBranding() {
+  const companyName = (localStorage.getItem("sa_company_name") || "").trim();
+  const titleEl = document.getElementById("brandTitle");
+  const subtitleEl = document.getElementById("brandSubtitle");
+  const initialsEl = document.getElementById("brandInitials");
+  const reportCompanyEls = document.querySelectorAll(".report-company-name");
+
+  if (companyName) {
+    titleEl.textContent = companyName;
+    subtitleEl.textContent = "Simple Accounting ERP";
+    document.title = `${companyName} — Simple Accounting`;
+
+    const words = companyName.split(/\s+/).filter(Boolean);
+    const initials = words.length >= 2
+      ? (words[0][0] + words[1][0]).toUpperCase()
+      : companyName.slice(0, 2).toUpperCase();
+    initialsEl.textContent = initials || "SA";
+
+    reportCompanyEls.forEach(el => {
+      el.textContent = companyName;
+      el.classList.remove("hidden");
+    });
+  } else {
+    titleEl.textContent = "Simple Accounting";
+    subtitleEl.textContent = "Google Sheets + GitHub Pages ERP";
+    document.title = "Sistem Akuntansi Cloud — Simple Accounting";
+    initialsEl.textContent = "SA";
+
+    reportCompanyEls.forEach(el => {
+      el.textContent = "";
+      el.classList.add("hidden");
+    });
+  }
+}
 
 /* ==================== NORMALIZATION HELPERS ==================== */
 function normalizeCode(val) {
@@ -650,6 +699,7 @@ function switchTab(tabName) {
 
 /* ==================== API COMMUNICATION ==================== */
 function openConfigModal() {
+  document.getElementById("cfgCompanyName").value = localStorage.getItem("sa_company_name") || "";
   document.getElementById("cfgUrl").value = localStorage.getItem("sa_api_url") || "";
   document.getElementById("cfgToken").value = localStorage.getItem("sa_api_token") || "";
   document.getElementById("configModal").classList.remove("hidden");
@@ -660,11 +710,17 @@ function closeConfigModal() {
   document.getElementById("configModal").classList.remove("flex");
 }
 function saveConfig() {
+  const companyName = document.getElementById("cfgCompanyName").value.trim();
   const url = document.getElementById("cfgUrl").value.trim();
   const token = document.getElementById("cfgToken").value.trim();
   if (!url || !token) return alert("URL dan Token wajib diisi.");
+
+  if (companyName) localStorage.setItem("sa_company_name", companyName);
+  else localStorage.removeItem("sa_company_name");
+
   localStorage.setItem("sa_api_url", url);
   localStorage.setItem("sa_api_token", token);
+  applyCompanyBranding();
   closeConfigModal();
   fetchAllData();
 }
