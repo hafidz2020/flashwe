@@ -308,12 +308,50 @@
     </section>
 
     <!-- 3C. BUKU BESAR PEMBANTU -->
-    <section id="tab-pembantu" class="tab-section hidden space-y-4 print-area">
+    <section id="tab-pembantu" class="tab-section hidden space-y-6 print-area">
+      <!-- TABEL 1: RINGKASAN SALDO AKHIR SEMUA ENTITAS PEMBANTU -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Ringkasan Saldo Akhir Entitas Pembantu — Periode <span id="slSummaryPeriodLabel"></span></h2>
+            <p class="text-xs text-slate-500">Klik baris entitas untuk melihat rincian mutasi pada tabel di bawah. Mengikuti filter akun jika dipilih.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 no-print">
+            <select id="slTypeFilter" onchange="renderSubsidiaryLedger()" class="border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-xs font-medium">
+              <option value="">Semua Tipe Entitas</option>
+            </select>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
+              <input type="checkbox" id="slHideZeroCheckbox" checked onchange="renderSubsidiaryLedger()" class="w-4 h-4 accent-emerald-600 rounded" />
+              Sembunyikan saldo 0
+            </label>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-lg max-h-80">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-800 text-white uppercase sticky top-0">
+              <tr>
+                <th class="px-3 py-2.5 text-left">Kode</th>
+                <th class="px-3 py-2.5 text-left">Nama Entitas</th>
+                <th class="px-3 py-2.5 text-left">Tipe</th>
+                <th class="px-3 py-2.5 text-right">Saldo Awal (Rp)</th>
+                <th class="px-3 py-2.5 text-right">Mutasi Debit (Rp)</th>
+                <th class="px-3 py-2.5 text-right">Mutasi Kredit (Rp)</th>
+                <th class="px-3 py-2.5 text-right">Saldo Akhir (Rp)</th>
+              </tr>
+            </thead>
+            <tbody id="slSummaryTableBody" class="divide-y divide-slate-200"></tbody>
+            <tfoot id="slSummaryTableFoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300 sticky bottom-0"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- TABEL 2: RINCIAN MUTASI BUKU BESAR PEMBANTU -->
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
           <div>
-            <h2 class="text-lg font-bold text-slate-800">Buku Besar Pembantu (Subsidiary Ledger)</h2>
-            <p class="text-xs text-slate-500">Rincian piutang, utang, uang muka karyawan, atau proyek per entitas.</p>
+            <h2 class="text-lg font-bold text-slate-800">Rincian Mutasi Buku Besar Pembantu</h2>
+            <p class="text-xs text-slate-500">Rincian piutang, utang, uang muka karyawan, atau proyek per entitas terpilih.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <input type="text" id="slEntityInput" list="pembantuDataList" onchange="renderSubsidiaryLedger()" onfocus="this.select()" placeholder="Cari entitas pembantu..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm min-w-[240px]" />
@@ -553,6 +591,21 @@ document.addEventListener("DOMContentLoaded", () => {
   else openConfigModal();
 });
 
+/* ==================== NORMALIZATION HELPERS ==================== */
+function normalizeCode(val) {
+  return String(val ?? "").trim();
+}
+
+function findCoaByCode(rawCode) {
+  const code = normalizeCode(rawCode);
+  if (!code) return null;
+  let acc = DB.coa.find(c => normalizeCode(c.Kode_Akun) === code);
+  if (!acc && /^\d+$/.test(code)) {
+    acc = DB.coa.find(c => normalizeCode(c.Kode_Akun).replace(/^0+/, "") === code.replace(/^0+/, ""));
+  }
+  return acc || null;
+}
+
 /* ==================== NAVIGATION DROPDOWNS & TABS ==================== */
 function toggleNavDropdown(menuId, event) {
   event.stopPropagation();
@@ -640,6 +693,19 @@ async function fetchAllData() {
     if (json.status !== "ok") throw new Error(json.message);
 
     DB = json.data;
+    DB.coa.forEach(c => { c.Kode_Akun = normalizeCode(c.Kode_Akun); });
+    DB.pembantu.forEach(p => { p.Kode_Pembantu = normalizeCode(p.Kode_Pembantu); });
+    DB.jurnal.forEach(j => {
+      const matched = findCoaByCode(j.Kode_Akun);
+      j.Kode_Akun = matched ? matched.Kode_Akun : normalizeCode(j.Kode_Akun);
+      j.Kode_Pembantu = normalizeCode(j.Kode_Pembantu);
+    });
+    DB.saldoAwal.forEach(s => {
+      const matched = findCoaByCode(s.Kode_Akun);
+      s.Kode_Akun = matched ? matched.Kode_Akun : normalizeCode(s.Kode_Akun);
+      s.Kode_Pembantu = normalizeCode(s.Kode_Pembantu);
+    });
+
     populateSelectors();
     recalculateAll();
     showBanner("Data berhasil disinkronkan.", "success");
@@ -689,6 +755,15 @@ function populateSelectors() {
     .map(p => `<option value="${p.Kode_Pembantu} — ${p.Nama_Entitas} (${p.Tipe})"></option>`)
     .join("");
 
+  const entityTypes = Array.from(new Set(DB.pembantu.map(p => String(p.Tipe || "").trim()).filter(Boolean))).sort();
+  const typeSelect = document.getElementById("slTypeFilter");
+  if (typeSelect) {
+    const prevType = typeSelect.value;
+    typeSelect.innerHTML = `<option value="">Semua Tipe Entitas</option>` +
+      entityTypes.map(t => `<option value="${t}">${t}</option>`).join("");
+    if (entityTypes.includes(prevType)) typeSelect.value = prevType;
+  }
+
   if (activeCoa.length && !document.getElementById("glAccountInput").value) {
     document.getElementById("glAccountInput").value = `${activeCoa[0].Kode_Akun} — ${activeCoa[0].Nama_Akun}`;
   }
@@ -730,15 +805,15 @@ function computeWorksheetForPeriod(targetPeriode, memo = {}) {
   const periodJurnal = DB.jurnal.filter(r => String(r.Tanggal).startsWith(targetPeriode));
 
   const rows = DB.coa.map(acc => {
-    const code = String(acc.Kode_Akun);
+    const code = normalizeCode(acc.Kode_Akun);
     const normal = String(acc.Saldo_Normal || "D").toUpperCase();
     const cat = String(acc.Kategori || "");
     const isIS = ["Pendapatan", "HPP", "Beban"].includes(cat);
 
     let saD = 0, saK = 0;
     if (hasExplicitSa) {
-      saD = sumBy(periodSa.filter(r => String(r.Kode_Akun) === code), "Debit");
-      saK = sumBy(periodSa.filter(r => String(r.Kode_Akun) === code), "Kredit");
+      saD = sumBy(periodSa.filter(r => normalizeCode(r.Kode_Akun) === code), "Debit");
+      saK = sumBy(periodSa.filter(r => normalizeCode(r.Kode_Akun) === code), "Kredit");
     } else if (prevWs && !isIS) {
       const prevAcc = prevWs.byCode[code];
       if (prevAcc) {
@@ -747,8 +822,8 @@ function computeWorksheetForPeriod(targetPeriode, memo = {}) {
       }
     }
 
-    const mutD = sumBy(periodJurnal.filter(r => String(r.Kode_Akun) === code), "Debit");
-    const mutK = sumBy(periodJurnal.filter(r => String(r.Kode_Akun) === code), "Kredit");
+    const mutD = sumBy(periodJurnal.filter(r => normalizeCode(r.Kode_Akun) === code), "Debit");
+    const mutK = sumBy(periodJurnal.filter(r => normalizeCode(r.Kode_Akun) === code), "Kredit");
 
     const net = (saD - saK) + (mutD - mutK);
     const nsdD = net > 0 ? net : 0;
@@ -761,6 +836,7 @@ function computeWorksheetForPeriod(targetPeriode, memo = {}) {
 
     return {
       ...acc,
+      Kode_Akun: code,
       saD, saK, mutD, mutK, nsdD, nsdK, lrD, lrK, bsD, bsK,
       saldoAwalNet: normal === "D" ? (saD - saK) : (saK - saD),
       saldoAkhirNet: normal === "D" ? (nsdD - nsdK) : (nsdK - nsdD),
@@ -781,7 +857,7 @@ function computeWorksheetForPeriod(targetPeriode, memo = {}) {
     ? (prevWs.labaYtdBerjalan + labaBersihBulan)
     : labaBersihBulan;
 
-  const byCode = Object.fromEntries(rows.map(r => [String(r.Kode_Akun), r]));
+  const byCode = Object.fromEntries(rows.map(r => [r.Kode_Akun, r]));
   const result = { rows, byCode, totals, labaBersih: labaBersihBulan, labaYtdBerjalan };
   memo[targetPeriode] = result;
   return result;
@@ -791,17 +867,17 @@ function computeDirectCashFlowForPeriod(targetPeriode, memo = {}) {
   const ws = computeWorksheetForPeriod(targetPeriode, memo);
   const periodJurnal = DB.jurnal.filter(r => String(r.Tanggal).startsWith(targetPeriode));
   const kasAccounts = ws.rows.filter(w => String(w.Sub_Kategori).toLowerCase().includes("kas"));
-  const kasCodes = new Set(kasAccounts.map(k => String(k.Kode_Akun)));
+  const kasCodes = new Set(kasAccounts.map(k => normalizeCode(k.Kode_Akun)));
   const kasAwal = sumBy(kasAccounts, "saldoAwalNet");
   const kasAkhir = sumBy(kasAccounts, "saldoAkhirNet");
-  const coaMap = Object.fromEntries(DB.coa.map(c => [String(c.Kode_Akun), c]));
+  const coaMap = Object.fromEntries(DB.coa.map(c => [normalizeCode(c.Kode_Akun), c]));
 
   const groups = { Operasi: {}, Investasi: {}, Pendanaan: {} };
-  const checkedRows = periodJurnal.filter(r => String(r.Kategori_Arus_Kas || "").trim() !== "" && !kasCodes.has(String(r.Kode_Akun)));
+  const checkedRows = periodJurnal.filter(r => String(r.Kategori_Arus_Kas || "").trim() !== "" && !kasCodes.has(normalizeCode(r.Kode_Akun)));
 
   if (checkedRows.length > 0) {
     checkedRows.forEach(row => {
-      const acc = coaMap[String(row.Kode_Akun)] || {};
+      const acc = coaMap[normalizeCode(row.Kode_Akun)] || {};
       const cashFlowEffect = (Number(row.Kredit) || 0) - (Number(row.Debit) || 0);
       if (cashFlowEffect === 0) return;
 
@@ -821,12 +897,12 @@ function computeDirectCashFlowForPeriod(targetPeriode, memo = {}) {
       txById[row.ID_Jurnal].push(row);
     });
     Object.values(txById).forEach(lines => {
-      const kasLines = lines.filter(l => kasCodes.has(String(l.Kode_Akun)));
-      const nonKasLines = lines.filter(l => !kasCodes.has(String(l.Kode_Akun)));
+      const kasLines = lines.filter(l => kasCodes.has(normalizeCode(l.Kode_Akun)));
+      const nonKasLines = lines.filter(l => !kasCodes.has(normalizeCode(l.Kode_Akun)));
       if (kasLines.length === 0 || nonKasLines.length === 0) return;
 
       nonKasLines.forEach(nl => {
-        const acc = coaMap[String(nl.Kode_Akun)] || {};
+        const acc = coaMap[normalizeCode(nl.Kode_Akun)] || {};
         const cashFlowEffect = (Number(nl.Kredit) || 0) - (Number(nl.Debit) || 0);
         if (cashFlowEffect === 0) return;
 
@@ -858,7 +934,7 @@ function computeDirectCashFlowForPeriod(targetPeriode, memo = {}) {
 function computeIndirectCashFlowForPeriod(targetPeriode, memo = {}) {
   const ws = computeWorksheetForPeriod(targetPeriode, memo);
   const kasAccounts = ws.rows.filter(w => String(w.Sub_Kategori).toLowerCase().includes("kas"));
-  const kasCodes = new Set(kasAccounts.map(k => String(k.Kode_Akun)));
+  const kasCodes = new Set(kasAccounts.map(k => normalizeCode(k.Kode_Akun)));
   const kasAwal = sumBy(kasAccounts, "saldoAwalNet");
   const kasAkhir = sumBy(kasAccounts, "saldoAkhirNet");
 
@@ -870,7 +946,7 @@ function computeIndirectCashFlowForPeriod(targetPeriode, memo = {}) {
   let totalBebanPenyusutanPeriode = 0;
 
   ws.rows.forEach(w => {
-    if (kasCodes.has(String(w.Kode_Akun))) return;
+    if (kasCodes.has(normalizeCode(w.Kode_Akun))) return;
 
     const isIS = ["Pendapatan", "HPP", "Beban"].includes(w.Kategori);
     const posArusKas = String(w.Pos_Arus_Kas || "").trim().toLowerCase();
@@ -959,7 +1035,7 @@ function recalculateAll() {
   renderIndirectCashFlowReport();
 }
 
-/* ==================== RENDERERS: DASHBOARD, DAFTAR JURNAL, GL, SL ==================== */
+/* ==================== RENDERERS: DASHBOARD, DAFTAR JURNAL, GL ==================== */
 function renderDashboard(periodJurnal) {
   const kas = CALC.worksheet.filter(w => String(w.Sub_Kategori).toLowerCase().includes("kas")).reduce((s, w) => s + w.saldoAkhirNet, 0);
   const aset = CALC.worksheet.filter(w => w.Kategori === "Aset").reduce((s, w) => s + (w.bsD - w.bsK), 0);
@@ -971,15 +1047,17 @@ function renderDashboard(periodJurnal) {
   document.getElementById("kpi-laba").textContent = formatRp(CALC.labaBersih);
   document.getElementById("kpi-laba").className = `text-2xl font-bold mt-1 num text-left ${CALC.labaBersih >= 0 ? "text-emerald-600" : "text-rose-600"}`;
 
-  const coaMap = Object.fromEntries(DB.coa.map(c => [String(c.Kode_Akun), c.Nama_Akun]));
   const latest = [...periodJurnal].reverse().slice(0, 15);
   document.getElementById("recentJournalBody").innerHTML = latest.length ? latest.map(r => {
     const isCfChecked = String(r.Kategori_Arus_Kas || "").trim() !== "";
+    const accObj = findCoaByCode(r.Kode_Akun);
+    const displayCode = accObj ? accObj.Kode_Akun : normalizeCode(r.Kode_Akun);
+    const namaAkun = accObj ? accObj.Nama_Akun : "";
     return `
       <tr class="hover:bg-slate-50">
         <td class="px-3 py-2 whitespace-nowrap">${r.Tanggal}</td>
         <td class="px-3 py-2 font-mono text-xs">${r.ID_Jurnal}</td>
-        <td class="px-3 py-2">${r.Kode_Akun} - ${coaMap[r.Kode_Akun] || ""}</td>
+        <td class="px-3 py-2">${displayCode} - ${namaAkun}</td>
         <td class="px-3 py-2 text-xs text-slate-500">${r.Kode_Pembantu || "-"}</td>
         <td class="px-3 py-2">${r.Keterangan}</td>
         <td class="px-3 py-2 num">${formatNum(r.Debit)}</td>
@@ -993,7 +1071,6 @@ function renderDashboard(periodJurnal) {
 function renderJournalList() {
   const periode = CALC.periode;
   const keyword = (document.getElementById("journalSearchInput").value || "").toLowerCase().trim();
-  const coaMap = Object.fromEntries(DB.coa.map(c => [String(c.Kode_Akun), c.Nama_Akun]));
 
   const log = DB.logTutupBuku.find(l => String(l.Periode) === periode);
   const isClosed = log && String(log.Status).toLowerCase() === "closed";
@@ -1002,11 +1079,12 @@ function renderJournalList() {
   if (keyword) {
     const matchedIds = new Set(
       rows.filter(r => {
-        const namaAkun = (coaMap[r.Kode_Akun] || "").toLowerCase();
+        const accObj = findCoaByCode(r.Kode_Akun);
+        const namaAkun = (accObj ? accObj.Nama_Akun : "").toLowerCase();
         return (
           String(r.ID_Jurnal || "").toLowerCase().includes(keyword) ||
           String(r.No_Bukti || "").toLowerCase().includes(keyword) ||
-          String(r.Kode_Akun || "").toLowerCase().includes(keyword) ||
+          normalizeCode(r.Kode_Akun).toLowerCase().includes(keyword) ||
           namaAkun.includes(keyword) ||
           String(r.Kode_Pembantu || "").toLowerCase().includes(keyword) ||
           String(r.Keterangan || "").toLowerCase().includes(keyword)
@@ -1050,7 +1128,10 @@ function renderJournalList() {
 
     grp.lines.forEach((line, idx) => {
       const isCfChecked = String(line.Kategori_Arus_Kas || "").trim() !== "";
-      const namaAkun = coaMap[line.Kode_Akun] || "";
+      const accObj = findCoaByCode(line.Kode_Akun);
+      const displayCode = accObj ? accObj.Kode_Akun : normalizeCode(line.Kode_Akun);
+      const namaAkun = accObj ? accObj.Nama_Akun : "(Kode tidak ada di COA)";
+
       html += `<tr class="${bgClass} hover:bg-emerald-50/40 ${idx === 0 ? "border-t-2 border-slate-300" : ""}">`;
 
       if (idx === 0) {
@@ -1062,7 +1143,7 @@ function renderJournalList() {
       }
 
       html += `
-        <td class="px-3 py-1.5">${line.Kode_Akun} — ${namaAkun}</td>
+        <td class="px-3 py-1.5">${displayCode} — ${namaAkun}</td>
         <td class="px-3 py-1.5 text-slate-500">${line.Kode_Pembantu || "-"}</td>
         <td class="px-3 py-1.5">${line.Keterangan || "-"}</td>
         <td class="px-3 py-1.5 num">${Number(line.Debit) ? formatNum(line.Debit) : "-"}</td>
@@ -1094,13 +1175,14 @@ function renderJournalList() {
 
 function renderGeneralLedger() {
   const code = extractCode(document.getElementById("glAccountInput").value);
-  const acc = DB.coa.find(c => String(c.Kode_Akun) === code);
+  const acc = findCoaByCode(code);
   if (!acc) return;
 
+  const targetCode = acc.Kode_Akun;
   const normal = String(acc.Saldo_Normal || "D").toUpperCase();
   const periode = CALC.periode;
 
-  const wsAcc = CALC.worksheet.find(w => String(w.Kode_Akun) === code);
+  const wsAcc = CALC.worksheet.find(w => normalizeCode(w.Kode_Akun) === targetCode);
   const saD = wsAcc ? wsAcc.saD : 0;
   const saK = wsAcc ? wsAcc.saK : 0;
   let balance = normal === "D" ? (saD - saK) : (saK - saD);
@@ -1113,7 +1195,7 @@ function renderGeneralLedger() {
   `;
 
   const txRows = DB.jurnal
-    .filter(r => String(r.Tanggal).startsWith(periode) && String(r.Kode_Akun) === code)
+    .filter(r => String(r.Tanggal).startsWith(periode) && normalizeCode(r.Kode_Akun) === targetCode)
     .sort((a, b) => String(a.Tanggal).localeCompare(String(b.Tanggal)));
 
   let html = `
@@ -1148,43 +1230,139 @@ function renderGeneralLedger() {
   document.getElementById("glTableBody").innerHTML = html;
 }
 
+/* ==================== 3C. BUKU BESAR PEMBANTU (RINGKASAN & RINCIAN) ==================== */
+function computeSubsidiaryStats(entityCode, accFilter, periode, normal) {
+  const year = periode.split("-")[0];
+  const matchEntityAndAcc = (r) =>
+    normalizeCode(r.Kode_Pembantu) === entityCode &&
+    (!accFilter || normalizeCode(r.Kode_Akun) === accFilter);
+
+  const validSaPeriods = Array.from(new Set(
+    DB.saldoAwal
+      .filter(r => String(r.Periode || "").startsWith(year) && String(r.Periode).slice(0, 7) <= periode && matchEntityAndAcc(r))
+      .map(r => String(r.Periode).slice(0, 7))
+  )).sort();
+
+  const anchorSaPeriod = validSaPeriods.length ? validSaPeriods[validSaPeriods.length - 1] : `${year}-01`;
+
+  const anchorSaRows = DB.saldoAwal.filter(
+    r => String(r.Periode || "").startsWith(anchorSaPeriod) && matchEntityAndAcc(r)
+  );
+  let saDebit = sumBy(anchorSaRows, "Debit");
+  let saKredit = sumBy(anchorSaRows, "Kredit");
+
+  const priorTxRows = DB.jurnal.filter(r => {
+    const txPeriod = String(r.Tanggal || "").slice(0, 7);
+    return txPeriod >= anchorSaPeriod && txPeriod < periode && matchEntityAndAcc(r);
+  });
+  saDebit += sumBy(priorTxRows, "Debit");
+  saKredit += sumBy(priorTxRows, "Kredit");
+
+  const currTxRows = DB.jurnal
+    .filter(r => String(r.Tanggal || "").startsWith(periode) && matchEntityAndAcc(r))
+    .sort((a, b) => String(a.Tanggal).localeCompare(String(b.Tanggal)));
+
+  const mutDebit = sumBy(currTxRows, "Debit");
+  const mutKredit = sumBy(currTxRows, "Kredit");
+
+  const saldoAwal = normal === "D" ? (saDebit - saKredit) : (saKredit - saDebit);
+  const saldoAkhir = normal === "D"
+    ? ((saDebit + mutDebit) - (saKredit + mutKredit))
+    : ((saKredit + mutKredit) - (saDebit + mutDebit));
+
+  return { saDebit, saKredit, mutDebit, mutKredit, saldoAwal, saldoAkhir, currTxRows };
+}
+
+function selectSubsidiaryEntity(kodePembantu) {
+  const ent = DB.pembantu.find(p => normalizeCode(p.Kode_Pembantu) === normalizeCode(kodePembantu));
+  document.getElementById("slEntityInput").value = ent
+    ? `${ent.Kode_Pembantu} — ${ent.Nama_Entitas} (${ent.Tipe})`
+    : kodePembantu;
+  renderSubsidiaryLedger();
+}
+
 function renderSubsidiaryLedger() {
   const entityCode = extractCode(document.getElementById("slEntityInput").value);
-  const accFilter = extractCode(document.getElementById("slAccountInput").value);
+  const rawAccFilter = extractCode(document.getElementById("slAccountInput").value);
+  const matchedAcc = rawAccFilter ? findCoaByCode(rawAccFilter) : null;
+  const accFilter = matchedAcc ? matchedAcc.Kode_Akun : rawAccFilter;
+
+  const typeFilter = document.getElementById("slTypeFilter").value;
+  const hideZero = document.getElementById("slHideZeroCheckbox").checked;
   const periode = CALC.periode;
-  const coaMap = Object.fromEntries(DB.coa.map(c => [String(c.Kode_Akun), c]));
 
-  const saRows = DB.saldoAwal.filter(r =>
-    String(r.Periode).startsWith(periode) &&
-    String(r.Kode_Pembantu) === entityCode &&
-    (!accFilter || String(r.Kode_Akun) === accFilter)
-  );
+  document.getElementById("slSummaryPeriodLabel").textContent = periode;
 
-  let balance = saRows.reduce((s, r) => s + ((Number(r.Debit) || 0) - (Number(r.Kredit) || 0)), 0);
+  const normal = matchedAcc ? String(matchedAcc.Saldo_Normal || "D").toUpperCase() : "D";
 
-  const txRows = DB.jurnal.filter(r =>
-    String(r.Tanggal).startsWith(periode) &&
-    String(r.Kode_Pembantu) === entityCode &&
-    (!accFilter || String(r.Kode_Akun) === accFilter)
-  ).sort((a, b) => String(a.Tanggal).localeCompare(String(b.Tanggal)));
+  // 1. RENDER TABEL RINGKASAN SEMUA ENTITAS PEMBANTU
+  let totSa = 0, totMutD = 0, totMutK = 0, totAkhir = 0;
+  const summaryRows = [];
+
+  DB.pembantu.forEach(p => {
+    const code = normalizeCode(p.Kode_Pembantu);
+    const tipe = String(p.Tipe || "").trim();
+    if (typeFilter && tipe !== typeFilter) return;
+
+    const stats = computeSubsidiaryStats(code, accFilter, periode, normal);
+    if (hideZero && Math.abs(stats.saldoAwal) < 0.01 && stats.mutDebit === 0 && stats.mutKredit === 0 && Math.abs(stats.saldoAkhir) < 0.01) {
+      return;
+    }
+
+    totSa += stats.saldoAwal;
+    totMutD += stats.mutDebit;
+    totMutK += stats.mutKredit;
+    totAkhir += stats.saldoAkhir;
+    summaryRows.push({ p, code, tipe, stats });
+  });
+
+  document.getElementById("slSummaryTableBody").innerHTML = summaryRows.length ? summaryRows.map(({ p, code, tipe, stats }) => {
+    const isSelected = code === entityCode;
+    return `
+      <tr onclick="selectSubsidiaryEntity('${code}')" class="cursor-pointer transition ${isSelected ? "bg-emerald-50 font-semibold" : "hover:bg-slate-50"}">
+        <td class="px-3 py-2 font-mono">${code}</td>
+        <td class="px-3 py-2 font-medium text-slate-800">${p.Nama_Entitas || "-"}</td>
+        <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600">${tipe || "-"}</span></td>
+        <td class="px-3 py-2 num">${formatNum(stats.saldoAwal)}</td>
+        <td class="px-3 py-2 num">${formatNum(stats.mutDebit)}</td>
+        <td class="px-3 py-2 num">${formatNum(stats.mutKredit)}</td>
+        <td class="px-3 py-2 num font-bold ${stats.saldoAkhir < 0 ? "text-rose-600" : "text-slate-900"}">${formatNum(stats.saldoAkhir)}</td>
+      </tr>
+    `;
+  }).join("") : `<tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">Tidak ada entitas pembantu dengan saldo pada filter ini.</td></tr>`;
+
+  document.getElementById("slSummaryTableFoot").innerHTML = `
+    <tr>
+      <td colspan="3" class="px-3 py-2.5">TOTAL (${summaryRows.length} Entitas)</td>
+      <td class="px-3 py-2.5 num">${formatNum(totSa)}</td>
+      <td class="px-3 py-2.5 num">${formatNum(totMutD)}</td>
+      <td class="px-3 py-2.5 num">${formatNum(totMutK)}</td>
+      <td class="px-3 py-2.5 num">${formatNum(totAkhir)}</td>
+    </tr>
+  `;
+
+  // 2. RENDER TABEL RINCIAN MUTASI ENTITAS TERPILIH
+  const detailStats = computeSubsidiaryStats(entityCode, accFilter, periode, normal);
+  let balance = detailStats.saldoAwal;
 
   let html = `
     <tr class="bg-slate-50 font-semibold">
       <td class="px-3 py-2">${periode}-01</td>
       <td class="px-3 py-2">-</td>
       <td class="px-3 py-2">-</td>
-      <td class="px-3 py-2">Saldo Awal Pembantu</td>
-      <td class="px-3 py-2 num">${formatNum(sumBy(saRows, "Debit"))}</td>
-      <td class="px-3 py-2 num">${formatNum(sumBy(saRows, "Kredit"))}</td>
+      <td class="px-3 py-2">Saldo Awal Periode (Akumulasi s.d. Sebelum ${periode})</td>
+      <td class="px-3 py-2 num">${formatNum(detailStats.saDebit)}</td>
+      <td class="px-3 py-2 num">${formatNum(detailStats.saKredit)}</td>
       <td class="px-3 py-2 num">${formatNum(balance)}</td>
     </tr>
   `;
 
-  txRows.forEach(r => {
+  detailStats.currTxRows.forEach(r => {
     const d = Number(r.Debit) || 0;
     const k = Number(r.Kredit) || 0;
-    balance += (d - k);
-    const accName = coaMap[r.Kode_Akun] ? coaMap[r.Kode_Akun].Nama_Akun : "";
+    balance += normal === "D" ? (d - k) : (k - d);
+    const accObj = findCoaByCode(r.Kode_Akun);
+    const accName = accObj ? accObj.Nama_Akun : "";
     html += `
       <tr class="hover:bg-slate-50">
         <td class="px-3 py-2 whitespace-nowrap">${r.Tanggal}</td>
@@ -2316,12 +2494,16 @@ function addJournalLineRow(prefill = null) {
   tbody.appendChild(tr);
 
   if (prefill) {
-    const acc = DB.coa.find(c => String(c.Kode_Akun) === String(prefill.Kode_Akun));
-    tr.querySelector(".j-akun").value = acc ? `${acc.Kode_Akun} — ${acc.Nama_Akun}` : prefill.Kode_Akun;
+    const acc = findCoaByCode(prefill.Kode_Akun);
+    tr.querySelector(".j-akun").value = acc
+      ? `${acc.Kode_Akun} — ${acc.Nama_Akun}`
+      : normalizeCode(prefill.Kode_Akun);
 
     if (prefill.Kode_Pembantu) {
-      const pemb = DB.pembantu.find(p => String(p.Kode_Pembantu) === String(prefill.Kode_Pembantu));
-      tr.querySelector(".j-pembantu").value = pemb ? `${pemb.Kode_Pembantu} — ${pemb.Nama_Entitas} (${pemb.Tipe})` : prefill.Kode_Pembantu;
+      const pemb = DB.pembantu.find(p => normalizeCode(p.Kode_Pembantu) === normalizeCode(prefill.Kode_Pembantu));
+      tr.querySelector(".j-pembantu").value = pemb
+        ? `${pemb.Kode_Pembantu} — ${pemb.Nama_Entitas} (${pemb.Tipe})`
+        : normalizeCode(prefill.Kode_Pembantu);
     }
 
     tr.querySelector(".j-ket").value = prefill.Keterangan || "";
@@ -2335,7 +2517,7 @@ function autoDetectCashChecklist(preserveExisting = false) {
   const rows = Array.from(document.querySelectorAll("#journalLinesBody tr"));
   const rowInfos = rows.map(tr => {
     const code = extractCode(tr.querySelector(".j-akun").value);
-    const acc = DB.coa.find(c => String(c.Kode_Akun) === code);
+    const acc = findCoaByCode(code);
     const isKas = acc && String(acc.Sub_Kategori || "").toLowerCase().includes("kas");
     return { tr, code, acc, isKas };
   });
@@ -2476,21 +2658,21 @@ async function submitJournal() {
   const tanggal = document.getElementById("jTanggal").value;
   const idJurnal = EDITING_JOURNAL_ID || document.getElementById("jId").value.trim();
   const noBukti = document.getElementById("jNoBukti").value.trim();
-  const validCodes = new Set(DB.coa.map(c => String(c.Kode_Akun)));
 
   const lines = [];
   let totD = 0, totK = 0;
   let invalidCode = null;
 
   document.querySelectorAll("#journalLinesBody tr").forEach(tr => {
-    const kodeAkun = extractCode(tr.querySelector(".j-akun").value);
+    const rawKodeAkun = extractCode(tr.querySelector(".j-akun").value);
     const debit = Number(tr.querySelector(".j-debit").value) || 0;
     const kredit = Number(tr.querySelector(".j-kredit").value) || 0;
     const isChecked = tr.querySelector(".j-cf-check").checked;
 
-    if (kodeAkun && (debit > 0 || kredit > 0)) {
-      if (!validCodes.has(kodeAkun)) {
-        invalidCode = kodeAkun;
+    if (rawKodeAkun && (debit > 0 || kredit > 0)) {
+      const matchedCoa = findCoaByCode(rawKodeAkun);
+      if (!matchedCoa) {
+        invalidCode = rawKodeAkun;
         return;
       }
       totD += debit;
@@ -2499,7 +2681,7 @@ async function submitJournal() {
         ID_Jurnal: idJurnal,
         Tanggal: tanggal,
         No_Bukti: noBukti,
-        Kode_Akun: kodeAkun,
+        Kode_Akun: matchedCoa.Kode_Akun,
         Kode_Pembantu: extractCode(tr.querySelector(".j-pembantu").value),
         Keterangan: tr.querySelector(".j-ket").value.trim(),
         Debit: debit,
@@ -2562,7 +2744,7 @@ async function executeClosePeriod() {
     let d = w.bsD;
     let k = w.bsK;
 
-    if (reAccount && String(w.Kode_Akun) === String(reAccount.Kode_Akun)) {
+    if (reAccount && normalizeCode(w.Kode_Akun) === normalizeCode(reAccount.Kode_Akun)) {
       const net = (d - k) - CALC.labaBersih;
       d = net > 0 ? net : 0;
       k = net < 0 ? Math.abs(net) : 0;
@@ -2602,7 +2784,7 @@ async function executeClosePeriod() {
 
 /* ==================== UI UTILITIES ==================== */
 function drillDownAccount(kodeAkun) {
-  const acc = DB.coa.find(c => String(c.Kode_Akun) === String(kodeAkun));
+  const acc = findCoaByCode(kodeAkun);
   document.getElementById("glAccountInput").value = acc ? `${acc.Kode_Akun} — ${acc.Nama_Akun}` : kodeAkun;
   renderGeneralLedger();
   switchTab("bukubesar");
