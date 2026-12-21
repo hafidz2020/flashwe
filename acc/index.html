@@ -47,7 +47,7 @@
       </div>
     </div>
 
-    <!-- NAVIGATION TABS (SEDERHANA DENGAN DROPDOWN) -->
+    <!-- NAVIGATION TABS -->
     <nav class="bg-slate-800 border-t border-slate-700">
       <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center gap-1 text-xs font-medium">
         <!-- 1. Dashboard -->
@@ -84,6 +84,10 @@
             Laporan <span class="text-[10px]">▾</span>
           </button>
           <div id="menu-laporan" class="nav-dropdown-panel hidden absolute left-0 mt-0.5 w-60 bg-slate-800 border border-slate-700 rounded-lg shadow-xl py-1 z-40">
+            <button onclick="switchTab('neracalajur')" data-tab="neracalajur" class="nav-sub-btn w-full text-left px-4 py-2 text-slate-200 hover:bg-slate-700 hover:text-emerald-400">
+              Neraca Lajur
+            </button>
+            <div class="border-t border-slate-700 my-1"></div>
             <button onclick="switchTab('neraca')" data-tab="neraca" class="nav-sub-btn w-full text-left px-4 py-2 text-slate-200 hover:bg-slate-700 hover:text-emerald-400">
               Laporan Posisi Keuangan
             </button>
@@ -230,7 +234,7 @@
       </div>
     </section>
 
-    <!-- 3A. DAFTAR JURNAL UMUM (LENGKAP DENGAN UBAH & HAPUS) -->
+    <!-- 3A. DAFTAR JURNAL UMUM -->
     <section id="tab-daftarjurnal" class="tab-section hidden space-y-4 print-area">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
@@ -330,6 +334,52 @@
               </tr>
             </thead>
             <tbody id="slTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-PRE. NERACA LAJUR (WORKSHEET 10 KOLOM) -->
+    <section id="tab-neracalajur" class="tab-section hidden space-y-4 print-area">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 mb-5">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">NERACA LAJUR (WORKSHEET 10 KOLOM)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Periode: <strong id="nlPeriodLabel"></strong> — Klik nama akun untuk rincian Buku Besar.</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer no-print">
+            <input type="checkbox" id="nlHideZeroCheckbox" checked onchange="renderWorksheetReport()" class="w-4 h-4 accent-emerald-600 rounded" />
+            Sembunyikan akun bersaldo nol
+          </label>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-300 rounded-lg">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-slate-800 text-white uppercase">
+                <th rowspan="2" class="px-2.5 py-2 text-left border-r border-slate-700 sticky left-0 bg-slate-800 z-10 min-w-[75px]">Kode</th>
+                <th rowspan="2" class="px-2.5 py-2 text-left border-r border-slate-700 sticky left-[75px] bg-slate-800 z-10 min-w-[200px]">Nama Akun</th>
+                <th colspan="2" class="px-2 py-1.5 text-center border-r border-slate-700 bg-slate-700">Saldo Awal</th>
+                <th colspan="2" class="px-2 py-1.5 text-center border-r border-slate-700 bg-slate-800">Mutasi Periode Ini</th>
+                <th colspan="2" class="px-2 py-1.5 text-center border-r border-slate-700 bg-slate-700">Neraca Saldo Disesuaikan</th>
+                <th colspan="2" class="px-2 py-1.5 text-center border-r border-slate-700 bg-emerald-900">Laba Rugi</th>
+                <th colspan="2" class="px-2 py-1.5 text-center bg-blue-900">Posisi Keuangan (Neraca)</th>
+              </tr>
+              <tr class="bg-slate-700 text-slate-200 text-[11px] uppercase">
+                <th class="px-2 py-1.5 text-right border-r border-slate-600 min-w-[100px]">Debit</th>
+                <th class="px-2 py-1.5 text-right border-r border-slate-600 min-w-[100px]">Kredit</th>
+                <th class="px-2 py-1.5 text-right border-r border-slate-600 bg-slate-800 min-w-[100px]">Debit</th>
+                <th class="px-2 py-1.5 text-right border-r border-slate-600 bg-slate-800 min-w-[100px]">Kredit</th>
+                <th class="px-2 py-1.5 text-right border-r border-slate-600 min-w-[100px]">Debit</th>
+                <th class="px-2 py-1.5 text-right border-r border-slate-600 min-w-[100px]">Kredit</th>
+                <th class="px-2 py-1.5 text-right border-r border-emerald-800 bg-emerald-900 min-w-[100px]">Debit</th>
+                <th class="px-2 py-1.5 text-right border-r border-emerald-800 bg-emerald-900 min-w-[100px]">Kredit</th>
+                <th class="px-2 py-1.5 text-right border-r border-blue-800 bg-blue-900 min-w-[100px]">Debit</th>
+                <th class="px-2 py-1.5 text-right bg-blue-900 min-w-[100px]">Kredit</th>
+              </tr>
+            </thead>
+            <tbody id="nlTableBody" class="divide-y divide-slate-200"></tbody>
+            <tfoot id="nlTableFoot" class="font-bold text-xs"></tfoot>
           </table>
         </div>
       </div>
@@ -480,6 +530,7 @@ const TAB_GROUPS = {
   daftarjurnal: "bukubesar",
   bukubesar: "bukubesar",
   pembantu: "bukubesar",
+  neracalajur: "laporan",
   neraca: "laporan",
   labarugi: "laporan",
   aruskas_langsung: "laporan",
@@ -490,7 +541,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("jTanggal").value = new Date().toISOString().slice(0, 10);
   initDefaultJournalRows();
 
-  // Tutup dropdown menu saat klik di luar
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".nav-dropdown")) {
       closeAllNavDropdowns();
@@ -612,9 +662,16 @@ function getPreviousMonthPeriod(periode) {
 
 function populateSelectors() {
   const periods = new Set();
-  DB.saldoAwal.forEach(r => r.Periode && periods.add(String(r.Periode).slice(0, 7)));
-  DB.jurnal.forEach(r => r.Tanggal && periods.add(String(r.Tanggal).slice(0, 7)));
-  DB.logTutupBuku.forEach(r => r.Periode && periods.add(String(r.Periode).slice(0, 7)));
+  const validPeriodRegex = /^\d{4}-\d{2}$/;
+
+  const addIfValid = (val) => {
+    const p = String(val || "").trim().slice(0, 7);
+    if (validPeriodRegex.test(p)) periods.add(p);
+  };
+
+  DB.saldoAwal.forEach(r => addIfValid(r.Periode));
+  DB.jurnal.forEach(r => addIfValid(r.Tanggal));
+  DB.logTutupBuku.forEach(r => addIfValid(r.Periode));
   if (periods.size === 0) periods.add(new Date().toISOString().slice(0, 7));
 
   const sortedPeriods = Array.from(periods).sort().reverse();
@@ -655,7 +712,7 @@ function generateNextJournalId() {
   document.getElementById("jId").value = candidate;
 }
 
-/* ==================== CORE ACCOUNTING ENGINE (RINGAN: SINGLE, MoM, JAN-DES) ==================== */
+/* ==================== CORE ACCOUNTING ENGINE ==================== */
 function computeWorksheetForPeriod(targetPeriode, memo = {}) {
   if (memo[targetPeriode]) return memo[targetPeriode];
 
@@ -872,6 +929,7 @@ function recalculateAll() {
   CALC.periode = periode;
   document.getElementById("closePeriodTitle").textContent = periode;
   document.getElementById("journalListPeriodLabel").textContent = periode;
+  document.getElementById("nlPeriodLabel").textContent = periode;
 
   const log = DB.logTutupBuku.find(l => String(l.Periode) === periode);
   const isClosed = log && String(log.Status).toLowerCase() === "closed";
@@ -894,6 +952,7 @@ function recalculateAll() {
   renderJournalList();
   renderGeneralLedger();
   renderSubsidiaryLedger();
+  renderWorksheetReport();
   renderBalanceSheet();
   renderIncomeStatement();
   renderDirectCashFlowReport();
@@ -1142,7 +1201,78 @@ function renderSubsidiaryLedger() {
   document.getElementById("slTableBody").innerHTML = html;
 }
 
-/* ==================== 4A. LAPORAN POSISI KEUANGAN / NERACA (SINGLE, MoM, JAN-DES) ==================== */
+/* ==================== 4-PRE. NERACA LAJUR (WORKSHEET 10 KOLOM) ==================== */
+function renderWorksheetReport() {
+  const hideZero = document.getElementById("nlHideZeroCheckbox").checked;
+  const rows = hideZero
+    ? CALC.worksheet.filter(r => r.saD || r.saK || r.mutD || r.mutK || r.nsdD || r.nsdK)
+    : CALC.worksheet;
+
+  const fmtCell = (val) => (val && Math.abs(val) > 0.001) ? formatNum(val) : "-";
+
+  document.getElementById("nlTableBody").innerHTML = rows.length ? rows.map(r => `
+    <tr class="hover:bg-slate-50 cursor-pointer" onclick="drillDownAccount('${r.Kode_Akun}')">
+      <td class="px-2.5 py-1.5 font-mono border-r border-slate-200 sticky left-0 bg-white">${r.Kode_Akun}</td>
+      <td class="px-2.5 py-1.5 font-medium border-r border-slate-200 sticky left-[75px] bg-white whitespace-nowrap">${r.Nama_Akun}</td>
+      <td class="px-2 py-1.5 num border-r border-slate-200">${fmtCell(r.saD)}</td>
+      <td class="px-2 py-1.5 num border-r border-slate-200">${fmtCell(r.saK)}</td>
+      <td class="px-2 py-1.5 num border-r border-slate-200">${fmtCell(r.mutD)}</td>
+      <td class="px-2 py-1.5 num border-r border-slate-200">${fmtCell(r.mutK)}</td>
+      <td class="px-2 py-1.5 num border-r border-slate-200">${fmtCell(r.nsdD)}</td>
+      <td class="px-2 py-1.5 num border-r border-slate-200">${fmtCell(r.nsdK)}</td>
+      <td class="px-2 py-1.5 num border-r border-slate-200 bg-emerald-50/40">${fmtCell(r.lrD)}</td>
+      <td class="px-2 py-1.5 num border-r border-slate-200 bg-emerald-50/40">${fmtCell(r.lrK)}</td>
+      <td class="px-2 py-1.5 num border-r border-slate-200 bg-blue-50/40">${fmtCell(r.bsD)}</td>
+      <td class="px-2 py-1.5 num bg-blue-50/40">${fmtCell(r.bsK)}</td>
+    </tr>
+  `).join("") : `<tr><td colspan="12" class="px-3 py-6 text-center text-slate-400">Belum ada saldo atau mutasi pada periode ini.</td></tr>`;
+
+  const t = CALC.totals;
+  const lb = CALC.labaBersih;
+  const lrBalD = lb > 0 ? lb : 0;
+  const lrBalK = lb < 0 ? Math.abs(lb) : 0;
+  const bsBalD = lb < 0 ? Math.abs(lb) : 0;
+  const bsBalK = lb > 0 ? lb : 0;
+
+  document.getElementById("nlTableFoot").innerHTML = `
+    <tr class="bg-slate-200 text-slate-900 border-t-2 border-slate-400">
+      <td colspan="2" class="px-2.5 py-2 border-r border-slate-300 sticky left-0 bg-slate-200">JUMLAH</td>
+      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(t.saD)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(t.saK)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(t.mutD)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(t.mutK)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(t.nsdD)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(t.nsdK)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300 bg-emerald-100">${formatNum(t.lrD)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300 bg-emerald-100">${formatNum(t.lrK)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300 bg-blue-100">${formatNum(t.bsD)}</td>
+      <td class="px-2 py-2 num bg-blue-100">${formatNum(t.bsK)}</td>
+    </tr>
+    <tr class="bg-amber-50 text-amber-900 border-t border-slate-300">
+      <td colspan="2" class="px-2.5 py-2 border-r border-slate-300 sticky left-0 bg-amber-50">${lb >= 0 ? "LABA BERSIH PERIODE INI" : "RUGI BERSIH PERIODE INI"}</td>
+      <td colspan="6" class="px-2 py-2 border-r border-slate-300"></td>
+      <td class="px-2 py-2 num border-r border-slate-300">${fmtCell(lrBalD)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300">${fmtCell(lrBalK)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300">${fmtCell(bsBalD)}</td>
+      <td class="px-2 py-2 num">${fmtCell(bsBalK)}</td>
+    </tr>
+    <tr class="bg-slate-900 text-white">
+      <td colspan="2" class="px-2.5 py-2.5 border-r border-slate-700 sticky left-0 bg-slate-900">TOTAL SEIMBANG</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(t.saD)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(t.saK)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(t.mutD)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(t.mutK)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(t.nsdD)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(t.nsdK)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700 bg-emerald-800">${formatNum((t.lrD || 0) + lrBalD)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700 bg-emerald-800">${formatNum((t.lrK || 0) + lrBalK)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700 bg-blue-800">${formatNum((t.bsD || 0) + bsBalD)}</td>
+      <td class="px-2 py-2.5 num bg-blue-800">${formatNum((t.bsK || 0) + bsBalK)}</td>
+    </tr>
+  `;
+}
+
+/* ==================== 4A. LAPORAN POSISI KEUANGAN / NERACA ==================== */
 function renderBalanceSheet() {
   const mode = document.getElementById("bsCompareMode").value;
   const periode = CALC.periode;
@@ -1405,7 +1535,7 @@ function renderBalanceSheet() {
   `;
 }
 
-/* ==================== 4B. LAPORAN LABA RUGI (SINGLE, MoM, JAN-DES) ==================== */
+/* ==================== 4B. LAPORAN LABA RUGI ==================== */
 function renderIncomeStatement() {
   const mode = document.getElementById("lrCompareMode").value;
   const periode = CALC.periode;
@@ -1645,7 +1775,7 @@ function renderIncomeStatement() {
   `;
 }
 
-/* ==================== 4C. ARUS KAS METODE LANGSUNG (SINGLE, MoM, JAN-DES) ==================== */
+/* ==================== 4C. ARUS KAS METODE LANGSUNG ==================== */
 function renderDirectCashFlowReport() {
   const mode = document.getElementById("cfDirectCompareMode").value;
   const periode = CALC.periode;
@@ -1789,7 +1919,7 @@ function renderDirectCashFlowReport() {
     return;
   }
 
-  // JAN - DES (12 BULAN TAHUN BERJALAN)
+  // JAN - DES
   const year = periode.split("-")[0];
   titleEl.textContent = `ARUS KAS KOMPARATIF (LANGSUNG) TAHUN ${year}`;
   labelEl.textContent = `Periode Januari – Desember ${year} (dalam Rupiah)`;
@@ -1865,7 +1995,7 @@ function renderDirectCashFlowReport() {
   `;
 }
 
-/* ==================== 4D. ARUS KAS METODE TIDAK LANGSUNG (SINGLE, MoM, JAN-DES) ==================== */
+/* ==================== 4D. ARUS KAS METODE TIDAK LANGSUNG ==================== */
 function renderIndirectCashFlowReport() {
   const mode = document.getElementById("cfIndirectCompareMode").value;
   const periode = CALC.periode;
@@ -2050,7 +2180,7 @@ function renderIndirectCashFlowReport() {
     return;
   }
 
-  // JAN - DES (12 BULAN TAHUN BERJALAN)
+  // JAN - DES
   const year = periode.split("-")[0];
   titleEl.textContent = `ARUS KAS KOMPARATIF (TIDAK LANGSUNG) TAHUN ${year}`;
   labelEl.textContent = `Periode Januari – Desember ${year} (dalam Rupiah)`;
