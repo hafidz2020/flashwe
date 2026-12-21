@@ -8,8 +8,8 @@
   <style>
     @media print {
       .no-print { display: none !important; }
-      body { background: white !important; font-size: 11px; }
-      .print-area { box-shadow: none !important; border: none !important; padding: 0 !important; }
+      body { background: white !important; font-size: 10px; }
+      .print-area { box-shadow: none !important; border: none !important; padding: 0 !important; max-width: 100% !important; }
     }
     .num { font-variant-numeric: tabular-nums; text-align: right; }
   </style>
@@ -47,18 +47,19 @@
       </div>
     </div>
 
-    <!-- NAVIGATION TABS -->
+    <!-- NAVIGATION TABS (ARUS KAS LANGSUNG & TIDAK LANGSUNG DIPISAH) -->
     <nav class="bg-slate-800 border-t border-slate-700 overflow-x-auto">
       <div class="max-w-7xl mx-auto px-4 flex space-x-1 text-xs font-medium">
-        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-2.5 border-b-2 border-emerald-400 text-emerald-400 whitespace-nowrap">Dashboard</button>
-        <button onclick="switchTab('jurnal')" data-tab="jurnal" class="nav-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">+ Input Jurnal</button>
-        <button onclick="switchTab('bukubesar')" data-tab="bukubesar" class="nav-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Buku Besar</button>
-        <button onclick="switchTab('pembantu')" data-tab="pembantu" class="nav-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Buku Pembantu</button>
-        <button onclick="switchTab('neracalajur')" data-tab="neracalajur" class="nav-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Neraca Lajur</button>
-        <button onclick="switchTab('labarugi')" data-tab="labarugi" class="nav-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Laba Rugi</button>
-        <button onclick="switchTab('neraca')" data-tab="neraca" class="nav-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Posisi Keuangan</button>
-        <button onclick="switchTab('aruskas')" data-tab="aruskas" class="nav-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Arus Kas</button>
-        <button onclick="switchTab('master')" data-tab="master" class="nav-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">COA & Tutup Buku</button>
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3 py-2.5 border-b-2 border-emerald-400 text-emerald-400 whitespace-nowrap">Dashboard</button>
+        <button onclick="switchTab('jurnal')" data-tab="jurnal" class="nav-btn px-3 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">+ Input Jurnal</button>
+        <button onclick="switchTab('bukubesar')" data-tab="bukubesar" class="nav-btn px-3 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Buku Besar</button>
+        <button onclick="switchTab('pembantu')" data-tab="pembantu" class="nav-btn px-3 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Buku Pembantu</button>
+        <button onclick="switchTab('neracalajur')" data-tab="neracalajur" class="nav-btn px-3 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Neraca Lajur</button>
+        <button onclick="switchTab('labarugi')" data-tab="labarugi" class="nav-btn px-3 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Laba Rugi</button>
+        <button onclick="switchTab('neraca')" data-tab="neraca" class="nav-btn px-3 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Posisi Keuangan</button>
+        <button onclick="switchTab('aruskas_langsung')" data-tab="aruskas_langsung" class="nav-btn px-3 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Arus Kas (Langsung)</button>
+        <button onclick="switchTab('aruskas_tidak_langsung')" data-tab="aruskas_tidak_langsung" class="nav-btn px-3 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Arus Kas (Tidak Langsung)</button>
+        <button onclick="switchTab('master')" data-tab="master" class="nav-btn px-3 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">COA & Tutup Buku</button>
       </div>
     </nav>
   </header>
@@ -104,6 +105,7 @@
                 <th class="px-3 py-2">Keterangan</th>
                 <th class="px-3 py-2 text-right">Debit</th>
                 <th class="px-3 py-2 text-right">Kredit</th>
+                <th class="px-3 py-2 text-center">Arus Kas</th>
               </tr>
             </thead>
             <tbody id="recentJournalBody" class="divide-y divide-slate-100"></tbody>
@@ -112,13 +114,13 @@
       </div>
     </section>
 
-    <!-- 2. INPUT JURNAL UMUM (DENGAN AUTOCOMPLETE) -->
+    <!-- 2. INPUT JURNAL UMUM (CHECKLIST ARUS KAS) -->
     <section id="tab-jurnal" class="tab-section hidden space-y-6">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
           <div>
             <h2 class="text-lg font-bold text-slate-800">Entri Jurnal Umum (Double-Entry)</h2>
-            <p class="text-xs text-slate-500">Ketik kode atau nama akun/pembantu untuk pencarian cepat (Autocomplete).</p>
+            <p class="text-xs text-slate-500">Centang kolom <strong>Kas/Bank</strong> pada baris lawan akun yang melibatkan Kas/Bank. Klasifikasi Operasi/Investasi/Pendanaan otomatis ditarik dari <strong>COA</strong>.</p>
           </div>
           <span id="periodLockBadge" class="text-xs px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Periode Open</span>
         </div>
@@ -147,7 +149,7 @@
                 <th class="px-3 py-2 text-left">Keterangan Baris</th>
                 <th class="px-3 py-2 text-right w-36">Debit (Rp)</th>
                 <th class="px-3 py-2 text-right w-36">Kredit (Rp)</th>
-                <th class="px-3 py-2 text-left w-44">Arus Kas (Langsung)</th>
+                <th class="px-3 py-2 text-center w-28" title="Centang pada baris lawan Kas/Bank untuk masuk ke Laporan Arus Kas Langsung">Kas/Bank ☑</th>
                 <th class="px-2 py-2 w-10"></th>
               </tr>
             </thead>
@@ -174,7 +176,7 @@
       </div>
     </section>
 
-    <!-- 3. BUKU BESAR (DENGAN AUTOCOMPLETE) -->
+    <!-- 3. BUKU BESAR -->
     <section id="tab-bukubesar" class="tab-section hidden space-y-4 print-area">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
@@ -207,7 +209,7 @@
       </div>
     </section>
 
-    <!-- 4. BUKU PEMBANTU (DENGAN AUTOCOMPLETE) -->
+    <!-- 4. BUKU PEMBANTU -->
     <section id="tab-pembantu" class="tab-section hidden space-y-4 print-area">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
@@ -278,47 +280,87 @@
       </div>
     </section>
 
-    <!-- 6. LAPORAN LABA RUGI -->
+    <!-- 6. LAPORAN LABA RUGI (TUNGGAL & KOMPARASI) -->
     <section id="tab-labarugi" class="tab-section hidden space-y-4 print-area">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-4xl mx-auto">
+      <div id="lrWrapper" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-4xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-5 no-print">
+          <span class="text-xs font-semibold text-slate-600">Mode Tampilan Laporan:</span>
+          <select id="lrCompareMode" onchange="renderIncomeStatement()" class="border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-xs font-medium">
+            <option value="single">Periode Tunggal (Bulan Terpilih)</option>
+            <option value="prev_month">Komparasi Bulan Sebelumnya (MoM)</option>
+            <option value="prev_year">Komparasi Tahun Sebelumnya (YoY)</option>
+            <option value="jan_dec">Komparasi Jan – Des (12 Bulan Tahun Terpilih)</option>
+          </select>
+        </div>
+
         <div class="border-b border-slate-200 pb-4 mb-5 text-center">
-          <h2 class="text-xl font-bold text-slate-900">LAPORAN LABA RUGI</h2>
+          <h2 id="lrTitle" class="text-xl font-bold text-slate-900">LAPORAN LABA RUGI</h2>
           <p id="lrPeriodLabel" class="text-xs text-slate-500 mt-1">Periode Berjalan</p>
         </div>
-        <div id="incomeStatementContainer" class="space-y-4 text-sm"></div>
+        <div id="incomeStatementContainer" class="space-y-4 text-sm overflow-x-auto"></div>
       </div>
     </section>
 
-    <!-- 7. LAPORAN POSISI KEUANGAN -->
+    <!-- 7. LAPORAN POSISI KEUANGAN / NERACA (TUNGGAL & KOMPARASI) -->
     <section id="tab-neraca" class="tab-section hidden space-y-4 print-area">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-5xl mx-auto">
+      <div id="bsWrapper" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-5xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-5 no-print">
+          <span class="text-xs font-semibold text-slate-600">Mode Tampilan Neraca:</span>
+          <select id="bsCompareMode" onchange="renderBalanceSheet()" class="border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-xs font-medium">
+            <option value="single">Periode Tunggal (Akhir Bulan Terpilih)</option>
+            <option value="prev_month">Komparasi Bulan Sebelumnya (MoM)</option>
+            <option value="prev_year">Komparasi Tahun Sebelumnya (YoY)</option>
+            <option value="jan_dec">Komparasi Jan – Des (12 Bulan Tahun Terpilih)</option>
+          </select>
+        </div>
+
         <div class="border-b border-slate-200 pb-4 mb-5 text-center">
-          <h2 class="text-xl font-bold text-slate-900">LAPORAN POSISI KEUANGAN (NERACA)</h2>
+          <h2 id="bsTitle" class="text-xl font-bold text-slate-900">LAPORAN POSISI KEUANGAN (NERACA)</h2>
           <p id="bsPeriodLabel" class="text-xs text-slate-500 mt-1">Per Akhir Periode</p>
         </div>
-        <div id="balanceSheetContainer" class="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm"></div>
+        <div id="balanceSheetContainer" class="text-sm overflow-x-auto"></div>
       </div>
     </section>
 
-    <!-- 8. LAPORAN ARUS KAS (SINKRON LANGSUNG & TIDAK LANGSUNG) -->
-    <section id="tab-aruskas" class="tab-section hidden space-y-6 print-area">
-      <div id="cfReconcileAlert" class="p-3 rounded-lg border text-xs font-medium"></div>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-          <div class="border-b border-slate-200 pb-3 mb-4">
-            <h2 class="text-base font-bold text-slate-900">ARUS KAS — METODE LANGSUNG</h2>
-            <p class="text-xs text-slate-500">Berdasarkan mutasi kas masuk & keluar riil di Jurnal Umum</p>
-          </div>
-          <div id="directCashFlowContainer" class="space-y-4 text-sm"></div>
+    <!-- 8A. LAPORAN ARUS KAS — METODE LANGSUNG (TUNGGAL & KOMPARASI) -->
+    <section id="tab-aruskas_langsung" class="tab-section hidden space-y-4 print-area">
+      <div id="cfDirectWrapper" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-4xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-5 no-print">
+          <span class="text-xs font-semibold text-slate-600">Mode Tampilan Arus Kas (Langsung):</span>
+          <select id="cfDirectCompareMode" onchange="renderDirectCashFlowReport()" class="border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-xs font-medium">
+            <option value="single">Periode Tunggal (Bulan Terpilih)</option>
+            <option value="prev_month">Komparasi Bulan Sebelumnya (MoM)</option>
+            <option value="prev_year">Komparasi Tahun Sebelumnya (YoY)</option>
+            <option value="jan_dec">Komparasi Jan – Des (12 Bulan Tahun Terpilih)</option>
+          </select>
         </div>
 
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-          <div class="border-b border-slate-200 pb-3 mb-4">
-            <h2 class="text-base font-bold text-slate-900">ARUS KAS — METODE TIDAK LANGSUNG</h2>
-            <p class="text-xs text-slate-500">Rekonsiliasi Laba Bersih, pos Non-Kas, dan perubahan akun Neraca</p>
-          </div>
-          <div id="indirectCashFlowContainer" class="space-y-4 text-sm"></div>
+        <div class="border-b border-slate-200 pb-4 mb-5 text-center">
+          <h2 id="cfDirectTitle" class="text-xl font-bold text-slate-900">LAPORAN ARUS KAS — METODE LANGSUNG</h2>
+          <p id="cfDirectPeriodLabel" class="text-xs text-slate-500 mt-1">Berdasarkan transaksi Kas/Bank ter-checklist dan pemetaan COA</p>
         </div>
+        <div id="directCashFlowContainer" class="space-y-4 text-sm overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- 8B. LAPORAN ARUS KAS — METODE TIDAK LANGSUNG (TUNGGAL & KOMPARASI) -->
+    <section id="tab-aruskas_tidak_langsung" class="tab-section hidden space-y-4 print-area">
+      <div id="cfIndirectWrapper" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-4xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-5 no-print">
+          <span class="text-xs font-semibold text-slate-600">Mode Tampilan Arus Kas (Tidak Langsung):</span>
+          <select id="cfIndirectCompareMode" onchange="renderIndirectCashFlowReport()" class="border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-xs font-medium">
+            <option value="single">Periode Tunggal (Bulan Terpilih)</option>
+            <option value="prev_month">Komparasi Bulan Sebelumnya (MoM)</option>
+            <option value="prev_year">Komparasi Tahun Sebelumnya (YoY)</option>
+            <option value="jan_dec">Komparasi Jan – Des (12 Bulan Tahun Terpilih)</option>
+          </select>
+        </div>
+
+        <div class="border-b border-slate-200 pb-4 mb-5 text-center">
+          <h2 id="cfIndirectTitle" class="text-xl font-bold text-slate-900">LAPORAN ARUS KAS — METODE TIDAK LANGSUNG</h2>
+          <p id="cfIndirectPeriodLabel" class="text-xs text-slate-500 mt-1">Rekonsiliasi Laba Bersih, Penyesuaian Non-Kas, dan Perubahan Modal Kerja</p>
+        </div>
+        <div id="indirectCashFlowContainer" class="space-y-4 text-sm overflow-x-auto"></div>
       </div>
     </section>
 
@@ -381,20 +423,7 @@
 let DB = { coa: [], saldoAwal: [], jurnal: [], pembantu: [], logTutupBuku: [] };
 let CALC = { worksheet: [], totals: {}, labaBersih: 0, periode: "" };
 
-const CASH_FLOW_DIRECT_OPTIONS = [
-  "",
-  "Penerimaan dari Pelanggan",
-  "Penerimaan Pendapatan Lain",
-  "Pembayaran ke Pemasok",
-  "Pembayaran Beban Operasional",
-  "Pembayaran Gaji & Upah",
-  "Pembayaran Pajak",
-  "Perolehan Aset Tetap",
-  "Penjualan Aset Tetap",
-  "Setoran Modal",
-  "Penerimaan Pinjaman",
-  "Pembayaran Pinjaman / Prive"
-];
+const MONTH_NAMES_SHORT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("jTanggal").value = new Date().toISOString().slice(0, 10);
@@ -459,10 +488,21 @@ async function fetchAllData() {
   }
 }
 
-/* ==================== AUTOCOMPLETE HELPERS ==================== */
+/* ==================== AUTOCOMPLETE & PERIOD HELPERS ==================== */
 function extractCode(inputVal) {
   if (!inputVal) return "";
   return String(inputVal).split(" — ")[0].trim();
+}
+
+function getPreviousMonthPeriod(periode) {
+  const [y, m] = periode.split("-").map(Number);
+  const d = new Date(y, m - 2, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function getPreviousYearPeriod(periode) {
+  const [y, m] = periode.split("-").map(Number);
+  return `${y - 1}-${String(m).padStart(2, "0")}`;
 }
 
 function populateSelectors() {
@@ -478,7 +518,6 @@ function populateSelectors() {
   pSelect.innerHTML = sortedPeriods.map(p => `<option value="${p}">${p}</option>`).join("");
   if (sortedPeriods.includes(prevVal)) pSelect.value = prevVal;
 
-  // Isi Datalist Autocomplete COA & Pembantu
   const activeCoa = DB.coa.filter(c => String(c.Status || "Aktif").toLowerCase() === "aktif");
   document.getElementById("coaDataList").innerHTML = activeCoa
     .map(c => `<option value="${c.Kode_Akun} — ${c.Nama_Akun}"></option>`)
@@ -488,7 +527,6 @@ function populateSelectors() {
     .map(p => `<option value="${p.Kode_Pembantu} — ${p.Nama_Entitas} (${p.Tipe})"></option>`)
     .join("");
 
-  // Set default nilai awal GL & SL jika masih kosong
   if (activeCoa.length && !document.getElementById("glAccountInput").value) {
     document.getElementById("glAccountInput").value = `${activeCoa[0].Kode_Akun} — ${activeCoa[0].Nama_Akun}`;
   }
@@ -506,12 +544,211 @@ function generateNextJournalId() {
   document.getElementById("jId").value = `JU-${periode.replace("-", "")}-${String(count + 1).padStart(4, "0")}`;
 }
 
-/* ==================== CORE ACCOUNTING ENGINE ==================== */
+/* ==================== CORE ACCOUNTING ENGINE (MULTI-PERIOD) ==================== */
+function computeWorksheetForPeriod(targetPeriode, memo = {}) {
+  if (memo[targetPeriode]) return memo[targetPeriode];
+
+  const [yStr, mStr] = targetPeriode.split("-");
+  const mNum = Number(mStr);
+  const hasExplicitSa = DB.saldoAwal.some(r => String(r.Periode).startsWith(targetPeriode));
+  let prevWs = null;
+
+  if (!hasExplicitSa && mNum > 1) {
+    const prevP = `${yStr}-${String(mNum - 1).padStart(2, "0")}`;
+    prevWs = computeWorksheetForPeriod(prevP, memo);
+  }
+
+  const periodSa = DB.saldoAwal.filter(r => String(r.Periode).startsWith(targetPeriode));
+  const periodJurnal = DB.jurnal.filter(r => String(r.Tanggal).startsWith(targetPeriode));
+
+  const rows = DB.coa.map(acc => {
+    const code = String(acc.Kode_Akun);
+    const normal = String(acc.Saldo_Normal || "D").toUpperCase();
+    const cat = String(acc.Kategori || "");
+    const isIS = ["Pendapatan", "HPP", "Beban"].includes(cat);
+
+    let saD = 0, saK = 0;
+    if (hasExplicitSa) {
+      saD = sumBy(periodSa.filter(r => String(r.Kode_Akun) === code), "Debit");
+      saK = sumBy(periodSa.filter(r => String(r.Kode_Akun) === code), "Kredit");
+    } else if (prevWs && !isIS) {
+      const prevAcc = prevWs.byCode[code];
+      if (prevAcc) {
+        saD = prevAcc.bsD;
+        saK = prevAcc.bsK;
+      }
+    }
+
+    const mutD = sumBy(periodJurnal.filter(r => String(r.Kode_Akun) === code), "Debit");
+    const mutK = sumBy(periodJurnal.filter(r => String(r.Kode_Akun) === code), "Kredit");
+
+    const net = (saD - saK) + (mutD - mutK);
+    const nsdD = net > 0 ? net : 0;
+    const nsdK = net < 0 ? Math.abs(net) : 0;
+
+    const lrD = isIS ? nsdD : 0;
+    const lrK = isIS ? nsdK : 0;
+    const bsD = !isIS ? nsdD : 0;
+    const bsK = !isIS ? nsdK : 0;
+
+    return {
+      ...acc,
+      saD, saK, mutD, mutK, nsdD, nsdK, lrD, lrK, bsD, bsK,
+      saldoAwalNet: normal === "D" ? (saD - saK) : (saK - saD),
+      saldoAkhirNet: normal === "D" ? (nsdD - nsdK) : (nsdK - nsdD),
+      bsNetBalance: (cat === "Aset") ? (bsD - bsK) : (bsK - bsD)
+    };
+  });
+
+  const totals = {
+    saD: sumBy(rows, "saD"), saK: sumBy(rows, "saK"),
+    mutD: sumBy(rows, "mutD"), mutK: sumBy(rows, "mutK"),
+    nsdD: sumBy(rows, "nsdD"), nsdK: sumBy(rows, "nsdK"),
+    lrD: sumBy(rows, "lrD"), lrK: sumBy(rows, "lrK"),
+    bsD: sumBy(rows, "bsD"), bsK: sumBy(rows, "bsK")
+  };
+
+  const labaBersihBulan = totals.lrK - totals.lrD;
+  const labaYtdBerjalan = (!hasExplicitSa && prevWs)
+    ? (prevWs.labaYtdBerjalan + labaBersihBulan)
+    : labaBersihBulan;
+
+  const byCode = Object.fromEntries(rows.map(r => [String(r.Kode_Akun), r]));
+  const result = { rows, byCode, totals, labaBersih: labaBersihBulan, labaYtdBerjalan };
+  memo[targetPeriode] = result;
+  return result;
+}
+
+/**
+ * Menghitung data Arus Kas Metode Langsung untuk 1 periode YYYY-MM
+ */
+function computeDirectCashFlowForPeriod(targetPeriode, memo = {}) {
+  const ws = computeWorksheetForPeriod(targetPeriode, memo);
+  const periodJurnal = DB.jurnal.filter(r => String(r.Tanggal).startsWith(targetPeriode));
+  const kasAccounts = ws.rows.filter(w => String(w.Sub_Kategori).toLowerCase().includes("kas"));
+  const kasCodes = new Set(kasAccounts.map(k => String(k.Kode_Akun)));
+  const kasAwal = sumBy(kasAccounts, "saldoAwalNet");
+  const kasAkhir = sumBy(kasAccounts, "saldoAkhirNet");
+  const coaMap = Object.fromEntries(DB.coa.map(c => [String(c.Kode_Akun), c]));
+
+  const groups = { Operasi: {}, Investasi: {}, Pendanaan: {} };
+  const checkedRows = periodJurnal.filter(r => String(r.Kategori_Arus_Kas || "").trim() !== "" && !kasCodes.has(String(r.Kode_Akun)));
+
+  if (checkedRows.length > 0) {
+    checkedRows.forEach(row => {
+      const acc = coaMap[String(row.Kode_Akun)] || {};
+      const cashFlowEffect = (Number(row.Kredit) || 0) - (Number(row.Debit) || 0);
+      if (cashFlowEffect === 0) return;
+
+      const posCoa = String(acc.Pos_Arus_Kas || "Operasi");
+      let bucket = "Operasi";
+      if (posCoa === "Investasi") bucket = "Investasi";
+      else if (posCoa === "Pendanaan") bucket = "Pendanaan";
+
+      const directionLabel = cashFlowEffect > 0 ? "Penerimaan dari" : "Pembayaran untuk";
+      const lineLabel = `${directionLabel} ${acc.Nama_Akun || row.Kode_Akun}`;
+      groups[bucket][lineLabel] = (groups[bucket][lineLabel] || 0) + cashFlowEffect;
+    });
+  } else {
+    const txById = {};
+    periodJurnal.forEach(row => {
+      if (!txById[row.ID_Jurnal]) txById[row.ID_Jurnal] = [];
+      txById[row.ID_Jurnal].push(row);
+    });
+    Object.values(txById).forEach(lines => {
+      const kasLines = lines.filter(l => kasCodes.has(String(l.Kode_Akun)));
+      const nonKasLines = lines.filter(l => !kasCodes.has(String(l.Kode_Akun)));
+      if (kasLines.length === 0 || nonKasLines.length === 0) return;
+
+      nonKasLines.forEach(nl => {
+        const acc = coaMap[String(nl.Kode_Akun)] || {};
+        const cashFlowEffect = (Number(nl.Kredit) || 0) - (Number(nl.Debit) || 0);
+        if (cashFlowEffect === 0) return;
+
+        const posCoa = String(acc.Pos_Arus_Kas || "Operasi");
+        let bucket = "Operasi";
+        if (posCoa === "Investasi") bucket = "Investasi";
+        else if (posCoa === "Pendanaan") bucket = "Pendanaan";
+
+        const directionLabel = cashFlowEffect > 0 ? "Penerimaan dari" : "Pembayaran untuk";
+        const lineLabel = `${directionLabel} ${acc.Nama_Akun || nl.Kode_Akun}`;
+        groups[bucket][lineLabel] = (groups[bucket][lineLabel] || 0) + cashFlowEffect;
+      });
+    });
+  }
+
+  const subOp = Object.values(groups.Operasi).reduce((a, b) => a + b, 0);
+  const subInv = Object.values(groups.Investasi).reduce((a, b) => a + b, 0);
+  const subFin = Object.values(groups.Pendanaan).reduce((a, b) => a + b, 0);
+  const netCash = subOp + subInv + subFin;
+
+  return {
+    groups,
+    subOp, subInv, subFin, netCash,
+    kasAwal, kasAkhir,
+    saldoKasAkhirHitung: kasAwal + netCash
+  };
+}
+
+/**
+ * Menghitung data Arus Kas Metode Tidak Langsung untuk 1 periode YYYY-MM
+ */
+function computeIndirectCashFlowForPeriod(targetPeriode, memo = {}) {
+  const ws = computeWorksheetForPeriod(targetPeriode, memo);
+  const kasAccounts = ws.rows.filter(w => String(w.Sub_Kategori).toLowerCase().includes("kas"));
+  const kasCodes = new Set(kasAccounts.map(k => String(k.Kode_Akun)));
+  const kasAwal = sumBy(kasAccounts, "saldoAwalNet");
+  const kasAkhir = sumBy(kasAccounts, "saldoAkhirNet");
+
+  const nonKasMap = {};
+  const wcMap = {};
+  const invMap = {};
+  const finMap = {};
+
+  ws.rows.forEach(w => {
+    if (kasCodes.has(String(w.Kode_Akun))) return;
+
+    if (["Pendapatan", "HPP", "Beban"].includes(w.Kategori)) {
+      if (String(w.Pos_Arus_Kas).toLowerCase() === "non-kas" && w.saldoAkhirNet !== 0) {
+        nonKasMap[w.Nama_Akun] = (nonKasMap[w.Nama_Akun] || 0) + (w.mutD - w.mutK);
+      }
+      return;
+    }
+
+    const cashImpact = w.mutK - w.mutD;
+    if (cashImpact === 0) return;
+
+    const label = `Perubahan ${w.Nama_Akun}`;
+    if (String(w.Pos_Arus_Kas).toLowerCase() === "non-kas" || w.Nama_Akun.toLowerCase().includes("akumulasi penyusutan")) {
+      nonKasMap[label] = (nonKasMap[label] || 0) + cashImpact;
+    } else if (String(w.Pos_Arus_Kas) === "Investasi") {
+      invMap[label] = (invMap[label] || 0) + cashImpact;
+    } else if (String(w.Pos_Arus_Kas) === "Pendanaan") {
+      finMap[label] = (finMap[label] || 0) + cashImpact;
+    } else {
+      wcMap[label] = (wcMap[label] || 0) + cashImpact;
+    }
+  });
+
+  const nonKasTotal = Object.values(nonKasMap).reduce((a, b) => a + b, 0);
+  const wcTotal = Object.values(wcMap).reduce((a, b) => a + b, 0);
+  const subOp = ws.labaBersih + nonKasTotal + wcTotal;
+  const subInv = Object.values(invMap).reduce((a, b) => a + b, 0);
+  const subFin = Object.values(finMap).reduce((a, b) => a + b, 0);
+  const netCash = subOp + subInv + subFin;
+
+  return {
+    labaBersih: ws.labaBersih,
+    nonKasMap, wcMap, invMap, finMap,
+    subOp, subInv, subFin, netCash,
+    kasAwal, kasAkhir,
+    saldoKasAkhirHitung: kasAwal + netCash
+  };
+}
+
 function recalculateAll() {
   const periode = document.getElementById("periodSelect").value;
   CALC.periode = periode;
-  document.getElementById("lrPeriodLabel").textContent = `Periode: ${periode}`;
-  document.getElementById("bsPeriodLabel").textContent = `Per Akhir Periode: ${periode}`;
   document.getElementById("closePeriodTitle").textContent = periode;
 
   const log = DB.logTutupBuku.find(l => String(l.Periode) === periode);
@@ -524,49 +761,12 @@ function recalculateAll() {
   document.getElementById("btnClosePeriod").disabled = isClosed;
   document.getElementById("btnClosePeriod").classList.toggle("opacity-50", isClosed);
 
-  const periodSa = DB.saldoAwal.filter(r => String(r.Periode).startsWith(periode));
+  const wsData = computeWorksheetForPeriod(periode);
+  CALC.worksheet = wsData.rows;
+  CALC.totals = wsData.totals;
+  CALC.labaBersih = wsData.labaBersih;
+
   const periodJurnal = DB.jurnal.filter(r => String(r.Tanggal).startsWith(periode));
-
-  const worksheet = DB.coa.map(acc => {
-    const code = String(acc.Kode_Akun);
-    const normal = String(acc.Saldo_Normal || "D").toUpperCase();
-    const cat = String(acc.Kategori || "");
-
-    const saD = sumBy(periodSa.filter(r => String(r.Kode_Akun) === code), "Debit");
-    const saK = sumBy(periodSa.filter(r => String(r.Kode_Akun) === code), "Kredit");
-    const mutD = sumBy(periodJurnal.filter(r => String(r.Kode_Akun) === code), "Debit");
-    const mutK = sumBy(periodJurnal.filter(r => String(r.Kode_Akun) === code), "Kredit");
-
-    const net = (saD - saK) + (mutD - mutK);
-    const nsdD = net > 0 ? net : 0;
-    const nsdK = net < 0 ? Math.abs(net) : 0;
-
-    const isIS = ["Pendapatan", "HPP", "Beban"].includes(cat);
-    const lrD = isIS ? nsdD : 0;
-    const lrK = isIS ? nsdK : 0;
-    const bsD = !isIS ? nsdD : 0;
-    const bsK = !isIS ? nsdK : 0;
-
-    return {
-      ...acc,
-      saD, saK, mutD, mutK, nsdD, nsdK, lrD, lrK, bsD, bsK,
-      saldoAwalNet: normal === "D" ? (saD - saK) : (saK - saD),
-      saldoAkhirNet: normal === "D" ? (nsdD - nsdK) : (nsdK - nsdD),
-      deltaDebitMinusKredit: mutD - mutK // + berarti bertambah di Debit, - berarti bertambah di Kredit
-    };
-  });
-
-  const totals = {
-    saD: sumBy(worksheet, "saD"), saK: sumBy(worksheet, "saK"),
-    mutD: sumBy(worksheet, "mutD"), mutK: sumBy(worksheet, "mutK"),
-    nsdD: sumBy(worksheet, "nsdD"), nsdK: sumBy(worksheet, "nsdK"),
-    lrD: sumBy(worksheet, "lrD"), lrK: sumBy(worksheet, "lrK"),
-    bsD: sumBy(worksheet, "bsD"), bsK: sumBy(worksheet, "bsK")
-  };
-
-  CALC.worksheet = worksheet;
-  CALC.totals = totals;
-  CALC.labaBersih = totals.lrK - totals.lrD;
 
   renderDashboard(periodJurnal);
   renderGeneralLedger();
@@ -574,10 +774,11 @@ function recalculateAll() {
   renderWorksheet();
   renderIncomeStatement();
   renderBalanceSheet();
-  renderCashFlows(periodJurnal);
+  renderDirectCashFlowReport();
+  renderIndirectCashFlowReport();
 }
 
-/* ==================== RENDERERS ==================== */
+/* ==================== RENDERERS: DASHBOARD, GL, SL, WORKSHEET ==================== */
 function renderDashboard(periodJurnal) {
   const kas = CALC.worksheet.filter(w => String(w.Sub_Kategori).toLowerCase().includes("kas")).reduce((s, w) => s + w.saldoAkhirNet, 0);
   const aset = CALC.worksheet.filter(w => w.Kategori === "Aset").reduce((s, w) => s + (w.bsD - w.bsK), 0);
@@ -591,17 +792,21 @@ function renderDashboard(periodJurnal) {
 
   const coaMap = Object.fromEntries(DB.coa.map(c => [String(c.Kode_Akun), c.Nama_Akun]));
   const latest = [...periodJurnal].reverse().slice(0, 15);
-  document.getElementById("recentJournalBody").innerHTML = latest.length ? latest.map(r => `
-    <tr class="hover:bg-slate-50">
-      <td class="px-3 py-2 whitespace-nowrap">${r.Tanggal}</td>
-      <td class="px-3 py-2 font-mono text-xs">${r.ID_Jurnal}</td>
-      <td class="px-3 py-2">${r.Kode_Akun} - ${coaMap[r.Kode_Akun] || ""}</td>
-      <td class="px-3 py-2 text-xs text-slate-500">${r.Kode_Pembantu || "-"}</td>
-      <td class="px-3 py-2">${r.Keterangan}</td>
-      <td class="px-3 py-2 num">${formatNum(r.Debit)}</td>
-      <td class="px-3 py-2 num">${formatNum(r.Kredit)}</td>
-    </tr>
-  `).join("") : `<tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">Belum ada transaksi jurnal pada periode ini.</td></tr>`;
+  document.getElementById("recentJournalBody").innerHTML = latest.length ? latest.map(r => {
+    const isCfChecked = String(r.Kategori_Arus_Kas || "").trim() !== "";
+    return `
+      <tr class="hover:bg-slate-50">
+        <td class="px-3 py-2 whitespace-nowrap">${r.Tanggal}</td>
+        <td class="px-3 py-2 font-mono text-xs">${r.ID_Jurnal}</td>
+        <td class="px-3 py-2">${r.Kode_Akun} - ${coaMap[r.Kode_Akun] || ""}</td>
+        <td class="px-3 py-2 text-xs text-slate-500">${r.Kode_Pembantu || "-"}</td>
+        <td class="px-3 py-2">${r.Keterangan}</td>
+        <td class="px-3 py-2 num">${formatNum(r.Debit)}</td>
+        <td class="px-3 py-2 num">${formatNum(r.Kredit)}</td>
+        <td class="px-3 py-2 text-center">${isCfChecked ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-xs font-semibold">☑ Kas/Bank</span>` : "-"}</td>
+      </tr>
+    `;
+  }).join("") : `<tr><td colspan="8" class="px-3 py-6 text-center text-slate-400">Belum ada transaksi jurnal pada periode ini.</td></tr>`;
 }
 
 function renderGeneralLedger() {
@@ -770,271 +975,1016 @@ function renderWorksheet() {
   `;
 }
 
+/* ==================== 6. LAPORAN LABA RUGI (TUNGGAL, MoM, YoY, JAN-DES) ==================== */
 function renderIncomeStatement() {
-  const pendapatan = CALC.worksheet.filter(w => w.Kategori === "Pendapatan" && w.saldoAkhirNet !== 0);
-  const hpp = CALC.worksheet.filter(w => w.Kategori === "HPP" && w.saldoAkhirNet !== 0);
-  const beban = CALC.worksheet.filter(w => w.Kategori === "Beban" && w.saldoAkhirNet !== 0);
+  const mode = document.getElementById("lrCompareMode").value;
+  const periode = CALC.periode;
+  const wrapper = document.getElementById("lrWrapper");
+  const titleEl = document.getElementById("lrTitle");
+  const labelEl = document.getElementById("lrPeriodLabel");
+  const container = document.getElementById("incomeStatementContainer");
 
-  const totPendapatan = sumBy(pendapatan, "saldoAkhirNet");
-  const totHpp = sumBy(hpp, "saldoAkhirNet");
-  const labaKotor = totPendapatan - totHpp;
-  const totBeban = sumBy(beban, "saldoAkhirNet");
-  const labaBersih = labaKotor - totBeban;
+  wrapper.className = mode === "jan_dec"
+    ? "bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-full mx-auto"
+    : "bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-4xl mx-auto";
 
-  const renderGroup = (title, items, totalLabel, totalVal) => `
-    <div>
-      <h3 class="font-bold text-slate-700 uppercase text-xs tracking-wider border-b border-slate-200 pb-1 mb-2">${title}</h3>
-      <div class="space-y-1.5">
-        ${items.length ? items.map(i => `
-          <div class="flex justify-between hover:bg-slate-50 px-2 py-1 rounded cursor-pointer" onclick="drillDownAccount('${i.Kode_Akun}')">
-            <span>${i.Kode_Akun} — ${i.Nama_Akun}</span>
-            <span class="num">${formatRp(i.saldoAkhirNet)}</span>
-          </div>
-        `).join("") : `<div class="text-xs text-slate-400 px-2">Tidak ada mutasi</div>`}
-      </div>
-      <div class="flex justify-between font-bold border-t border-slate-300 mt-2 pt-1.5 px-2">
-        <span>${totalLabel}</span>
-        <span class="num">${formatRp(totalVal)}</span>
-      </div>
-    </div>
-  `;
+  const memo = {};
 
-  document.getElementById("incomeStatementContainer").innerHTML = `
-    ${renderGroup("Pendapatan", pendapatan, "Total Pendapatan", totPendapatan)}
-    ${renderGroup("Harga Pokok Penjualan (HPP)", hpp, "Total HPP", totHpp)}
-    <div class="flex justify-between font-bold bg-slate-100 px-3 py-2 rounded-lg">
-      <span>LABA KOTOR</span>
-      <span class="num">${formatRp(labaKotor)}</span>
-    </div>
-    ${renderGroup("Beban Operasional & Lainnya", beban, "Total Beban", totBeban)}
-    <div class="flex justify-between font-bold text-base bg-emerald-600 text-white px-4 py-3 rounded-lg">
-      <span>LABA / (RUGI) BERSIH</span>
-      <span class="num">${formatRp(labaBersih)}</span>
-    </div>
-  `;
-}
+  if (mode === "single") {
+    titleEl.textContent = "LAPORAN LABA RUGI";
+    labelEl.textContent = `Periode: ${periode}`;
 
-function renderBalanceSheet() {
-  const aset = CALC.worksheet.filter(w => w.Kategori === "Aset" && (w.bsD - w.bsK) !== 0);
-  const liabilitas = CALC.worksheet.filter(w => w.Kategori === "Liabilitas" && (w.bsK - w.bsD) !== 0);
-  const ekuitas = CALC.worksheet.filter(w => w.Kategori === "Ekuitas" && (w.bsK - w.bsD) !== 0);
+    const pendapatan = CALC.worksheet.filter(w => w.Kategori === "Pendapatan" && w.saldoAkhirNet !== 0);
+    const hpp = CALC.worksheet.filter(w => w.Kategori === "HPP" && w.saldoAkhirNet !== 0);
+    const beban = CALC.worksheet.filter(w => w.Kategori === "Beban" && w.saldoAkhirNet !== 0);
 
-  const totAset = aset.reduce((s, w) => s + (w.bsD - w.bsK), 0);
-  const totLiabilitas = liabilitas.reduce((s, w) => s + (w.bsK - w.bsD), 0);
-  const totEkuitas = ekuitas.reduce((s, w) => s + (w.bsK - w.bsD), 0) + CALC.labaBersih;
+    const totPendapatan = sumBy(pendapatan, "saldoAkhirNet");
+    const totHpp = sumBy(hpp, "saldoAkhirNet");
+    const labaKotor = totPendapatan - totHpp;
+    const totBeban = sumBy(beban, "saldoAkhirNet");
+    const labaBersih = labaKotor - totBeban;
 
-  const listItems = (items, isDebitNormal) => items.map(i => {
-    const val = isDebitNormal ? (i.bsD - i.bsK) : (i.bsK - i.bsD);
-    return `
-      <div class="flex justify-between py-1 px-2 hover:bg-slate-50 rounded cursor-pointer" onclick="drillDownAccount('${i.Kode_Akun}')">
-        <span>${i.Kode_Akun} — ${i.Nama_Akun}</span>
-        <span class="num">${formatRp(val)}</span>
+    const renderGroup = (title, items, totalLabel, totalVal) => `
+      <div>
+        <h3 class="font-bold text-slate-700 uppercase text-xs tracking-wider border-b border-slate-200 pb-1 mb-2">${title}</h3>
+        <div class="space-y-1.5">
+          ${items.length ? items.map(i => `
+            <div class="flex justify-between hover:bg-slate-50 px-2 py-1 rounded cursor-pointer" onclick="drillDownAccount('${i.Kode_Akun}')">
+              <span>${i.Kode_Akun} — ${i.Nama_Akun}</span>
+              <span class="num">${formatRp(i.saldoAkhirNet)}</span>
+            </div>
+          `).join("") : `<div class="text-xs text-slate-400 px-2">Tidak ada mutasi</div>`}
+        </div>
+        <div class="flex justify-between font-bold border-t border-slate-300 mt-2 pt-1.5 px-2">
+          <span>${totalLabel}</span>
+          <span class="num">${formatRp(totalVal)}</span>
+        </div>
       </div>
     `;
-  }).join("");
 
-  document.getElementById("balanceSheetContainer").innerHTML = `
-    <div class="space-y-4">
-      <h3 class="font-bold text-slate-800 border-b-2 border-slate-800 pb-1">ASET</h3>
-      <div class="space-y-1">${listItems(aset, true)}</div>
-      <div class="flex justify-between font-bold bg-slate-900 text-white px-3 py-2.5 rounded-lg">
-        <span>TOTAL ASET</span>
-        <span class="num">${formatRp(totAset)}</span>
+    container.innerHTML = `
+      ${renderGroup("Pendapatan", pendapatan, "Total Pendapatan", totPendapatan)}
+      ${renderGroup("Harga Pokok Penjualan (HPP)", hpp, "Total HPP", totHpp)}
+      <div class="flex justify-between font-bold bg-slate-100 px-3 py-2 rounded-lg">
+        <span>LABA KOTOR</span>
+        <span class="num">${formatRp(labaKotor)}</span>
       </div>
-    </div>
-
-    <div class="space-y-4">
-      <h3 class="font-bold text-slate-800 border-b-2 border-slate-800 pb-1">LIABILITAS & EKUITAS</h3>
-      <div>
-        <p class="text-xs font-bold text-slate-500 uppercase mb-1">Liabilitas</p>
-        ${listItems(liabilitas, false) || `<p class="text-xs text-slate-400 px-2">Rp 0</p>`}
-        <div class="flex justify-between font-semibold border-t border-slate-200 mt-1 pt-1 px-2">
-          <span>Total Liabilitas</span>
-          <span class="num">${formatRp(totLiabilitas)}</span>
-        </div>
+      ${renderGroup("Beban Operasional & Lainnya", beban, "Total Beban", totBeban)}
+      <div class="flex justify-between font-bold text-base bg-emerald-600 text-white px-4 py-3 rounded-lg">
+        <span>LABA / (RUGI) BERSIH</span>
+        <span class="num">${formatRp(labaBersih)}</span>
       </div>
-      <div>
-        <p class="text-xs font-bold text-slate-500 uppercase mb-1">Ekuitas</p>
-        ${listItems(ekuitas, false)}
-        <div class="flex justify-between py-1 px-2 text-emerald-700 font-medium">
-          <span>Laba / (Rugi) Periode Berjalan</span>
-          <span class="num">${formatRp(CALC.labaBersih)}</span>
-        </div>
-        <div class="flex justify-between font-semibold border-t border-slate-200 mt-1 pt-1 px-2">
-          <span>Total Ekuitas</span>
-          <span class="num">${formatRp(totEkuitas)}</span>
-        </div>
-      </div>
-      <div class="flex justify-between font-bold bg-slate-900 text-white px-3 py-2.5 rounded-lg">
-        <span>TOTAL LIABILITAS & EKUITAS</span>
-        <span class="num">${formatRp(totLiabilitas + totEkuitas)}</span>
-      </div>
-    </div>
-  `;
-}
+    `;
+    return;
+  }
 
-/**
- * ARUS KAS TERREKONSILIASI (METODE LANGSUNG & TIDAK LANGSUNG SELALU SAMA)
- */
-function renderCashFlows(periodJurnal) {
-  const kasAccounts = CALC.worksheet.filter(w => String(w.Sub_Kategori).toLowerCase().includes("kas"));
-  const kasCodes = new Set(kasAccounts.map(k => String(k.Kode_Akun)));
-  const kasAwal = sumBy(kasAccounts, "saldoAwalNet");
-  const kasAkhir = sumBy(kasAccounts, "saldoAkhirNet");
-  const coaMap = Object.fromEntries(DB.coa.map(c => [String(c.Kode_Akun), c]));
+  if (mode === "prev_month" || mode === "prev_year") {
+    const compPeriode = mode === "prev_month" ? getPreviousMonthPeriod(periode) : getPreviousYearPeriod(periode);
+    const modeTitle = mode === "prev_month" ? "Perbandingan Bulan Sebelumnya" : "Perbandingan Tahun Sebelumnya";
+    titleEl.textContent = "LAPORAN LABA RUGI KOMPARATIF";
+    labelEl.textContent = `${modeTitle}: ${periode} vs ${compPeriode}`;
 
-  // Kelompokkan jurnal per ID_Jurnal agar bisa deteksi transfer antar-kas & akun lawan
-  const txById = {};
-  periodJurnal.forEach(row => {
-    if (!txById[row.ID_Jurnal]) txById[row.ID_Jurnal] = [];
-    txById[row.ID_Jurnal].push(row);
-  });
+    const wsCurr = computeWorksheetForPeriod(periode, memo);
+    const wsPrev = computeWorksheetForPeriod(compPeriode, memo);
 
-  // 1. METODE LANGSUNG
-  const groups = { Operasi: {}, Investasi: {}, Pendanaan: {} };
+    const buildTwoColRows = (kategori, sectionTitle, totalTitle) => {
+      const accs = DB.coa.filter(c => c.Kategori === kategori);
+      let sumCurr = 0, sumPrev = 0;
+      const rowsHtml = accs.map(acc => {
+        const cVal = wsCurr.byCode[acc.Kode_Akun]?.saldoAkhirNet || 0;
+        const pVal = wsPrev.byCode[acc.Kode_Akun]?.saldoAkhirNet || 0;
+        if (cVal === 0 && pVal === 0) return "";
+        sumCurr += cVal;
+        sumPrev += pVal;
+        const diff = cVal - pVal;
+        return `
+          <tr class="hover:bg-slate-50 cursor-pointer" onclick="drillDownAccount('${acc.Kode_Akun}')">
+            <td class="px-3 py-1.5">${acc.Kode_Akun} — ${acc.Nama_Akun}</td>
+            <td class="px-3 py-1.5 num">${formatNum(cVal)}</td>
+            <td class="px-3 py-1.5 num">${formatNum(pVal)}</td>
+            <td class="px-3 py-1.5 num ${diff >= 0 ? "text-emerald-700" : "text-rose-600"}">${formatNum(diff)}</td>
+            <td class="px-3 py-1.5 num text-xs">${formatPct(diff, pVal)}</td>
+          </tr>
+        `;
+      }).join("");
 
-  Object.values(txById).forEach(lines => {
-    const kasLines = lines.filter(l => kasCodes.has(String(l.Kode_Akun)));
-    const nonKasLines = lines.filter(l => !kasCodes.has(String(l.Kode_Akun)));
+      const totDiff = sumCurr - sumPrev;
+      return {
+        sumCurr, sumPrev,
+        html: `
+          <tr class="bg-slate-100 font-bold text-xs uppercase text-slate-700">
+            <td colspan="5" class="px-3 py-2">${sectionTitle}</td>
+          </tr>
+          ${rowsHtml || `<tr><td colspan="5" class="px-3 py-1.5 text-xs text-slate-400">Tidak ada mutasi</td></tr>`}
+          <tr class="font-bold border-t border-slate-300 bg-slate-50">
+            <td class="px-3 py-2">${totalTitle}</td>
+            <td class="px-3 py-2 num">${formatNum(sumCurr)}</td>
+            <td class="px-3 py-2 num">${formatNum(sumPrev)}</td>
+            <td class="px-3 py-2 num">${formatNum(totDiff)}</td>
+            <td class="px-3 py-2 num text-xs">${formatPct(totDiff, sumPrev)}</td>
+          </tr>
+        `
+      };
+    };
 
-    // Abaikan transfer internal antar-kas (nonKasLines kosong)
-    if (kasLines.length === 0 || nonKasLines.length === 0) return;
+    const gPend = buildTwoColRows("Pendapatan", "Pendapatan", "Total Pendapatan");
+    const gHpp = buildTwoColRows("HPP", "Harga Pokok Penjualan (HPP)", "Total HPP");
+    const gBeban = buildTwoColRows("Beban", "Beban Operasional & Lainnya", "Total Beban");
 
-    kasLines.forEach(kl => {
-      const netCash = (Number(kl.Debit) || 0) - (Number(kl.Kredit) || 0);
-      if (netCash === 0) return;
+    const lkCurr = gPend.sumCurr - gHpp.sumCurr;
+    const lkPrev = gPend.sumPrev - gHpp.sumPrev;
+    const lkDiff = lkCurr - lkPrev;
 
-      // Ambil klasifikasi aktivitas dari akun lawan di COA sebagai sumber kebenaran utama
-      const counterAcc = coaMap[String(nonKasLines[0].Kode_Akun)] || {};
-      const posCoa = String(counterAcc.Pos_Arus_Kas || "Operasi");
-      let bucket = "Operasi";
-      if (posCoa === "Investasi") bucket = "Investasi";
-      else if (posCoa === "Pendanaan") bucket = "Pendanaan";
+    const lbCurr = lkCurr - gBeban.sumCurr;
+    const lbPrev = lkPrev - gBeban.sumPrev;
+    const lbDiff = lbCurr - lbPrev;
 
-      const label = kl.Kategori_Arus_Kas || nonKasLines[0].Kategori_Arus_Kas || `${counterAcc.Nama_Akun || "Aktivitas Kas"}`;
-      groups[bucket][label] = (groups[bucket][label] || 0) + netCash;
-    });
-  });
+    container.innerHTML = `
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="bg-slate-800 text-white text-xs uppercase">
+            <th class="px-3 py-2.5 text-left">Keterangan Akun</th>
+            <th class="px-3 py-2.5 text-right">${periode} (Rp)</th>
+            <th class="px-3 py-2.5 text-right">${compPeriode} (Rp)</th>
+            <th class="px-3 py-2.5 text-right">Selisih (Rp)</th>
+            <th class="px-3 py-2.5 text-right">%</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          ${gPend.html}
+          ${gHpp.html}
+          <tr class="bg-slate-200 font-bold">
+            <td class="px-3 py-2">LABA KOTOR</td>
+            <td class="px-3 py-2 num">${formatNum(lkCurr)}</td>
+            <td class="px-3 py-2 num">${formatNum(lkPrev)}</td>
+            <td class="px-3 py-2 num">${formatNum(lkDiff)}</td>
+            <td class="px-3 py-2 num text-xs">${formatPct(lkDiff, lkPrev)}</td>
+          </tr>
+          ${gBeban.html}
+          <tr class="bg-emerald-600 text-white font-bold text-base">
+            <td class="px-3 py-3">LABA / (RUGI) BERSIH</td>
+            <td class="px-3 py-3 num">${formatNum(lbCurr)}</td>
+            <td class="px-3 py-3 num">${formatNum(lbPrev)}</td>
+            <td class="px-3 py-3 num">${formatNum(lbDiff)}</td>
+            <td class="px-3 py-3 num text-xs">${formatPct(lbDiff, lbPrev)}</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
+    return;
+  }
 
-  const renderDirectBucket = (title, mapObj) => {
-    const entries = Object.entries(mapObj);
-    const sub = entries.reduce((s, [, v]) => s + v, 0);
+  // JAN - DES (12 BULAN)
+  const year = periode.split("-")[0];
+  titleEl.textContent = `LAPORAN LABA RUGI KOMPARATIF TAHUN ${year}`;
+  labelEl.textContent = `Periode Januari – Desember ${year} (dalam Rupiah)`;
+
+  const months = Array.from({ length: 12 }, (_, idx) => `${year}-${String(idx + 1).padStart(2, "0")}`);
+  const wsMonths = months.map(m => computeWorksheetForPeriod(m, memo));
+
+  const buildYearGroup = (kategori, title, totalLabel) => {
+    const accs = DB.coa.filter(c => c.Kategori === kategori);
+    const monthlyTotals = Array(12).fill(0);
+    let grandTotal = 0;
+
+    const rowsHtml = accs.map(acc => {
+      const vals = wsMonths.map(ws => ws.byCode[acc.Kode_Akun]?.saldoAkhirNet || 0);
+      const rowTotal = vals.reduce((a, b) => a + b, 0);
+      if (rowTotal === 0 && vals.every(v => v === 0)) return "";
+      vals.forEach((v, i) => monthlyTotals[i] += v);
+      grandTotal += rowTotal;
+
+      return `
+        <tr class="hover:bg-slate-50">
+          <td class="px-2 py-1.5 whitespace-nowrap sticky left-0 bg-white border-r border-slate-200 font-medium">${acc.Kode_Akun} ${acc.Nama_Akun}</td>
+          ${vals.map(v => `<td class="px-2 py-1.5 num">${v ? formatNum(v) : "-"}</td>`).join("")}
+          <td class="px-2 py-1.5 num font-bold bg-slate-50 border-l border-slate-200">${formatNum(rowTotal)}</td>
+        </tr>
+      `;
+    }).join("");
+
     return {
-      sub,
+      monthlyTotals, grandTotal,
       html: `
-        <div>
-          <p class="font-bold text-xs uppercase text-slate-600 mb-1">${title}</p>
-          ${entries.length ? entries.map(([k, v]) => `
-            <div class="flex justify-between py-1 px-2"><span>${k}</span><span class="num">${formatRp(v)}</span></div>
-          `).join("") : `<div class="text-xs text-slate-400 px-2">Tidak ada arus kas</div>`}
-          <div class="flex justify-between font-semibold border-t border-slate-200 pt-1 px-2">
-            <span>Arus Kas Bersih ${title}</span><span class="num">${formatRp(sub)}</span>
-          </div>
-        </div>
+        <tr class="bg-slate-100 font-bold text-slate-700 uppercase">
+          <td colspan="14" class="px-2 py-1.5 sticky left-0 bg-slate-100">${title}</td>
+        </tr>
+        ${rowsHtml}
+        <tr class="bg-slate-50 font-bold border-t border-slate-300">
+          <td class="px-2 py-1.5 sticky left-0 bg-slate-50 border-r border-slate-200">${totalLabel}</td>
+          ${monthlyTotals.map(v => `<td class="px-2 py-1.5 num">${formatNum(v)}</td>`).join("")}
+          <td class="px-2 py-1.5 num bg-slate-100 border-l border-slate-200">${formatNum(grandTotal)}</td>
+        </tr>
       `
     };
   };
 
-  const dOp = renderDirectBucket("Aktivitas Operasi", groups.Operasi);
-  const dInv = renderDirectBucket("Aktivitas Investasi", groups.Investasi);
-  const dFin = renderDirectBucket("Aktivitas Pendanaan", groups.Pendanaan);
-  const netDirect = dOp.sub + dInv.sub + dFin.sub;
+  const yPend = buildYearGroup("Pendapatan", "Pendapatan", "Total Pendapatan");
+  const yHpp = buildYearGroup("HPP", "Harga Pokok Penjualan (HPP)", "Total HPP");
+  const yBeban = buildYearGroup("Beban", "Beban Operasional & Lainnya", "Total Beban");
 
-  document.getElementById("directCashFlowContainer").innerHTML = `
-    ${dOp.html}
-    ${dInv.html}
-    ${dFin.html}
-    <div class="bg-slate-100 p-3 rounded-lg space-y-1 text-xs font-semibold">
-      <div class="flex justify-between"><span>Kenaikan / (Penurunan) Bersih Kas</span><span class="num">${formatRp(netDirect)}</span></div>
-      <div class="flex justify-between"><span>Saldo Kas Awal Periode</span><span class="num">${formatRp(kasAwal)}</span></div>
-      <div class="flex justify-between text-sm font-bold text-emerald-700 border-t border-slate-300 pt-1">
-        <span>Saldo Kas Akhir Periode</span><span class="num">${formatRp(kasAwal + netDirect)}</span>
-      </div>
-    </div>
+  const lkMonths = yPend.monthlyTotals.map((p, i) => p - yHpp.monthlyTotals[i]);
+  const lkTotal = yPend.grandTotal - yHpp.grandTotal;
+  const lbMonths = lkMonths.map((lk, i) => lk - yBeban.monthlyTotals[i]);
+  const lbTotal = lkTotal - yBeban.grandTotal;
+
+  container.innerHTML = `
+    <table class="w-full text-xs border-collapse">
+      <thead>
+        <tr class="bg-slate-800 text-white">
+          <th class="px-2 py-2 text-left sticky left-0 bg-slate-800 min-w-[200px]">Akun</th>
+          ${MONTH_NAMES_SHORT.map(m => `<th class="px-2 py-2 text-right min-w-[85px]">${m}</th>`).join("")}
+          <th class="px-2 py-2 text-right bg-slate-900 min-w-[100px]">Total ${year}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200">
+        ${yPend.html}
+        ${yHpp.html}
+        <tr class="bg-slate-200 font-bold">
+          <td class="px-2 py-2 sticky left-0 bg-slate-200 border-r border-slate-300">LABA KOTOR</td>
+          ${lkMonths.map(v => `<td class="px-2 py-2 num">${formatNum(v)}</td>`).join("")}
+          <td class="px-2 py-2 num bg-slate-300 border-l border-slate-300">${formatNum(lkTotal)}</td>
+        </tr>
+        ${yBeban.html}
+        <tr class="bg-emerald-600 text-white font-bold">
+          <td class="px-2 py-2.5 sticky left-0 bg-emerald-600 border-r border-emerald-500">LABA / (RUGI) BERSIH</td>
+          ${lbMonths.map(v => `<td class="px-2 py-2.5 num">${formatNum(v)}</td>`).join("")}
+          <td class="px-2 py-2.5 num bg-emerald-700 border-l border-emerald-500">${formatNum(lbTotal)}</td>
+        </tr>
+      </tbody>
+    </table>
   `;
+}
 
-  // 2. METODE TIDAK LANGSUNG (Identitas Akuntansi: ΔKas = Laba Bersih - ΔAset Non-Kas + ΔLiabilitas + ΔEkuitas)
-  // Setiap perubahan akun Neraca Non-Kas berdampak kas sebesar -(mutD - mutK) = (mutK - mutD)
-  const nonKasItems = [];
-  const wcItems = [];
-  const invItems = [];
-  const finItems = [];
+/* ==================== 7. LAPORAN POSISI KEUANGAN / NERACA (TUNGGAL, MoM, YoY, JAN-DES) ==================== */
+function renderBalanceSheet() {
+  const mode = document.getElementById("bsCompareMode").value;
+  const periode = CALC.periode;
+  const wrapper = document.getElementById("bsWrapper");
+  const titleEl = document.getElementById("bsTitle");
+  const labelEl = document.getElementById("bsPeriodLabel");
+  const container = document.getElementById("balanceSheetContainer");
 
-  CALC.worksheet.forEach(w => {
-    if (kasCodes.has(String(w.Kode_Akun))) return;
+  wrapper.className = mode === "jan_dec"
+    ? "bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-full mx-auto"
+    : "bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-5xl mx-auto";
 
-    // Beban/Pendapatan Non-Kas di Laba Rugi (misal: Beban Penyusutan)
-    if (["Pendapatan", "HPP", "Beban"].includes(w.Kategori)) {
-      if (String(w.Pos_Arus_Kas).toLowerCase() === "non-kas" && w.saldoAkhirNet !== 0) {
-        nonKasItems.push({ label: w.Nama_Akun, val: w.mutD - w.mutK });
+  const memo = {};
+
+  if (mode === "single") {
+    titleEl.textContent = "LAPORAN POSISI KEUANGAN (NERACA)";
+    labelEl.textContent = `Per Akhir Periode: ${periode}`;
+
+    const aset = CALC.worksheet.filter(w => w.Kategori === "Aset" && (w.bsD - w.bsK) !== 0);
+    const liabilitas = CALC.worksheet.filter(w => w.Kategori === "Liabilitas" && (w.bsK - w.bsD) !== 0);
+    const ekuitas = CALC.worksheet.filter(w => w.Kategori === "Ekuitas" && (w.bsK - w.bsD) !== 0);
+
+    const totAset = aset.reduce((s, w) => s + (w.bsD - w.bsK), 0);
+    const totLiabilitas = liabilitas.reduce((s, w) => s + (w.bsK - w.bsD), 0);
+    const totEkuitas = ekuitas.reduce((s, w) => s + (w.bsK - w.bsD), 0) + CALC.labaBersih;
+
+    const listItems = (items, isDebitNormal) => items.map(i => {
+      const val = isDebitNormal ? (i.bsD - i.bsK) : (i.bsK - i.bsD);
+      return `
+        <div class="flex justify-between py-1 px-2 hover:bg-slate-50 rounded cursor-pointer" onclick="drillDownAccount('${i.Kode_Akun}')">
+          <span>${i.Kode_Akun} — ${i.Nama_Akun}</span>
+          <span class="num">${formatRp(val)}</span>
+        </div>
+      `;
+    }).join("");
+
+    container.innerHTML = `
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="space-y-4">
+          <h3 class="font-bold text-slate-800 border-b-2 border-slate-800 pb-1">ASET</h3>
+          <div class="space-y-1">${listItems(aset, true)}</div>
+          <div class="flex justify-between font-bold bg-slate-900 text-white px-3 py-2.5 rounded-lg">
+            <span>TOTAL ASET</span>
+            <span class="num">${formatRp(totAset)}</span>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="font-bold text-slate-800 border-b-2 border-slate-800 pb-1">LIABILITAS & EKUITAS</h3>
+          <div>
+            <p class="text-xs font-bold text-slate-500 uppercase mb-1">Liabilitas</p>
+            ${listItems(liabilitas, false) || `<p class="text-xs text-slate-400 px-2">Rp 0</p>`}
+            <div class="flex justify-between font-semibold border-t border-slate-200 mt-1 pt-1 px-2">
+              <span>Total Liabilitas</span>
+              <span class="num">${formatRp(totLiabilitas)}</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-slate-500 uppercase mb-1">Ekuitas</p>
+            ${listItems(ekuitas, false)}
+            <div class="flex justify-between py-1 px-2 text-emerald-700 font-medium">
+              <span>Laba / (Rugi) Periode Berjalan</span>
+              <span class="num">${formatRp(CALC.labaBersih)}</span>
+            </div>
+            <div class="flex justify-between font-semibold border-t border-slate-200 mt-1 pt-1 px-2">
+              <span>Total Ekuitas</span>
+              <span class="num">${formatRp(totEkuitas)}</span>
+            </div>
+          </div>
+          <div class="flex justify-between font-bold bg-slate-900 text-white px-3 py-2.5 rounded-lg">
+            <span>TOTAL LIABILITAS & EKUITAS</span>
+            <span class="num">${formatRp(totLiabilitas + totEkuitas)}</span>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (mode === "prev_month" || mode === "prev_year") {
+    const compPeriode = mode === "prev_month" ? getPreviousMonthPeriod(periode) : getPreviousYearPeriod(periode);
+    const modeTitle = mode === "prev_month" ? "Perbandingan Bulan Sebelumnya" : "Perbandingan Tahun Sebelumnya";
+    titleEl.textContent = "LAPORAN POSISI KEUANGAN KOMPARATIF";
+    labelEl.textContent = `${modeTitle}: Per Akhir ${periode} vs ${compPeriode}`;
+
+    const wsCurr = computeWorksheetForPeriod(periode, memo);
+    const wsPrev = computeWorksheetForPeriod(compPeriode, memo);
+
+    const buildBsGroup = (kategori, title, totalTitle) => {
+      const accs = DB.coa.filter(c => c.Kategori === kategori);
+      let sumCurr = 0, sumPrev = 0;
+
+      const rowsHtml = accs.map(acc => {
+        const cVal = wsCurr.byCode[acc.Kode_Akun]?.bsNetBalance || 0;
+        const pVal = wsPrev.byCode[acc.Kode_Akun]?.bsNetBalance || 0;
+        if (cVal === 0 && pVal === 0) return "";
+        sumCurr += cVal;
+        sumPrev += pVal;
+        const diff = cVal - pVal;
+        return `
+          <tr class="hover:bg-slate-50 cursor-pointer" onclick="drillDownAccount('${acc.Kode_Akun}')">
+            <td class="px-3 py-1.5">${acc.Kode_Akun} — ${acc.Nama_Akun}</td>
+            <td class="px-3 py-1.5 num">${formatNum(cVal)}</td>
+            <td class="px-3 py-1.5 num">${formatNum(pVal)}</td>
+            <td class="px-3 py-1.5 num">${formatNum(diff)}</td>
+            <td class="px-3 py-1.5 num text-xs">${formatPct(diff, pVal)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      let extraRow = "";
+      if (kategori === "Ekuitas") {
+        const lbC = wsCurr.labaYtdBerjalan;
+        const lbP = wsPrev.labaYtdBerjalan;
+        sumCurr += lbC;
+        sumPrev += lbP;
+        const lbDiff = lbC - lbP;
+        extraRow = `
+          <tr class="text-emerald-700 font-medium">
+            <td class="px-3 py-1.5">Laba / (Rugi) Periode Berjalan</td>
+            <td class="px-3 py-1.5 num">${formatNum(lbC)}</td>
+            <td class="px-3 py-1.5 num">${formatNum(lbP)}</td>
+            <td class="px-3 py-1.5 num">${formatNum(lbDiff)}</td>
+            <td class="px-3 py-1.5 num text-xs">${formatPct(lbDiff, lbP)}</td>
+          </tr>
+        `;
       }
-      return;
+
+      const totDiff = sumCurr - sumPrev;
+      return {
+        sumCurr, sumPrev,
+        html: `
+          <tr class="bg-slate-100 font-bold text-xs uppercase text-slate-700">
+            <td colspan="5" class="px-3 py-2">${title}</td>
+          </tr>
+          ${rowsHtml}
+          ${extraRow}
+          <tr class="font-bold border-t border-slate-300 bg-slate-50">
+            <td class="px-3 py-2">${totalTitle}</td>
+            <td class="px-3 py-2 num">${formatNum(sumCurr)}</td>
+            <td class="px-3 py-2 num">${formatNum(sumPrev)}</td>
+            <td class="px-3 py-2 num">${formatNum(totDiff)}</td>
+            <td class="px-3 py-2 num text-xs">${formatPct(totDiff, sumPrev)}</td>
+          </tr>
+        `
+      };
+    };
+
+    const gAset = buildBsGroup("Aset", "ASET", "TOTAL ASET");
+    const gLiab = buildBsGroup("Liabilitas", "LIABILITAS", "Total Liabilitas");
+    const gEkui = buildBsGroup("Ekuitas", "EKUITAS", "Total Ekuitas");
+
+    const totLECurr = gLiab.sumCurr + gEkui.sumCurr;
+    const totLEPrev = gLiab.sumPrev + gEkui.sumPrev;
+    const totLEDiff = totLECurr - totLEPrev;
+
+    container.innerHTML = `
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="bg-slate-800 text-white text-xs uppercase">
+            <th class="px-3 py-2.5 text-left">Akun Neraca</th>
+            <th class="px-3 py-2.5 text-right">${periode} (Rp)</th>
+            <th class="px-3 py-2.5 text-right">${compPeriode} (Rp)</th>
+            <th class="px-3 py-2.5 text-right">Selisih (Rp)</th>
+            <th class="px-3 py-2.5 text-right">%</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          ${gAset.html}
+          ${gLiab.html}
+          ${gEkui.html}
+          <tr class="bg-slate-900 text-white font-bold">
+            <td class="px-3 py-3">TOTAL LIABILITAS & EKUITAS</td>
+            <td class="px-3 py-3 num">${formatNum(totLECurr)}</td>
+            <td class="px-3 py-3 num">${formatNum(totLEPrev)}</td>
+            <td class="px-3 py-3 num">${formatNum(totLEDiff)}</td>
+            <td class="px-3 py-3 num text-xs">${formatPct(totLEDiff, totLEPrev)}</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
+    return;
+  }
+
+  // JAN - DES (12 BULAN)
+  const year = periode.split("-")[0];
+  titleEl.textContent = `LAPORAN POSISI KEUANGAN KOMPARATIF TAHUN ${year}`;
+  labelEl.textContent = `Posisi Akhir Bulan Januari – Desember ${year} (dalam Rupiah)`;
+
+  const months = Array.from({ length: 12 }, (_, idx) => `${year}-${String(idx + 1).padStart(2, "0")}`);
+  const wsMonths = months.map(m => computeWorksheetForPeriod(m, memo));
+
+  const buildYearBsGroup = (kategori, title, totalTitle) => {
+    const accs = DB.coa.filter(c => c.Kategori === kategori);
+    const monthlyTotals = Array(12).fill(0);
+
+    const rowsHtml = accs.map(acc => {
+      const vals = wsMonths.map(ws => ws.byCode[acc.Kode_Akun]?.bsNetBalance || 0);
+      if (vals.every(v => v === 0)) return "";
+      vals.forEach((v, i) => monthlyTotals[i] += v);
+
+      return `
+        <tr class="hover:bg-slate-50">
+          <td class="px-2 py-1.5 whitespace-nowrap sticky left-0 bg-white border-r border-slate-200 font-medium">${acc.Kode_Akun} ${acc.Nama_Akun}</td>
+          ${vals.map(v => `<td class="px-2 py-1.5 num">${v ? formatNum(v) : "-"}</td>`).join("")}
+        </tr>
+      `;
+    }).join("");
+
+    let extraRow = "";
+    if (kategori === "Ekuitas") {
+      const lbVals = wsMonths.map(ws => ws.labaYtdBerjalan);
+      lbVals.forEach((v, i) => monthlyTotals[i] += v);
+      extraRow = `
+        <tr class="text-emerald-700 font-medium">
+          <td class="px-2 py-1.5 whitespace-nowrap sticky left-0 bg-white border-r border-slate-200">Laba / (Rugi) Periode Berjalan</td>
+          ${lbVals.map(v => `<td class="px-2 py-1.5 num">${v ? formatNum(v) : "-"}</td>`).join("")}
+        </tr>
+      `;
     }
 
-    // Akun Neraca (Aset, Liabilitas, Ekuitas): dampak kas = mutK - mutD
-    const cashImpact = w.mutK - w.mutD;
-    if (cashImpact === 0) return;
+    return {
+      monthlyTotals,
+      html: `
+        <tr class="bg-slate-100 font-bold text-slate-700 uppercase">
+          <td colspan="13" class="px-2 py-1.5 sticky left-0 bg-slate-100">${title}</td>
+        </tr>
+        ${rowsHtml}
+        ${extraRow}
+        <tr class="bg-slate-50 font-bold border-t border-slate-300">
+          <td class="px-2 py-1.5 sticky left-0 bg-slate-50 border-r border-slate-200">${totalTitle}</td>
+          ${monthlyTotals.map(v => `<td class="px-2 py-1.5 num">${formatNum(v)}</td>`).join("")}
+        </tr>
+      `
+    };
+  };
 
-    // Jika akun kontra penyusutan (Akumulasi Penyusutan), gabungkan ke penyesuaian non-kas agar tidak masuk Investasi
-    if (String(w.Pos_Arus_Kas).toLowerCase() === "non-kas" || w.Nama_Akun.toLowerCase().includes("akumulasi penyusutan")) {
-      nonKasItems.push({ label: `Perubahan ${w.Nama_Akun}`, val: cashImpact });
-    } else if (String(w.Pos_Arus_Kas) === "Investasi") {
-      invItems.push({ label: `Perubahan ${w.Nama_Akun}`, val: cashImpact });
-    } else if (String(w.Pos_Arus_Kas) === "Pendanaan") {
-      finItems.push({ label: `Perubahan ${w.Nama_Akun}`, val: cashImpact });
-    } else {
-      wcItems.push({ label: `Perubahan ${w.Nama_Akun}`, val: cashImpact });
-    }
-  });
+  const yAset = buildYearBsGroup("Aset", "ASET", "TOTAL ASET");
+  const yLiab = buildYearBsGroup("Liabilitas", "LIABILITAS", "Total Liabilitas");
+  const yEkui = buildYearBsGroup("Ekuitas", "EKUITAS", "Total Ekuitas");
+  const yTotLE = yLiab.monthlyTotals.map((l, i) => l + yEkui.monthlyTotals[i]);
 
-  const nonKasTotal = nonKasItems.reduce((s, i) => s + i.val, 0);
-  const indOpTotal = CALC.labaBersih + nonKasTotal + wcItems.reduce((s, i) => s + i.val, 0);
-  const indInvTotal = invItems.reduce((s, i) => s + i.val, 0);
-  const indFinTotal = finItems.reduce((s, i) => s + i.val, 0);
-  const netIndirect = indOpTotal + indInvTotal + indFinTotal;
-
-  document.getElementById("indirectCashFlowContainer").innerHTML = `
-    <div>
-      <p class="font-bold text-xs uppercase text-slate-600 mb-1">Aktivitas Operasi</p>
-      <div class="flex justify-between py-1 px-2 font-medium"><span>Laba / (Rugi) Bersih</span><span class="num">${formatRp(CALC.labaBersih)}</span></div>
-      ${nonKasItems.map(i => `<div class="flex justify-between py-1 px-2"><span>Penyesuaian Non-Kas: ${i.label}</span><span class="num">${formatRp(i.val)}</span></div>`).join("")}
-      ${wcItems.map(i => `<div class="flex justify-between py-1 px-2"><span>${i.label}</span><span class="num">${formatRp(i.val)}</span></div>`).join("")}
-      <div class="flex justify-between font-semibold border-t border-slate-200 pt-1 px-2">
-        <span>Arus Kas Bersih Aktivitas Operasi</span><span class="num">${formatRp(indOpTotal)}</span>
-      </div>
-    </div>
-    <div>
-      <p class="font-bold text-xs uppercase text-slate-600 mb-1">Aktivitas Investasi</p>
-      ${invItems.length ? invItems.map(i => `<div class="flex justify-between py-1 px-2"><span>${i.label}</span><span class="num">${formatRp(i.val)}</span></div>`).join("") : `<div class="text-xs text-slate-400 px-2">Tidak ada aktivitas investasi</div>`}
-      <div class="flex justify-between font-semibold border-t border-slate-200 pt-1 px-2">
-        <span>Arus Kas Bersih Aktivitas Investasi</span><span class="num">${formatRp(indInvTotal)}</span>
-      </div>
-    </div>
-    <div>
-      <p class="font-bold text-xs uppercase text-slate-600 mb-1">Aktivitas Pendanaan</p>
-      ${finItems.length ? finItems.map(i => `<div class="flex justify-between py-1 px-2"><span>${i.label}</span><span class="num">${formatRp(i.val)}</span></div>`).join("") : `<div class="text-xs text-slate-400 px-2">Tidak ada aktivitas pendanaan</div>`}
-      <div class="flex justify-between font-semibold border-t border-slate-200 pt-1 px-2">
-        <span>Arus Kas Bersih Aktivitas Pendanaan</span><span class="num">${formatRp(indFinTotal)}</span>
-      </div>
-    </div>
-    <div class="bg-slate-100 p-3 rounded-lg space-y-1 text-xs font-semibold">
-      <div class="flex justify-between"><span>Kenaikan / (Penurunan) Bersih Kas</span><span class="num">${formatRp(netIndirect)}</span></div>
-      <div class="flex justify-between"><span>Saldo Kas Awal Periode</span><span class="num">${formatRp(kasAwal)}</span></div>
-      <div class="flex justify-between text-sm font-bold text-emerald-700 border-t border-slate-300 pt-1">
-        <span>Saldo Kas Akhir (Neraca: ${formatRp(kasAkhir)})</span><span class="num">${formatRp(kasAwal + netIndirect)}</span>
-      </div>
-    </div>
+  container.innerHTML = `
+    <table class="w-full text-xs border-collapse">
+      <thead>
+        <tr class="bg-slate-800 text-white">
+          <th class="px-2 py-2 text-left sticky left-0 bg-slate-800 min-w-[200px]">Akun Neraca</th>
+          ${MONTH_NAMES_SHORT.map(m => `<th class="px-2 py-2 text-right min-w-[90px]">${m} ${year}</th>`).join("")}
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200">
+        ${yAset.html}
+        ${yLiab.html}
+        ${yEkui.html}
+        <tr class="bg-slate-900 text-white font-bold">
+          <td class="px-2 py-2.5 sticky left-0 bg-slate-900 border-r border-slate-700">TOTAL LIABILITAS & EKUITAS</td>
+          ${yTotLE.map(v => `<td class="px-2 py-2.5 num">${formatNum(v)}</td>`).join("")}
+        </tr>
+      </tbody>
+    </table>
   `;
+}
 
-  // Banner Validasi Rekonsiliasi
-  const alertEl = document.getElementById("cfReconcileAlert");
-  const isMatched = Math.abs(netDirect - netIndirect) < 1 && Math.abs((kasAwal + netIndirect) - kasAkhir) < 1;
-  alertEl.className = isMatched
-    ? "p-3 rounded-lg border text-xs font-medium bg-emerald-50 border-emerald-200 text-emerald-800"
-    : "p-3 rounded-lg border text-xs font-medium bg-amber-50 border-amber-200 text-amber-800";
-  alertEl.textContent = isMatched
-    ? `✓ Terrekonsiliasi: Metode Langsung (${formatRp(netDirect)}) = Metode Tidak Langsung (${formatRp(netIndirect)}) = Perubahan Kas di Neraca.`
-    : `⚠ Perhatian: Terdapat transaksi kas majemuk atau klasifikasi Pos_Arus_Kas di COA yang perlu diperiksa.`;
+/* ==================== 8A. ARUS KAS METODE LANGSUNG (TUNGGAL, MoM, YoY, JAN-DES) ==================== */
+function renderDirectCashFlowReport() {
+  const mode = document.getElementById("cfDirectCompareMode").value;
+  const periode = CALC.periode;
+  const wrapper = document.getElementById("cfDirectWrapper");
+  const titleEl = document.getElementById("cfDirectTitle");
+  const labelEl = document.getElementById("cfDirectPeriodLabel");
+  const container = document.getElementById("directCashFlowContainer");
+
+  wrapper.className = mode === "jan_dec"
+    ? "bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-full mx-auto"
+    : "bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-4xl mx-auto";
+
+  const memo = {};
+
+  // MODE 1: PERIODE TUNGGAL
+  if (mode === "single") {
+    titleEl.textContent = "LAPORAN ARUS KAS — METODE LANGSUNG";
+    labelEl.textContent = `Periode: ${periode}`;
+
+    const cf = computeDirectCashFlowForPeriod(periode, memo);
+    const renderBucket = (title, mapObj, subVal) => {
+      const entries = Object.entries(mapObj);
+      return `
+        <div>
+          <h3 class="font-bold text-slate-700 uppercase text-xs tracking-wider border-b border-slate-200 pb-1 mb-2">${title}</h3>
+          <div class="space-y-1">
+            ${entries.length ? entries.map(([k, v]) => `
+              <div class="flex justify-between py-1 px-2 hover:bg-slate-50 rounded">
+                <span>${k}</span>
+                <span class="num">${formatRp(v)}</span>
+              </div>
+            `).join("") : `<div class="text-xs text-slate-400 px-2">Tidak ada arus kas</div>`}
+          </div>
+          <div class="flex justify-between font-bold border-t border-slate-300 mt-2 pt-1.5 px-2">
+            <span>Arus Kas Bersih ${title}</span>
+            <span class="num">${formatRp(subVal)}</span>
+          </div>
+        </div>
+      `;
+    };
+
+    container.innerHTML = `
+      ${renderBucket("Aktivitas Operasi", cf.groups.Operasi, cf.subOp)}
+      ${renderBucket("Aktivitas Investasi", cf.groups.Investasi, cf.subInv)}
+      ${renderBucket("Aktivitas Pendanaan", cf.groups.Pendanaan, cf.subFin)}
+      <div class="bg-slate-100 p-4 rounded-lg space-y-1.5 text-sm font-semibold">
+        <div class="flex justify-between"><span>Kenaikan / (Penurunan) Bersih Kas</span><span class="num">${formatRp(cf.netCash)}</span></div>
+        <div class="flex justify-between"><span>Saldo Kas & Bank Awal Periode</span><span class="num">${formatRp(cf.kasAwal)}</span></div>
+        <div class="flex justify-between text-base font-bold text-emerald-700 border-t border-slate-300 pt-2">
+          <span>Saldo Kas & Bank Akhir Periode</span><span class="num">${formatRp(cf.saldoKasAkhirHitung)}</span>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // MODE 2 & 3: KOMPARASI 2 PERIODE (MoM / YoY)
+  if (mode === "prev_month" || mode === "prev_year") {
+    const compPeriode = mode === "prev_month" ? getPreviousMonthPeriod(periode) : getPreviousYearPeriod(periode);
+    const modeTitle = mode === "prev_month" ? "Perbandingan Bulan Sebelumnya" : "Perbandingan Tahun Sebelumnya";
+    titleEl.textContent = "ARUS KAS KOMPARATIF — METODE LANGSUNG";
+    labelEl.textContent = `${modeTitle}: ${periode} vs ${compPeriode}`;
+
+    const cfCurr = computeDirectCashFlowForPeriod(periode, memo);
+    const cfPrev = computeDirectCashFlowForPeriod(compPeriode, memo);
+
+    const buildTwoColBucket = (bucketKey, title, totalLabel, subCurr, subPrev) => {
+      const allLabels = Array.from(new Set([
+        ...Object.keys(cfCurr.groups[bucketKey]),
+        ...Object.keys(cfPrev.groups[bucketKey])
+      ]));
+      const rowsHtml = allLabels.map(lbl => {
+        const cVal = cfCurr.groups[bucketKey][lbl] || 0;
+        const pVal = cfPrev.groups[bucketKey][lbl] || 0;
+        const diff = cVal - pVal;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-1.5">${lbl}</td>
+            <td class="px-3 py-1.5 num">${formatNum(cVal)}</td>
+            <td class="px-3 py-1.5 num">${formatNum(pVal)}</td>
+            <td class="px-3 py-1.5 num">${formatNum(diff)}</td>
+            <td class="px-3 py-1.5 num text-xs">${formatPct(diff, pVal)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const totDiff = subCurr - subPrev;
+      return `
+        <tr class="bg-slate-100 font-bold text-xs uppercase text-slate-700"><td colspan="5" class="px-3 py-2">${title}</td></tr>
+        ${rowsHtml || `<tr><td colspan="5" class="px-3 py-1.5 text-xs text-slate-400">Tidak ada arus kas</td></tr>`}
+        <tr class="font-bold border-t border-slate-300 bg-slate-50">
+          <td class="px-3 py-2">${totalLabel}</td>
+          <td class="px-3 py-2 num">${formatNum(subCurr)}</td>
+          <td class="px-3 py-2 num">${formatNum(subPrev)}</td>
+          <td class="px-3 py-2 num">${formatNum(totDiff)}</td>
+          <td class="px-3 py-2 num text-xs">${formatPct(totDiff, subPrev)}</td>
+        </tr>
+      `;
+    };
+
+    const netDiff = cfCurr.netCash - cfPrev.netCash;
+    const awalDiff = cfCurr.kasAwal - cfPrev.kasAwal;
+    const akhirDiff = cfCurr.saldoKasAkhirHitung - cfPrev.saldoKasAkhirHitung;
+
+    container.innerHTML = `
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="bg-slate-800 text-white text-xs uppercase">
+            <th class="px-3 py-2.5 text-left">Uraian Arus Kas</th>
+            <th class="px-3 py-2.5 text-right">${periode} (Rp)</th>
+            <th class="px-3 py-2.5 text-right">${compPeriode} (Rp)</th>
+            <th class="px-3 py-2.5 text-right">Selisih (Rp)</th>
+            <th class="px-3 py-2.5 text-right">%</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          ${buildTwoColBucket("Operasi", "Aktivitas Operasi", "Arus Kas Bersih Operasi", cfCurr.subOp, cfPrev.subOp)}
+          ${buildTwoColBucket("Investasi", "Aktivitas Investasi", "Arus Kas Bersih Investasi", cfCurr.subInv, cfPrev.subInv)}
+          ${buildTwoColBucket("Pendanaan", "Aktivitas Pendanaan", "Arus Kas Bersih Pendanaan", cfCurr.subFin, cfPrev.subFin)}
+          <tr class="bg-slate-200 font-bold">
+            <td class="px-3 py-2">Kenaikan / (Penurunan) Bersih Kas</td>
+            <td class="px-3 py-2 num">${formatNum(cfCurr.netCash)}</td>
+            <td class="px-3 py-2 num">${formatNum(cfPrev.netCash)}</td>
+            <td class="px-3 py-2 num">${formatNum(netDiff)}</td>
+            <td class="px-3 py-2 num text-xs">${formatPct(netDiff, cfPrev.netCash)}</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-1.5">Saldo Kas & Bank Awal Periode</td>
+            <td class="px-3 py-1.5 num">${formatNum(cfCurr.kasAwal)}</td>
+            <td class="px-3 py-1.5 num">${formatNum(cfPrev.kasAwal)}</td>
+            <td class="px-3 py-1.5 num">${formatNum(awalDiff)}</td>
+            <td class="px-3 py-1.5 num text-xs">${formatPct(awalDiff, cfPrev.kasAwal)}</td>
+          </tr>
+          <tr class="bg-emerald-600 text-white font-bold text-base">
+            <td class="px-3 py-3">Saldo Kas & Bank Akhir Periode</td>
+            <td class="px-3 py-3 num">${formatNum(cfCurr.saldoKasAkhirHitung)}</td>
+            <td class="px-3 py-3 num">${formatNum(cfPrev.saldoKasAkhirHitung)}</td>
+            <td class="px-3 py-3 num">${formatNum(akhirDiff)}</td>
+            <td class="px-3 py-3 num text-xs">${formatPct(akhirDiff, cfPrev.saldoKasAkhirHitung)}</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
+    return;
+  }
+
+  // MODE 4: KOMPARASI 12 BULAN (JAN - DES)
+  const year = periode.split("-")[0];
+  titleEl.textContent = `ARUS KAS KOMPARATIF (LANGSUNG) TAHUN ${year}`;
+  labelEl.textContent = `Periode Januari – Desember ${year} (dalam Rupiah)`;
+
+  const months = Array.from({ length: 12 }, (_, idx) => `${year}-${String(idx + 1).padStart(2, "0")}`);
+  const cfMonths = months.map(m => computeDirectCashFlowForPeriod(m, memo));
+
+  const buildYearBucket = (bucketKey, title, totalLabel, subProp) => {
+    const allLabels = Array.from(new Set(cfMonths.flatMap(c => Object.keys(c.groups[bucketKey]))));
+    const subMonths = cfMonths.map(c => c[subProp]);
+    const subTotal = subMonths.reduce((a, b) => a + b, 0);
+
+    const rowsHtml = allLabels.map(lbl => {
+      const vals = cfMonths.map(c => c.groups[bucketKey][lbl] || 0);
+      const rowTot = vals.reduce((a, b) => a + b, 0);
+      return `
+        <tr class="hover:bg-slate-50">
+          <td class="px-2 py-1.5 whitespace-nowrap sticky left-0 bg-white border-r border-slate-200 font-medium">${lbl}</td>
+          ${vals.map(v => `<td class="px-2 py-1.5 num">${v ? formatNum(v) : "-"}</td>`).join("")}
+          <td class="px-2 py-1.5 num font-bold bg-slate-50 border-l border-slate-200">${formatNum(rowTot)}</td>
+        </tr>
+      `;
+    }).join("");
+
+    return `
+      <tr class="bg-slate-100 font-bold text-slate-700 uppercase">
+        <td colspan="14" class="px-2 py-1.5 sticky left-0 bg-slate-100">${title}</td>
+      </tr>
+      ${rowsHtml}
+      <tr class="bg-slate-50 font-bold border-t border-slate-300">
+        <td class="px-2 py-1.5 sticky left-0 bg-slate-50 border-r border-slate-200">${totalLabel}</td>
+        ${subMonths.map(v => `<td class="px-2 py-1.5 num">${formatNum(v)}</td>`).join("")}
+        <td class="px-2 py-1.5 num bg-slate-100 border-l border-slate-200">${formatNum(subTotal)}</td>
+      </tr>
+    `;
+  };
+
+  const netMonths = cfMonths.map(c => c.netCash);
+  const netTotal = netMonths.reduce((a, b) => a + b, 0);
+  const awalMonths = cfMonths.map(c => c.kasAwal);
+  const akhirMonths = cfMonths.map(c => c.saldoKasAkhirHitung);
+
+  container.innerHTML = `
+    <table class="w-full text-xs border-collapse">
+      <thead>
+        <tr class="bg-slate-800 text-white">
+          <th class="px-2 py-2 text-left sticky left-0 bg-slate-800 min-w-[220px]">Uraian Arus Kas</th>
+          ${MONTH_NAMES_SHORT.map(m => `<th class="px-2 py-2 text-right min-w-[85px]">${m}</th>`).join("")}
+          <th class="px-2 py-2 text-right bg-slate-900 min-w-[100px]">Total ${year}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200">
+        ${buildYearBucket("Operasi", "Aktivitas Operasi", "Arus Kas Bersih Operasi", "subOp")}
+        ${buildYearBucket("Investasi", "Aktivitas Investasi", "Arus Kas Bersih Investasi", "subInv")}
+        ${buildYearBucket("Pendanaan", "Aktivitas Pendanaan", "Arus Kas Bersih Pendanaan", "subFin")}
+        <tr class="bg-slate-200 font-bold">
+          <td class="px-2 py-2 sticky left-0 bg-slate-200 border-r border-slate-300">Kenaikan / (Penurunan) Kas</td>
+          ${netMonths.map(v => `<td class="px-2 py-2 num">${formatNum(v)}</td>`).join("")}
+          <td class="px-2 py-2 num bg-slate-300 border-l border-slate-300">${formatNum(netTotal)}</td>
+        </tr>
+        <tr>
+          <td class="px-2 py-1.5 sticky left-0 bg-white border-r border-slate-200">Saldo Kas Awal</td>
+          ${awalMonths.map(v => `<td class="px-2 py-1.5 num">${formatNum(v)}</td>`).join("")}
+          <td class="px-2 py-1.5 num bg-slate-50 border-l border-slate-200">${formatNum(awalMonths[0])}</td>
+        </tr>
+        <tr class="bg-emerald-600 text-white font-bold">
+          <td class="px-2 py-2.5 sticky left-0 bg-emerald-600 border-r border-emerald-500">Saldo Kas Akhir</td>
+          ${akhirMonths.map(v => `<td class="px-2 py-2.5 num">${formatNum(v)}</td>`).join("")}
+          <td class="px-2 py-2.5 num bg-emerald-700 border-l border-emerald-500">${formatNum(akhirMonths[11])}</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+}
+
+/* ==================== 8B. ARUS KAS METODE TIDAK LANGSUNG (TUNGGAL, MoM, YoY, JAN-DES) ==================== */
+function renderIndirectCashFlowReport() {
+  const mode = document.getElementById("cfIndirectCompareMode").value;
+  const periode = CALC.periode;
+  const wrapper = document.getElementById("cfIndirectWrapper");
+  const titleEl = document.getElementById("cfIndirectTitle");
+  const labelEl = document.getElementById("cfIndirectPeriodLabel");
+  const container = document.getElementById("indirectCashFlowContainer");
+
+  wrapper.className = mode === "jan_dec"
+    ? "bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-full mx-auto"
+    : "bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-4xl mx-auto";
+
+  const memo = {};
+
+  // MODE 1: PERIODE TUNGGAL
+  if (mode === "single") {
+    titleEl.textContent = "LAPORAN ARUS KAS — METODE TIDAK LANGSUNG";
+    labelEl.textContent = `Periode: ${periode}`;
+
+    const cf = computeIndirectCashFlowForPeriod(periode, memo);
+    const renderMapRows = (mapObj) => Object.entries(mapObj).map(([k, v]) => `
+      <div class="flex justify-between py-1 px-2 hover:bg-slate-50 rounded">
+        <span>${k}</span>
+        <span class="num">${formatRp(v)}</span>
+      </div>
+    `).join("");
+
+    container.innerHTML = `
+      <div>
+        <h3 class="font-bold text-slate-700 uppercase text-xs tracking-wider border-b border-slate-200 pb-1 mb-2">Aktivitas Operasi</h3>
+        <div class="space-y-1">
+          <div class="flex justify-between py-1 px-2 font-semibold"><span>Laba / (Rugi) Bersih</span><span class="num">${formatRp(cf.labaBersih)}</span></div>
+          ${renderMapRows(cf.nonKasMap)}
+          ${renderMapRows(cf.wcMap)}
+        </div>
+        <div class="flex justify-between font-bold border-t border-slate-300 mt-2 pt-1.5 px-2">
+          <span>Arus Kas Bersih Aktivitas Operasi</span>
+          <span class="num">${formatRp(cf.subOp)}</span>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="font-bold text-slate-700 uppercase text-xs tracking-wider border-b border-slate-200 pb-1 mb-2">Aktivitas Investasi</h3>
+        <div class="space-y-1">
+          ${Object.keys(cf.invMap).length ? renderMapRows(cf.invMap) : `<div class="text-xs text-slate-400 px-2">Tidak ada aktivitas investasi</div>`}
+        </div>
+        <div class="flex justify-between font-bold border-t border-slate-300 mt-2 pt-1.5 px-2">
+          <span>Arus Kas Bersih Aktivitas Investasi</span>
+          <span class="num">${formatRp(cf.subInv)}</span>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="font-bold text-slate-700 uppercase text-xs tracking-wider border-b border-slate-200 pb-1 mb-2">Aktivitas Pendanaan</h3>
+        <div class="space-y-1">
+          ${Object.keys(cf.finMap).length ? renderMapRows(cf.finMap) : `<div class="text-xs text-slate-400 px-2">Tidak ada aktivitas pendanaan</div>`}
+        </div>
+        <div class="flex justify-between font-bold border-t border-slate-300 mt-2 pt-1.5 px-2">
+          <span>Arus Kas Bersih Aktivitas Pendanaan</span>
+          <span class="num">${formatRp(cf.subFin)}</span>
+        </div>
+      </div>
+
+      <div class="bg-slate-100 p-4 rounded-lg space-y-1.5 text-sm font-semibold">
+        <div class="flex justify-between"><span>Kenaikan / (Penurunan) Bersih Kas</span><span class="num">${formatRp(cf.netCash)}</span></div>
+        <div class="flex justify-between"><span>Saldo Kas & Bank Awal Periode</span><span class="num">${formatRp(cf.kasAwal)}</span></div>
+        <div class="flex justify-between text-base font-bold text-emerald-700 border-t border-slate-300 pt-2">
+          <span>Saldo Kas & Bank Akhir Periode</span><span class="num">${formatRp(cf.saldoKasAkhirHitung)}</span>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // MODE 2 & 3: KOMPARASI 2 PERIODE (MoM / YoY)
+  if (mode === "prev_month" || mode === "prev_year") {
+    const compPeriode = mode === "prev_month" ? getPreviousMonthPeriod(periode) : getPreviousYearPeriod(periode);
+    const modeTitle = mode === "prev_month" ? "Perbandingan Bulan Sebelumnya" : "Perbandingan Tahun Sebelumnya";
+    titleEl.textContent = "ARUS KAS KOMPARATIF — METODE TIDAK LANGSUNG";
+    labelEl.textContent = `${modeTitle}: ${periode} vs ${compPeriode}`;
+
+    const cfCurr = computeIndirectCashFlowForPeriod(periode, memo);
+    const cfPrev = computeIndirectCashFlowForPeriod(compPeriode, memo);
+
+    const buildMapComparison = (currMap, prevMap) => {
+      const labels = Array.from(new Set([...Object.keys(currMap), ...Object.keys(prevMap)]));
+      return labels.map(lbl => {
+        const cVal = currMap[lbl] || 0;
+        const pVal = prevMap[lbl] || 0;
+        const diff = cVal - pVal;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-1.5">${lbl}</td>
+            <td class="px-3 py-1.5 num">${formatNum(cVal)}</td>
+            <td class="px-3 py-1.5 num">${formatNum(pVal)}</td>
+            <td class="px-3 py-1.5 num">${formatNum(diff)}</td>
+            <td class="px-3 py-1.5 num text-xs">${formatPct(diff, pVal)}</td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    const lbDiff = cfCurr.labaBersih - cfPrev.labaBersih;
+    const opDiff = cfCurr.subOp - cfPrev.subOp;
+    const invDiff = cfCurr.subInv - cfPrev.subInv;
+    const finDiff = cfCurr.subFin - cfPrev.subFin;
+    const netDiff = cfCurr.netCash - cfPrev.netCash;
+    const awalDiff = cfCurr.kasAwal - cfPrev.kasAwal;
+    const akhirDiff = cfCurr.saldoKasAkhirHitung - cfPrev.saldoKasAkhirHitung;
+
+    container.innerHTML = `
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="bg-slate-800 text-white text-xs uppercase">
+            <th class="px-3 py-2.5 text-left">Uraian Rekonsiliasi Arus Kas</th>
+            <th class="px-3 py-2.5 text-right">${periode} (Rp)</th>
+            <th class="px-3 py-2.5 text-right">${compPeriode} (Rp)</th>
+            <th class="px-3 py-2.5 text-right">Selisih (Rp)</th>
+            <th class="px-3 py-2.5 text-right">%</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          <tr class="bg-slate-100 font-bold text-xs uppercase text-slate-700"><td colspan="5" class="px-3 py-2">Aktivitas Operasi</td></tr>
+          <tr class="font-medium">
+            <td class="px-3 py-1.5">Laba / (Rugi) Bersih</td>
+            <td class="px-3 py-1.5 num">${formatNum(cfCurr.labaBersih)}</td>
+            <td class="px-3 py-1.5 num">${formatNum(cfPrev.labaBersih)}</td>
+            <td class="px-3 py-1.5 num">${formatNum(lbDiff)}</td>
+            <td class="px-3 py-1.5 num text-xs">${formatPct(lbDiff, cfPrev.labaBersih)}</td>
+          </tr>
+          ${buildMapComparison(cfCurr.nonKasMap, cfPrev.nonKasMap)}
+          ${buildMapComparison(cfCurr.wcMap, cfPrev.wcMap)}
+          <tr class="font-bold border-t border-slate-300 bg-slate-50">
+            <td class="px-3 py-2">Arus Kas Bersih Aktivitas Operasi</td>
+            <td class="px-3 py-2 num">${formatNum(cfCurr.subOp)}</td>
+            <td class="px-3 py-2 num">${formatNum(cfPrev.subOp)}</td>
+            <td class="px-3 py-2 num">${formatNum(opDiff)}</td>
+            <td class="px-3 py-2 num text-xs">${formatPct(opDiff, cfPrev.subOp)}</td>
+          </tr>
+
+          <tr class="bg-slate-100 font-bold text-xs uppercase text-slate-700"><td colspan="5" class="px-3 py-2">Aktivitas Investasi</td></tr>
+          ${buildMapComparison(cfCurr.invMap, cfPrev.invMap) || `<tr><td colspan="5" class="px-3 py-1.5 text-xs text-slate-400">Tidak ada aktivitas investasi</td></tr>`}
+          <tr class="font-bold border-t border-slate-300 bg-slate-50">
+            <td class="px-3 py-2">Arus Kas Bersih Aktivitas Investasi</td>
+            <td class="px-3 py-2 num">${formatNum(cfCurr.subInv)}</td>
+            <td class="px-3 py-2 num">${formatNum(cfPrev.subInv)}</td>
+            <td class="px-3 py-2 num">${formatNum(invDiff)}</td>
+            <td class="px-3 py-2 num text-xs">${formatPct(invDiff, cfPrev.subInv)}</td>
+          </tr>
+
+          <tr class="bg-slate-100 font-bold text-xs uppercase text-slate-700"><td colspan="5" class="px-3 py-2">Aktivitas Pendanaan</td></tr>
+          ${buildMapComparison(cfCurr.finMap, cfPrev.finMap) || `<tr><td colspan="5" class="px-3 py-1.5 text-xs text-slate-400">Tidak ada aktivitas pendanaan</td></tr>`}
+          <tr class="font-bold border-t border-slate-300 bg-slate-50">
+            <td class="px-3 py-2">Arus Kas Bersih Aktivitas Pendanaan</td>
+            <td class="px-3 py-2 num">${formatNum(cfCurr.subFin)}</td>
+            <td class="px-3 py-2 num">${formatNum(cfPrev.subFin)}</td>
+            <td class="px-3 py-2 num">${formatNum(finDiff)}</td>
+            <td class="px-3 py-2 num text-xs">${formatPct(finDiff, cfPrev.subFin)}</td>
+          </tr>
+
+          <tr class="bg-slate-200 font-bold">
+            <td class="px-3 py-2">Kenaikan / (Penurunan) Bersih Kas</td>
+            <td class="px-3 py-2 num">${formatNum(cfCurr.netCash)}</td>
+            <td class="px-3 py-2 num">${formatNum(cfPrev.netCash)}</td>
+            <td class="px-3 py-2 num">${formatNum(netDiff)}</td>
+            <td class="px-3 py-2 num text-xs">${formatPct(netDiff, cfPrev.netCash)}</td>
+          </tr>
+          <tr>
+            <td class="px-3 py-1.5">Saldo Kas & Bank Awal Periode</td>
+            <td class="px-3 py-1.5 num">${formatNum(cfCurr.kasAwal)}</td>
+            <td class="px-3 py-1.5 num">${formatNum(cfPrev.kasAwal)}</td>
+            <td class="px-3 py-1.5 num">${formatNum(awalDiff)}</td>
+            <td class="px-3 py-1.5 num text-xs">${formatPct(awalDiff, cfPrev.kasAwal)}</td>
+          </tr>
+          <tr class="bg-emerald-600 text-white font-bold text-base">
+            <td class="px-3 py-3">Saldo Kas & Bank Akhir Periode</td>
+            <td class="px-3 py-3 num">${formatNum(cfCurr.saldoKasAkhirHitung)}</td>
+            <td class="px-3 py-3 num">${formatNum(cfPrev.saldoKasAkhirHitung)}</td>
+            <td class="px-3 py-3 num">${formatNum(akhirDiff)}</td>
+            <td class="px-3 py-3 num text-xs">${formatPct(akhirDiff, cfPrev.saldoKasAkhirHitung)}</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
+    return;
+  }
+
+  // MODE 4: KOMPARASI 12 BULAN (JAN - DES)
+  const year = periode.split("-")[0];
+  titleEl.textContent = `ARUS KAS KOMPARATIF (TIDAK LANGSUNG) TAHUN ${year}`;
+  labelEl.textContent = `Periode Januari – Desember ${year} (dalam Rupiah)`;
+
+  const months = Array.from({ length: 12 }, (_, idx) => `${year}-${String(idx + 1).padStart(2, "0")}`);
+  const cfMonths = months.map(m => computeIndirectCashFlowForPeriod(m, memo));
+
+  const buildYearMapRows = (mapProp) => {
+    const labels = Array.from(new Set(cfMonths.flatMap(c => Object.keys(c[mapProp]))));
+    return labels.map(lbl => {
+      const vals = cfMonths.map(c => c[mapProp][lbl] || 0);
+      const rowTot = vals.reduce((a, b) => a + b, 0);
+      return `
+        <tr class="hover:bg-slate-50">
+          <td class="px-2 py-1.5 whitespace-nowrap sticky left-0 bg-white border-r border-slate-200 font-medium">${lbl}</td>
+          ${vals.map(v => `<td class="px-2 py-1.5 num">${v ? formatNum(v) : "-"}</td>`).join("")}
+          <td class="px-2 py-1.5 num font-bold bg-slate-50 border-l border-slate-200">${formatNum(rowTot)}</td>
+        </tr>
+      `;
+    }).join("");
+  };
+
+  const lbMonths = cfMonths.map(c => c.labaBersih);
+  const lbTot = lbMonths.reduce((a, b) => a + b, 0);
+  const opMonths = cfMonths.map(c => c.subOp);
+  const opTot = opMonths.reduce((a, b) => a + b, 0);
+  const invMonths = cfMonths.map(c => c.subInv);
+  const invTot = invMonths.reduce((a, b) => a + b, 0);
+  const finMonths = cfMonths.map(c => c.subFin);
+  const finTot = finMonths.reduce((a, b) => a + b, 0);
+  const netMonths = cfMonths.map(c => c.netCash);
+  const netTot = netMonths.reduce((a, b) => a + b, 0);
+  const awalMonths = cfMonths.map(c => c.kasAwal);
+  const akhirMonths = cfMonths.map(c => c.saldoKasAkhirHitung);
+
+  container.innerHTML = `
+    <table class="w-full text-xs border-collapse">
+      <thead>
+        <tr class="bg-slate-800 text-white">
+          <th class="px-2 py-2 text-left sticky left-0 bg-slate-800 min-w-[220px]">Uraian Rekonsiliasi</th>
+          ${MONTH_NAMES_SHORT.map(m => `<th class="px-2 py-2 text-right min-w-[85px]">${m}</th>`).join("")}
+          <th class="px-2 py-2 text-right bg-slate-900 min-w-[100px]">Total ${year}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200">
+        <tr class="bg-slate-100 font-bold text-slate-700 uppercase"><td colspan="14" class="px-2 py-1.5 sticky left-0 bg-slate-100">Aktivitas Operasi</td></tr>
+        <tr class="font-medium">
+          <td class="px-2 py-1.5 sticky left-0 bg-white border-r border-slate-200">Laba / (Rugi) Bersih</td>
+          ${lbMonths.map(v => `<td class="px-2 py-1.5 num">${formatNum(v)}</td>`).join("")}
+          <td class="px-2 py-1.5 num font-bold bg-slate-50 border-l border-slate-200">${formatNum(lbTot)}</td>
+        </tr>
+        ${buildYearMapRows("nonKasMap")}
+        ${buildYearMapRows("wcMap")}
+        <tr class="bg-slate-50 font-bold border-t border-slate-300">
+          <td class="px-2 py-1.5 sticky left-0 bg-slate-50 border-r border-slate-200">Arus Kas Bersih Operasi</td>
+          ${opMonths.map(v => `<td class="px-2 py-1.5 num">${formatNum(v)}</td>`).join("")}
+          <td class="px-2 py-1.5 num bg-slate-100 border-l border-slate-200">${formatNum(opTot)}</td>
+        </tr>
+
+        <tr class="bg-slate-100 font-bold text-slate-700 uppercase"><td colspan="14" class="px-2 py-1.5 sticky left-0 bg-slate-100">Aktivitas Investasi</td></tr>
+        ${buildYearMapRows("invMap")}
+        <tr class="bg-slate-50 font-bold border-t border-slate-300">
+          <td class="px-2 py-1.5 sticky left-0 bg-slate-50 border-r border-slate-200">Arus Kas Bersih Investasi</td>
+          ${invMonths.map(v => `<td class="px-2 py-1.5 num">${formatNum(v)}</td>`).join("")}
+          <td class="px-2 py-1.5 num bg-slate-100 border-l border-slate-200">${formatNum(invTot)}</td>
+        </tr>
+
+        <tr class="bg-slate-100 font-bold text-slate-700 uppercase"><td colspan="14" class="px-2 py-1.5 sticky left-0 bg-slate-100">Aktivitas Pendanaan</td></tr>
+        ${buildYearMapRows("finMap")}
+        <tr class="bg-slate-50 font-bold border-t border-slate-300">
+          <td class="px-2 py-1.5 sticky left-0 bg-slate-50 border-r border-slate-200">Arus Kas Bersih Pendanaan</td>
+          ${finMonths.map(v => `<td class="px-2 py-1.5 num">${formatNum(v)}</td>`).join("")}
+          <td class="px-2 py-1.5 num bg-slate-100 border-l border-slate-200">${formatNum(finTot)}</td>
+        </tr>
+
+        <tr class="bg-slate-200 font-bold">
+          <td class="px-2 py-2 sticky left-0 bg-slate-200 border-r border-slate-300">Kenaikan / (Penurunan) Kas</td>
+          ${netMonths.map(v => `<td class="px-2 py-2 num">${formatNum(v)}</td>`).join("")}
+          <td class="px-2 py-2 num bg-slate-300 border-l border-slate-300">${formatNum(netTot)}</td>
+        </tr>
+        <tr>
+          <td class="px-2 py-1.5 sticky left-0 bg-white border-r border-slate-200">Saldo Kas Awal</td>
+          ${awalMonths.map(v => `<td class="px-2 py-1.5 num">${formatNum(v)}</td>`).join("")}
+          <td class="px-2 py-1.5 num bg-slate-50 border-l border-slate-200">${formatNum(awalMonths[0])}</td>
+        </tr>
+        <tr class="bg-emerald-600 text-white font-bold">
+          <td class="px-2 py-2.5 sticky left-0 bg-emerald-600 border-r border-emerald-500">Saldo Kas Akhir</td>
+          ${akhirMonths.map(v => `<td class="px-2 py-2.5 num">${formatNum(v)}</td>`).join("")}
+          <td class="px-2 py-2.5 num bg-emerald-700 border-l border-emerald-500">${formatNum(akhirMonths[11])}</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
 }
 
 function renderCoaMaster() {
@@ -1050,7 +2000,7 @@ function renderCoaMaster() {
   `).join("");
 }
 
-/* ==================== JOURNAL ENTRY FORM (AUTOCOMPLETE) ==================== */
+/* ==================== JOURNAL ENTRY FORM ==================== */
 function initDefaultJournalRows() {
   document.getElementById("journalLinesBody").innerHTML = "";
   addJournalLineRow();
@@ -1061,15 +2011,56 @@ function addJournalLineRow() {
   const tbody = document.getElementById("journalLinesBody");
   const tr = document.createElement("tr");
   tr.innerHTML = `
-    <td class="p-2"><input type="text" list="coaDataList" onfocus="this.select()" placeholder="Ketik kode/nama akun..." class="j-akun w-full border border-slate-300 rounded px-2 py-1.5 text-xs" /></td>
+    <td class="p-2"><input type="text" list="coaDataList" onchange="autoDetectCashChecklist()" onfocus="this.select()" placeholder="Ketik kode/nama akun..." class="j-akun w-full border border-slate-300 rounded px-2 py-1.5 text-xs" /></td>
     <td class="p-2"><input type="text" list="pembantuDataList" onfocus="this.select()" placeholder="Ketik kode/nama..." class="j-pembantu w-full border border-slate-300 rounded px-2 py-1.5 text-xs" /></td>
     <td class="p-2"><input type="text" class="j-ket w-full border border-slate-300 rounded px-2 py-1.5 text-xs" placeholder="Uraian transaksi..." /></td>
     <td class="p-2"><input type="number" min="0" value="0" oninput="updateJournalTotals()" class="j-debit w-full border border-slate-300 rounded px-2 py-1.5 text-xs num" /></td>
     <td class="p-2"><input type="number" min="0" value="0" oninput="updateJournalTotals()" class="j-kredit w-full border border-slate-300 rounded px-2 py-1.5 text-xs num" /></td>
-    <td class="p-2"><select class="j-cf w-full border border-slate-300 rounded px-2 py-1.5 text-xs">${CASH_FLOW_DIRECT_OPTIONS.map(o => `<option value="${o}">${o || "-"}</option>`).join("")}</select></td>
-    <td class="p-2 text-center"><button type="button" onclick="this.closest('tr').remove(); updateJournalTotals();" class="text-rose-500 hover:text-rose-700 font-bold">×</button></td>
+    <td class="p-2 text-center">
+      <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+        <input type="checkbox" class="j-cf-check w-4 h-4 accent-emerald-600 rounded cursor-pointer" />
+        <span class="j-cf-badge text-[11px] text-slate-400"></span>
+      </label>
+    </td>
+    <td class="p-2 text-center"><button type="button" onclick="this.closest('tr').remove(); updateJournalTotals(); autoDetectCashChecklist();" class="text-rose-500 hover:text-rose-700 font-bold">×</button></td>
   `;
   tbody.appendChild(tr);
+}
+
+function autoDetectCashChecklist() {
+  const rows = Array.from(document.querySelectorAll("#journalLinesBody tr"));
+  const rowInfos = rows.map(tr => {
+    const code = extractCode(tr.querySelector(".j-akun").value);
+    const acc = DB.coa.find(c => String(c.Kode_Akun) === code);
+    const isKas = acc && String(acc.Sub_Kategori || "").toLowerCase().includes("kas");
+    return { tr, code, acc, isKas };
+  });
+
+  const hasKasLine = rowInfos.some(r => r.isKas);
+
+  rowInfos.forEach(({ tr, acc, isKas }) => {
+    const chk = tr.querySelector(".j-cf-check");
+    const badge = tr.querySelector(".j-cf-badge");
+
+    if (!acc) {
+      chk.checked = false;
+      chk.disabled = false;
+      badge.textContent = "";
+      return;
+    }
+
+    if (isKas) {
+      chk.checked = false;
+      chk.disabled = true;
+      badge.textContent = "(Akun Kas)";
+      badge.className = "j-cf-badge text-[11px] text-slate-400 italic";
+    } else {
+      chk.disabled = false;
+      chk.checked = hasKasLine;
+      badge.textContent = hasKasLine ? (acc.Pos_Arus_Kas || "Operasi") : "";
+      badge.className = "j-cf-badge text-[11px] text-emerald-700 font-medium";
+    }
+  });
 }
 
 function updateJournalTotals() {
@@ -1102,14 +2093,17 @@ async function submitJournal() {
 
   const lines = [];
   let totD = 0, totK = 0;
+  let invalidCode = null;
 
   document.querySelectorAll("#journalLinesBody tr").forEach(tr => {
     const kodeAkun = extractCode(tr.querySelector(".j-akun").value);
     const debit = Number(tr.querySelector(".j-debit").value) || 0;
     const kredit = Number(tr.querySelector(".j-kredit").value) || 0;
+    const isChecked = tr.querySelector(".j-cf-check").checked;
+
     if (kodeAkun && (debit > 0 || kredit > 0)) {
       if (!validCodes.has(kodeAkun)) {
-        alert(`Kode akun "${kodeAkun}" tidak ditemukan di COA.`);
+        invalidCode = kodeAkun;
         return;
       }
       totD += debit;
@@ -1123,11 +2117,12 @@ async function submitJournal() {
         Keterangan: tr.querySelector(".j-ket").value.trim(),
         Debit: debit,
         Kredit: kredit,
-        Kategori_Arus_Kas: tr.querySelector(".j-cf").value
+        Kategori_Arus_Kas: isChecked ? "YA" : ""
       });
     }
   });
 
+  if (invalidCode) return alert(`Kode akun "${invalidCode}" tidak ditemukan di COA.`);
   if (lines.length < 2) return alert("Minimal isi 2 baris akun yang valid.");
   if (Math.abs(totD - totK) > 0.01) return alert("Total Debit dan Kredit harus seimbang!");
 
@@ -1138,6 +2133,7 @@ async function submitJournal() {
   try {
     const res = await fetch(url, {
       method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ token, action: "addJournal", lines })
     });
     const json = await res.json();
@@ -1201,6 +2197,7 @@ async function executeClosePeriod() {
     const token = localStorage.getItem("sa_api_token");
     const res = await fetch(url, {
       method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ token, action: "closePeriod", periode, nextPeriode, labaBersih: CALC.labaBersih, nextBalances })
     });
     const json = await res.json();
@@ -1219,8 +2216,8 @@ function switchTab(tabName) {
   document.querySelectorAll(".nav-btn").forEach(btn => {
     const active = btn.dataset.tab === tabName;
     btn.className = active
-      ? "nav-btn px-3.5 py-2.5 border-b-2 border-emerald-400 text-emerald-400 whitespace-nowrap"
-      : "nav-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap";
+      ? "nav-btn px-3 py-2.5 border-b-2 border-emerald-400 text-emerald-400 whitespace-nowrap"
+      : "nav-btn px-3 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap";
   });
 }
 
@@ -1243,6 +2240,13 @@ function formatRp(n) {
   const val = Number(n) || 0;
   const formatted = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.abs(val));
   return val < 0 ? `(Rp ${formatted})` : `Rp ${formatted}`;
+}
+
+function formatPct(diff, base) {
+  if (!base || base === 0) return diff === 0 ? "0%" : "N/A";
+  const pct = (diff / Math.abs(base)) * 100;
+  const sign = pct > 0 ? "+" : "";
+  return `${sign}${pct.toFixed(1)}%`;
 }
 </script>
 </body>
