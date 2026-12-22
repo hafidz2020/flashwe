@@ -185,7 +185,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Transaksi</label>
-            <input type="date" id="jTanggal" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input type="date" id="jTanggal" onchange="syncJournalFormLockState()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">ID Jurnal</label>
@@ -532,7 +532,8 @@
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="text-base font-bold text-slate-800">Tutup Buku Periode (<span id="closePeriodTitle"></span>)</h2>
-          <p class="text-xs text-slate-500">Mengunci jurnal periode ini dan memindahkan saldo akhir Neraca + Laba Bersih menjadi Saldo Awal bulan berikutnya.</p>
+          <p class="text-xs text-slate-500">Mengunci jurnal periode ini (Closed) dan memindahkan saldo akhir Neraca + Laba Bersih menjadi Saldo Awal bulan berikutnya. Untuk membuka kembali, ubah status menjadi Open di tab Log_Tutup_Buku Google Sheets lalu klik Sinkronkan.</p>
+          <p id="closePeriodStatusNote" class="text-xs font-semibold mt-1.5 text-slate-600"></p>
         </div>
         <button onclick="executeClosePeriod()" id="btnClosePeriod" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-4 py-2.5 rounded-lg">
           🔒 Tutup Buku Periode Ini
@@ -837,7 +838,13 @@ async function fetchAllData() {
       const matched = findCoaByCode(s.Kode_Akun);
       s.Kode_Akun = matched ? matched.Kode_Akun : normalizeCode(s.Kode_Akun);
       s.Kode_Pembantu = normalizeCode(s.Kode_Pembantu);
+      s.Periode = normalizePeriodKey(s.Periode);
     });
+    DB.logTutupBuku = (DB.logTutupBuku || []).map(l => ({
+      ...l,
+      Periode: normalizePeriodKey(l.Periode),
+      Status: String(l.Status || "").trim()
+    }));
 
     populateSelectors();
     recalculateAll();
@@ -863,12 +870,54 @@ function compareJournalIdAsc(idA, idB) {
   return String(idA || "").localeCompare(String(idB || ""), undefined, { numeric: true, sensitivity: "base" });
 }
 
+function normalizePeriodKey(val) {
+  const s = String(val || "").trim();
+  const matchYm = s.match(/(\d{4})[-\/](\d{1,2})/);
+  if (matchYm) return `${matchYm[1]}-${matchYm[2].padStart(2, "0")}`;
+  const matchMy = s.match(/^(\d{1,2})[-\/](\d{4})$/);
+  if (matchMy) return `${matchMy[2]}-${matchMy[1].padStart(2, "0")}`;
+  return s.slice(0, 7);
+}
+
+function isPeriodClosed(periode) {
+  const target = normalizePeriodKey(periode);
+  if (!target || !Array.isArray(DB.logTutupBuku)) return false;
+  return DB.logTutupBuku.some(
+    l => normalizePeriodKey(l.Periode) === target &&
+         String(l.Status || "").trim().toLowerCase() === "closed"
+  );
+}
+
+function syncJournalFormLockState() {
+  const tgl = document.getElementById("jTanggal").value;
+  const formPeriode = normalizePeriodKey(tgl || CALC.periode);
+  const closed = isPeriodClosed(formPeriode);
+
+  const badge = document.getElementById("periodLockBadge");
+  badge.textContent = closed
+    ? `Periode ${formPeriode} Closed (Terkunci)`
+    : `Periode ${formPeriode} Open`;
+  badge.className = closed
+    ? "text-xs px-3 py-1 rounded-full bg-rose-100 text-rose-700 font-semibold"
+    : "text-xs px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-semibold";
+
+  const btnSubmit = document.getElementById("btnSubmitJournal");
+  btnSubmit.disabled = closed;
+  btnSubmit.classList.toggle("opacity-50", closed);
+  btnSubmit.classList.toggle("cursor-not-allowed", closed);
+  if (closed) {
+    btnSubmit.textContent = `🔒 Periode ${formPeriode} Terkunci`;
+  } else {
+    btnSubmit.textContent = EDITING_JOURNAL_ID ? "Simpan Perubahan Jurnal" : "Simpan Jurnal ke Sheets";
+  }
+}
+
 function populateSelectors() {
   const periods = new Set();
   const validPeriodRegex = /^\d{4}-\d{2}$/;
 
   const addIfValid = (val) => {
-    const p = String(val || "").trim().slice(0, 7);
+    const p = normalizePeriodKey(val);
     if (validPeriodRegex.test(p)) periods.add(p);
   };
 
@@ -930,7 +979,7 @@ function computeWorksheetForPeriod(targetPeriode, memo = {}) {
 
   const [yStr, mStr] = targetPeriode.split("-");
   const mNum = Number(mStr);
-  const hasExplicitSa = DB.saldoAwal.some(r => String(r.Periode).startsWith(targetPeriode));
+  const hasExplicitSa = DB.saldoAwal.some(r => normalizePeriodKey(r.Periode) === targetPeriode);
   let prevWs = null;
 
   if (!hasExplicitSa && mNum > 1) {
@@ -938,7 +987,7 @@ function computeWorksheetForPeriod(targetPeriode, memo = {}) {
     prevWs = computeWorksheetForPeriod(prevP, memo);
   }
 
-  const periodSa = DB.saldoAwal.filter(r => String(r.Periode).startsWith(targetPeriode));
+  const periodSa = DB.saldoAwal.filter(r => normalizePeriodKey(r.Periode) === targetPeriode);
   const periodJurnal = DB.jurnal.filter(r => String(r.Tanggal).startsWith(targetPeriode));
 
   const rows = DB.coa.map(acc => {
@@ -1103,8 +1152,6 @@ function computeIndirectCashFlowForPeriod(targetPeriode, memo = {}) {
     const cashImpact = w.mutK - w.mutD;
     if (cashImpact === 0) return;
 
-    // Kecualikan akun Akumulasi Penyusutan / Amortisasi sepenuhnya dari kelompok Aktivitas Investasi & Modal Kerja
-    // (dampak penyusutan berjalan sudah ditangani pada penyesuaian Non-Kas di Aktivitas Operasi)
     if (namaLower.includes("akumulasi penyusutan") || namaLower.includes("akumulasi amortisasi")) {
       return;
     }
@@ -1142,15 +1189,24 @@ function recalculateAll() {
   document.getElementById("journalListPeriodLabel").textContent = periode;
   document.getElementById("nlPeriodLabel").textContent = periode;
 
-  const log = DB.logTutupBuku.find(l => String(l.Periode) === periode);
-  const isClosed = log && String(log.Status).toLowerCase() === "closed";
-  const badge = document.getElementById("periodLockBadge");
-  badge.textContent = isClosed ? "Periode Closed (Terkunci)" : "Periode Open";
-  badge.className = isClosed
-    ? "text-xs px-3 py-1 rounded-full bg-rose-100 text-rose-700 font-semibold"
-    : "text-xs px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-semibold";
-  document.getElementById("btnClosePeriod").disabled = isClosed;
-  document.getElementById("btnClosePeriod").classList.toggle("opacity-50", isClosed);
+  const isClosed = isPeriodClosed(periode);
+  const btnClose = document.getElementById("btnClosePeriod");
+  btnClose.disabled = isClosed;
+  btnClose.classList.toggle("opacity-50", isClosed);
+  btnClose.classList.toggle("cursor-not-allowed", isClosed);
+  btnClose.textContent = isClosed ? "🔒 Periode Sudah Ditutup (Closed)" : "🔒 Tutup Buku Periode Ini";
+
+  const statusNote = document.getElementById("closePeriodStatusNote");
+  if (statusNote) {
+    statusNote.textContent = isClosed
+      ? `Status Periode ${periode}: CLOSED (Terkunci — jurnal tidak dapat ditambah, diubah, atau dihapus).`
+      : `Status Periode ${periode}: OPEN (Aktif — transaksi jurnal dapat dicatat, diubah, atau dihapus).`;
+    statusNote.className = isClosed
+      ? "text-xs font-semibold mt-1.5 text-rose-600"
+      : "text-xs font-semibold mt-1.5 text-emerald-600";
+  }
+
+  syncJournalFormLockState();
 
   const wsData = computeWorksheetForPeriod(periode);
   CALC.worksheet = wsData.rows;
@@ -1206,9 +1262,7 @@ function renderDashboard(periodJurnal) {
 function renderJournalList() {
   const periode = CALC.periode;
   const keyword = (document.getElementById("journalSearchInput").value || "").toLowerCase().trim();
-
-  const log = DB.logTutupBuku.find(l => String(l.Periode) === periode);
-  const isClosed = log && String(log.Status).toLowerCase() === "closed";
+  const isClosed = isPeriodClosed(periode);
 
   let rows = DB.jurnal.filter(r => String(r.Tanggal).startsWith(periode));
   if (keyword) {
@@ -1240,7 +1294,6 @@ function renderJournalList() {
     groupMap[id].lines.push(r);
   });
 
-  // Urutkan dari nomor jurnal terkecil ke terbesar (natural ascending)
   groups.sort((a, b) => compareJournalIdAsc(a.id, b.id) || String(a.tanggal).localeCompare(String(b.tanggal)));
 
   const totDebit = sumBy(rows, "Debit");
@@ -1289,7 +1342,7 @@ function renderJournalList() {
 
       if (idx === 0) {
         if (isClosed) {
-          html += `<td rowspan="${rowSpan}" class="px-3 py-2 align-top text-center text-slate-400 italic no-print">Terkunci</td>`;
+          html += `<td rowspan="${rowSpan}" class="px-3 py-2 align-top text-center text-rose-500 font-semibold italic no-print">🔒 Terkunci</td>`;
         } else {
           html += `
             <td rowspan="${rowSpan}" class="px-3 py-2 align-top text-center whitespace-nowrap no-print">
@@ -1375,20 +1428,20 @@ function computeSubsidiaryStats(entityCode, accFilter, periode, normal) {
 
   const validSaPeriods = Array.from(new Set(
     DB.saldoAwal
-      .filter(r => String(r.Periode || "").startsWith(year) && String(r.Periode).slice(0, 7) <= periode && matchEntityAndAcc(r))
-      .map(r => String(r.Periode).slice(0, 7))
+      .filter(r => normalizePeriodKey(r.Periode).startsWith(year) && normalizePeriodKey(r.Periode) <= periode && matchEntityAndAcc(r))
+      .map(r => normalizePeriodKey(r.Periode))
   )).sort();
 
   const anchorSaPeriod = validSaPeriods.length ? validSaPeriods[validSaPeriods.length - 1] : `${year}-01`;
 
   const anchorSaRows = DB.saldoAwal.filter(
-    r => String(r.Periode || "").startsWith(anchorSaPeriod) && matchEntityAndAcc(r)
+    r => normalizePeriodKey(r.Periode) === anchorSaPeriod && matchEntityAndAcc(r)
   );
   let saDebit = sumBy(anchorSaRows, "Debit");
   let saKredit = sumBy(anchorSaRows, "Kredit");
 
   const priorTxRows = DB.jurnal.filter(r => {
-    const txPeriod = String(r.Tanggal || "").slice(0, 7);
+    const txPeriod = normalizePeriodKey(r.Tanggal);
     return txPeriod >= anchorSaPeriod && txPeriod < periode && matchEntityAndAcc(r);
   });
   saDebit += sumBy(priorTxRows, "Debit");
@@ -3505,14 +3558,15 @@ function startEditJournal(idJurnal) {
   const lines = DB.jurnal.filter(r => String(r.ID_Jurnal) === String(idJurnal));
   if (!lines.length) return alert("Data jurnal tidak ditemukan.");
 
+  const linePeriode = normalizePeriodKey(lines[0].Tanggal);
+  if (isPeriodClosed(linePeriode)) {
+    return alert(`Periode ${linePeriode} sudah ditutup (Closed) dan tidak dapat diubah.`);
+  }
+
   EDITING_JOURNAL_ID = String(idJurnal);
   document.getElementById("journalFormTitle").textContent = `Ubah Jurnal Umum: ${idJurnal}`;
   document.getElementById("journalEditModeBadge").classList.remove("hidden");
   document.getElementById("btnCancelEditJournal").classList.remove("hidden");
-
-  const btnSubmit = document.getElementById("btnSubmitJournal");
-  btnSubmit.textContent = "Simpan Perubahan Jurnal";
-  btnSubmit.className = "bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold px-6 py-2.5 rounded-lg shadow";
 
   document.getElementById("jTanggal").value = lines[0].Tanggal;
   const jIdInput = document.getElementById("jId");
@@ -3524,6 +3578,7 @@ function startEditJournal(idJurnal) {
   lines.forEach(line => addJournalLineRow(line));
   autoDetectCashChecklist(true);
   updateJournalTotals();
+  syncJournalFormLockState();
 
   switchTab("jurnal");
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3535,16 +3590,13 @@ function resetJournalFormToNew() {
   document.getElementById("journalEditModeBadge").classList.add("hidden");
   document.getElementById("btnCancelEditJournal").classList.add("hidden");
 
-  const btnSubmit = document.getElementById("btnSubmitJournal");
-  btnSubmit.textContent = "Simpan Jurnal ke Sheets";
-  btnSubmit.className = "bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-6 py-2.5 rounded-lg shadow";
-
   const jIdInput = document.getElementById("jId");
   jIdInput.readOnly = false;
   document.getElementById("jNoBukti").value = "";
   generateNextJournalId();
   initDefaultJournalRows();
   updateJournalTotals();
+  syncJournalFormLockState();
 }
 
 function cancelEditJournal() {
@@ -3553,6 +3605,11 @@ function cancelEditJournal() {
 }
 
 async function deleteJournalById(idJurnal) {
+  const targetLine = DB.jurnal.find(r => String(r.ID_Jurnal) === String(idJurnal));
+  if (targetLine && isPeriodClosed(normalizePeriodKey(targetLine.Tanggal))) {
+    return alert(`Jurnal ${idJurnal} berada pada periode yang sudah Closed (terkunci) dan tidak dapat dihapus.`);
+  }
+
   if (!confirm(`Yakin ingin menghapus seluruh baris transaksi untuk ID Jurnal "${idJurnal}"? Tindakan ini tidak dapat dibatalkan.`)) {
     return;
   }
@@ -3606,6 +3663,12 @@ async function submitJournal() {
   const url = localStorage.getItem("sa_api_url");
   const token = localStorage.getItem("sa_api_token");
   const tanggal = document.getElementById("jTanggal").value;
+  const targetPeriode = normalizePeriodKey(tanggal);
+
+  if (isPeriodClosed(targetPeriode)) {
+    return alert(`Periode ${targetPeriode} sudah ditutup (Closed). Ubah status di tab Log_Tutup_Buku Google Sheets jika ingin membuka kembali.`);
+  }
+
   const idJurnal = EDITING_JOURNAL_ID || document.getElementById("jId").value.trim();
   const noBukti = document.getElementById("jNoBukti").value.trim();
 
@@ -3671,7 +3734,7 @@ async function submitJournal() {
     alert("Gagal menyimpan jurnal: " + err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = EDITING_JOURNAL_ID ? "Simpan Perubahan Jurnal" : "Simpan Jurnal ke Sheets";
+    syncJournalFormLockState();
   }
 }
 
