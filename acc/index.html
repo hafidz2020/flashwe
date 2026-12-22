@@ -1711,7 +1711,7 @@ function renderBalanceSheet() {
             </div>
           </div>
           <div>
-            <p class="text-xs font-bold text-slate-500 uppercase mb-1">Aset Tetap & Tidak Lancar</p>
+            <p class="text-xs font-bold text-slate-500 uppercase mb-1">Aset Tetap</p>
             ${listItems(asetTetap, true) || `<p class="text-xs text-slate-400 px-2">Rp 0</p>`}
             <div class="flex justify-between font-semibold border-t border-slate-200 mt-1 pt-1 px-2">
               <span>Total Aset Tetap</span>
@@ -1825,7 +1825,7 @@ function renderBalanceSheet() {
     };
 
     const gAsetLancar = buildBsGroup("Aset", "ASET LANCAR", "Total Aset Lancar", isCurrentAssetAccount);
-    const gAsetTetap = buildBsGroup("Aset", "ASET TETAP & TIDAK LANCAR", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
+    const gAsetTetap = buildBsGroup("Aset", "Aset Tetap", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
     const totAsetCurr = gAsetLancar.sumCurr + gAsetTetap.sumCurr;
     const totAsetPrev = gAsetLancar.sumPrev + gAsetTetap.sumPrev;
     const totAsetDiff = totAsetCurr - totAsetPrev;
@@ -1927,7 +1927,7 @@ function renderBalanceSheet() {
   };
 
   const yAsetLancar = buildYearBsGroup("Aset", "ASET LANCAR", "Total Aset Lancar", isCurrentAssetAccount);
-  const yAsetTetap = buildYearBsGroup("Aset", "ASET TETAP & TIDAK LANCAR", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
+  const yAsetTetap = buildYearBsGroup("Aset", "Aset Tetap", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
   const yTotAset = yAsetLancar.monthlyTotals.map((a, i) => a + yAsetTetap.monthlyTotals[i]);
 
   const yLiab = buildYearBsGroup("Liabilitas", "LIABILITAS", "Total Liabilitas");
@@ -3016,7 +3016,7 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
     aoa.push(["", "Total Aset Lancar", totAsetLancar]);
     aoa.push([]);
 
-    aoa.push(["", "ASET TETAP & TIDAK LANCAR", ""]);
+    aoa.push(["", "Aset Tetap", ""]);
     asetTetap.forEach(i => aoa.push([i.Kode_Akun, i.Nama_Akun, i.bsD - i.bsK]));
     aoa.push(["", "Total Aset Tetap", totAsetTetap]);
     aoa.push([]);
@@ -3072,7 +3072,7 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
     };
 
     const gAL = pushGroup("Aset", "ASET LANCAR", "Total Aset Lancar", isCurrentAssetAccount);
-    const gAT = pushGroup("Aset", "ASET TETAP & TIDAK LANCAR", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
+    const gAT = pushGroup("Aset", "Aset Tetap", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
     aoa.push(["", "TOTAL ASET", gAL.sC + gAT.sC, gAL.sP + gAT.sP, (gAL.sC + gAT.sC) - (gAL.sP + gAT.sP)]);
     aoa.push([]);
 
@@ -3116,7 +3116,7 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
   };
 
   const tAL = pushYearGroup("Aset", "ASET LANCAR", "Total Aset Lancar", isCurrentAssetAccount);
-  const tAT = pushYearGroup("Aset", "ASET TETAP & TIDAK LANCAR", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
+  const tAT = pushYearGroup("Aset", "Aset Tetap", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
   aoa.push(["", "TOTAL ASET", ...tAL.map((v, i) => v + tAT[i])]);
   aoa.push([]);
 
