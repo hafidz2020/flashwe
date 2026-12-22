@@ -532,7 +532,8 @@
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="text-base font-bold text-slate-800">Tutup Buku Periode (<span id="closePeriodTitle"></span>)</h2>
-          <p class="text-xs text-slate-500">Mengunci jurnal periode ini (Closed) dan memindahkan saldo akhir Neraca + Laba Bersih menjadi Saldo Awal bulan berikutnya. Untuk membuka kembali, ubah status menjadi Open di tab Log_Tutup_Buku Google Sheets.</p>
+          <p class="text-xs text-slate-500">Mengunci jurnal periode ini (Closed) dan memindahkan saldo akhir Neraca + Laba Bersih menjadi Saldo Awal bulan berikutnya. Untuk membuka kembali, ubah status menjadi Open di tab Log_Tutup_Buku Google Sheets lalu klik Sinkronkan.</p>
+          <p id="closePeriodStatusNote" class="text-xs font-semibold mt-1.5 text-slate-600"></p>
         </div>
         <button onclick="executeClosePeriod()" id="btnClosePeriod" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-4 py-2.5 rounded-lg">
           🔒 Tutup Buku Periode Ini
@@ -837,7 +838,13 @@ async function fetchAllData() {
       const matched = findCoaByCode(s.Kode_Akun);
       s.Kode_Akun = matched ? matched.Kode_Akun : normalizeCode(s.Kode_Akun);
       s.Kode_Pembantu = normalizeCode(s.Kode_Pembantu);
+      s.Periode = normalizePeriodKey(s.Periode);
     });
+    DB.logTutupBuku = (DB.logTutupBuku || []).map(l => ({
+      ...l,
+      Periode: normalizePeriodKey(l.Periode),
+      Status: String(l.Status || "").trim()
+    }));
 
     populateSelectors();
     recalculateAll();
@@ -863,18 +870,27 @@ function compareJournalIdAsc(idA, idB) {
   return String(idA || "").localeCompare(String(idB || ""), undefined, { numeric: true, sensitivity: "base" });
 }
 
+function normalizePeriodKey(val) {
+  const s = String(val || "").trim();
+  const matchYm = s.match(/(\d{4})[-\/](\d{1,2})/);
+  if (matchYm) return `${matchYm[1]}-${matchYm[2].padStart(2, "0")}`;
+  const matchMy = s.match(/^(\d{1,2})[-\/](\d{4})$/);
+  if (matchMy) return `${matchMy[2]}-${matchMy[1].padStart(2, "0")}`;
+  return s.slice(0, 7);
+}
+
 function isPeriodClosed(periode) {
-  const target = String(periode || "").trim().slice(0, 7);
-  if (!target) return false;
+  const target = normalizePeriodKey(periode);
+  if (!target || !Array.isArray(DB.logTutupBuku)) return false;
   return DB.logTutupBuku.some(
-    l => String(l.Periode || "").trim().slice(0, 7) === target &&
+    l => normalizePeriodKey(l.Periode) === target &&
          String(l.Status || "").trim().toLowerCase() === "closed"
   );
 }
 
 function syncJournalFormLockState() {
   const tgl = document.getElementById("jTanggal").value;
-  const formPeriode = String(tgl || CALC.periode || "").slice(0, 7);
+  const formPeriode = normalizePeriodKey(tgl || CALC.periode);
   const closed = isPeriodClosed(formPeriode);
 
   const badge = document.getElementById("periodLockBadge");
@@ -901,7 +917,7 @@ function populateSelectors() {
   const validPeriodRegex = /^\d{4}-\d{2}$/;
 
   const addIfValid = (val) => {
-    const p = String(val || "").trim().slice(0, 7);
+    const p = normalizePeriodKey(val);
     if (validPeriodRegex.test(p)) periods.add(p);
   };
 
@@ -963,7 +979,7 @@ function computeWorksheetForPeriod(targetPeriode, memo = {}) {
 
   const [yStr, mStr] = targetPeriode.split("-");
   const mNum = Number(mStr);
-  const hasExplicitSa = DB.saldoAwal.some(r => String(r.Periode).startsWith(targetPeriode));
+  const hasExplicitSa = DB.saldoAwal.some(r => normalizePeriodKey(r.Periode) === targetPeriode);
   let prevWs = null;
 
   if (!hasExplicitSa && mNum > 1) {
@@ -971,7 +987,7 @@ function computeWorksheetForPeriod(targetPeriode, memo = {}) {
     prevWs = computeWorksheetForPeriod(prevP, memo);
   }
 
-  const periodSa = DB.saldoAwal.filter(r => String(r.Periode).startsWith(targetPeriode));
+  const periodSa = DB.saldoAwal.filter(r => normalizePeriodKey(r.Periode) === targetPeriode);
   const periodJurnal = DB.jurnal.filter(r => String(r.Tanggal).startsWith(targetPeriode));
 
   const rows = DB.coa.map(acc => {
@@ -1179,6 +1195,16 @@ function recalculateAll() {
   btnClose.classList.toggle("opacity-50", isClosed);
   btnClose.classList.toggle("cursor-not-allowed", isClosed);
   btnClose.textContent = isClosed ? "🔒 Periode Sudah Ditutup (Closed)" : "🔒 Tutup Buku Periode Ini";
+
+  const statusNote = document.getElementById("closePeriodStatusNote");
+  if (statusNote) {
+    statusNote.textContent = isClosed
+      ? `Status Periode ${periode}: CLOSED (Terkunci — jurnal tidak dapat ditambah, diubah, atau dihapus).`
+      : `Status Periode ${periode}: OPEN (Aktif — transaksi jurnal dapat dicatat, diubah, atau dihapus).`;
+    statusNote.className = isClosed
+      ? "text-xs font-semibold mt-1.5 text-rose-600"
+      : "text-xs font-semibold mt-1.5 text-emerald-600";
+  }
 
   syncJournalFormLockState();
 
@@ -1402,20 +1428,20 @@ function computeSubsidiaryStats(entityCode, accFilter, periode, normal) {
 
   const validSaPeriods = Array.from(new Set(
     DB.saldoAwal
-      .filter(r => String(r.Periode || "").startsWith(year) && String(r.Periode).slice(0, 7) <= periode && matchEntityAndAcc(r))
-      .map(r => String(r.Periode).slice(0, 7))
+      .filter(r => normalizePeriodKey(r.Periode).startsWith(year) && normalizePeriodKey(r.Periode) <= periode && matchEntityAndAcc(r))
+      .map(r => normalizePeriodKey(r.Periode))
   )).sort();
 
   const anchorSaPeriod = validSaPeriods.length ? validSaPeriods[validSaPeriods.length - 1] : `${year}-01`;
 
   const anchorSaRows = DB.saldoAwal.filter(
-    r => String(r.Periode || "").startsWith(anchorSaPeriod) && matchEntityAndAcc(r)
+    r => normalizePeriodKey(r.Periode) === anchorSaPeriod && matchEntityAndAcc(r)
   );
   let saDebit = sumBy(anchorSaRows, "Debit");
   let saKredit = sumBy(anchorSaRows, "Kredit");
 
   const priorTxRows = DB.jurnal.filter(r => {
-    const txPeriod = String(r.Tanggal || "").slice(0, 7);
+    const txPeriod = normalizePeriodKey(r.Tanggal);
     return txPeriod >= anchorSaPeriod && txPeriod < periode && matchEntityAndAcc(r);
   });
   saDebit += sumBy(priorTxRows, "Debit");
@@ -3532,7 +3558,7 @@ function startEditJournal(idJurnal) {
   const lines = DB.jurnal.filter(r => String(r.ID_Jurnal) === String(idJurnal));
   if (!lines.length) return alert("Data jurnal tidak ditemukan.");
 
-  const linePeriode = String(lines[0].Tanggal || "").slice(0, 7);
+  const linePeriode = normalizePeriodKey(lines[0].Tanggal);
   if (isPeriodClosed(linePeriode)) {
     return alert(`Periode ${linePeriode} sudah ditutup (Closed) dan tidak dapat diubah.`);
   }
@@ -3580,7 +3606,7 @@ function cancelEditJournal() {
 
 async function deleteJournalById(idJurnal) {
   const targetLine = DB.jurnal.find(r => String(r.ID_Jurnal) === String(idJurnal));
-  if (targetLine && isPeriodClosed(String(targetLine.Tanggal || "").slice(0, 7))) {
+  if (targetLine && isPeriodClosed(normalizePeriodKey(targetLine.Tanggal))) {
     return alert(`Jurnal ${idJurnal} berada pada periode yang sudah Closed (terkunci) dan tidak dapat dihapus.`);
   }
 
@@ -3637,7 +3663,7 @@ async function submitJournal() {
   const url = localStorage.getItem("sa_api_url");
   const token = localStorage.getItem("sa_api_token");
   const tanggal = document.getElementById("jTanggal").value;
-  const targetPeriode = String(tanggal || "").slice(0, 7);
+  const targetPeriode = normalizePeriodKey(tanggal);
 
   if (isPeriodClosed(targetPeriode)) {
     return alert(`Periode ${targetPeriode} sudah ditutup (Closed). Ubah status di tab Log_Tutup_Buku Google Sheets jika ingin membuka kembali.`);
