@@ -888,6 +888,22 @@ function isPeriodClosed(periode) {
   );
 }
 
+function isCurrentAssetAccount(acc) {
+  if (!acc || String(acc.Kategori || "") !== "Aset") return false;
+  const sub = String(acc.Sub_Kategori || "").toLowerCase().trim();
+  if (sub.includes("tidak lancar") || sub.includes("tetap") || sub.includes("takberwujud") || sub.includes("tak berwujud")) {
+    return false;
+  }
+  return (
+    sub.includes("lancar") ||
+    sub.includes("kas") ||
+    sub.includes("bank") ||
+    sub.includes("piutang") ||
+    sub.includes("persediaan") ||
+    sub.includes("dibayar di muka")
+  );
+}
+
 function syncJournalFormLockState() {
   const tgl = document.getElementById("jTanggal").value;
   const formPeriode = normalizePeriodKey(tgl || CALC.periode);
@@ -1658,11 +1674,17 @@ function renderBalanceSheet() {
     titleEl.textContent = "LAPORAN POSISI KEUANGAN (NERACA)";
     labelEl.textContent = `Per Akhir Periode: ${periode}`;
 
-    const aset = CALC.worksheet.filter(w => w.Kategori === "Aset" && (w.bsD - w.bsK) !== 0);
+    const allAset = CALC.worksheet.filter(w => w.Kategori === "Aset" && (w.bsD - w.bsK) !== 0);
+    const asetLancar = allAset.filter(w => isCurrentAssetAccount(w));
+    const asetTetap = allAset.filter(w => !isCurrentAssetAccount(w));
+
     const liabilitas = CALC.worksheet.filter(w => w.Kategori === "Liabilitas" && (w.bsK - w.bsD) !== 0);
     const ekuitas = CALC.worksheet.filter(w => w.Kategori === "Ekuitas" && (w.bsK - w.bsD) !== 0);
 
-    const totAset = aset.reduce((s, w) => s + (w.bsD - w.bsK), 0);
+    const totAsetLancar = asetLancar.reduce((s, w) => s + (w.bsD - w.bsK), 0);
+    const totAsetTetap = asetTetap.reduce((s, w) => s + (w.bsD - w.bsK), 0);
+    const totAset = totAsetLancar + totAsetTetap;
+
     const totLiabilitas = liabilitas.reduce((s, w) => s + (w.bsK - w.bsD), 0);
     const totEkuitas = ekuitas.reduce((s, w) => s + (w.bsK - w.bsD), 0) + CALC.labaBersih;
 
@@ -1680,7 +1702,22 @@ function renderBalanceSheet() {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div class="space-y-4">
           <h3 class="font-bold text-slate-800 border-b-2 border-slate-800 pb-1">ASET</h3>
-          <div class="space-y-1">${listItems(aset, true)}</div>
+          <div>
+            <p class="text-xs font-bold text-slate-500 uppercase mb-1">Aset Lancar</p>
+            ${listItems(asetLancar, true) || `<p class="text-xs text-slate-400 px-2">Rp 0</p>`}
+            <div class="flex justify-between font-semibold border-t border-slate-200 mt-1 pt-1 px-2">
+              <span>Total Aset Lancar</span>
+              <span class="num">${formatRp(totAsetLancar)}</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-slate-500 uppercase mb-1">Aset Tetap & Tidak Lancar</p>
+            ${listItems(asetTetap, true) || `<p class="text-xs text-slate-400 px-2">Rp 0</p>`}
+            <div class="flex justify-between font-semibold border-t border-slate-200 mt-1 pt-1 px-2">
+              <span>Total Aset Tetap</span>
+              <span class="num">${formatRp(totAsetTetap)}</span>
+            </div>
+          </div>
           <div class="flex justify-between font-bold bg-slate-900 text-white px-3 py-2.5 rounded-lg">
             <span>TOTAL ASET</span>
             <span class="num">${formatRp(totAset)}</span>
@@ -1727,8 +1764,8 @@ function renderBalanceSheet() {
     const wsCurr = computeWorksheetForPeriod(periode, memo);
     const wsPrev = computeWorksheetForPeriod(compPeriode, memo);
 
-    const buildBsGroup = (kategori, title, totalTitle) => {
-      const accs = DB.coa.filter(c => c.Kategori === kategori);
+    const buildBsGroup = (kategori, title, totalTitle, filterFn = null) => {
+      const accs = DB.coa.filter(c => c.Kategori === kategori && (!filterFn || filterFn(c)));
       let sumCurr = 0, sumPrev = 0;
 
       const rowsHtml = accs.map(acc => {
@@ -1787,7 +1824,12 @@ function renderBalanceSheet() {
       };
     };
 
-    const gAset = buildBsGroup("Aset", "ASET", "TOTAL ASET");
+    const gAsetLancar = buildBsGroup("Aset", "ASET LANCAR", "Total Aset Lancar", isCurrentAssetAccount);
+    const gAsetTetap = buildBsGroup("Aset", "ASET TETAP & TIDAK LANCAR", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
+    const totAsetCurr = gAsetLancar.sumCurr + gAsetTetap.sumCurr;
+    const totAsetPrev = gAsetLancar.sumPrev + gAsetTetap.sumPrev;
+    const totAsetDiff = totAsetCurr - totAsetPrev;
+
     const gLiab = buildBsGroup("Liabilitas", "LIABILITAS", "Total Liabilitas");
     const gEkui = buildBsGroup("Ekuitas", "EKUITAS", "Total Ekuitas");
 
@@ -1807,7 +1849,15 @@ function renderBalanceSheet() {
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-200">
-          ${gAset.html}
+          ${gAsetLancar.html}
+          ${gAsetTetap.html}
+          <tr class="bg-slate-900 text-white font-bold">
+            <td class="px-3 py-3">TOTAL ASET</td>
+            <td class="px-3 py-3 num">${formatNum(totAsetCurr)}</td>
+            <td class="px-3 py-3 num">${formatNum(totAsetPrev)}</td>
+            <td class="px-3 py-3 num">${formatNum(totAsetDiff)}</td>
+            <td class="px-3 py-3 num text-xs">${formatPct(totAsetDiff, totAsetPrev)}</td>
+          </tr>
           ${gLiab.html}
           ${gEkui.html}
           <tr class="bg-slate-900 text-white font-bold">
@@ -1831,8 +1881,8 @@ function renderBalanceSheet() {
   const months = Array.from({ length: 12 }, (_, idx) => `${year}-${String(idx + 1).padStart(2, "0")}`);
   const wsMonths = months.map(m => computeWorksheetForPeriod(m, memo));
 
-  const buildYearBsGroup = (kategori, title, totalTitle) => {
-    const accs = DB.coa.filter(c => c.Kategori === kategori);
+  const buildYearBsGroup = (kategori, title, totalTitle, filterFn = null) => {
+    const accs = DB.coa.filter(c => c.Kategori === kategori && (!filterFn || filterFn(c)));
     const monthlyTotals = Array(12).fill(0);
 
     const rowsHtml = accs.map(acc => {
@@ -1876,7 +1926,10 @@ function renderBalanceSheet() {
     };
   };
 
-  const yAset = buildYearBsGroup("Aset", "ASET", "TOTAL ASET");
+  const yAsetLancar = buildYearBsGroup("Aset", "ASET LANCAR", "Total Aset Lancar", isCurrentAssetAccount);
+  const yAsetTetap = buildYearBsGroup("Aset", "ASET TETAP & TIDAK LANCAR", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
+  const yTotAset = yAsetLancar.monthlyTotals.map((a, i) => a + yAsetTetap.monthlyTotals[i]);
+
   const yLiab = buildYearBsGroup("Liabilitas", "LIABILITAS", "Total Liabilitas");
   const yEkui = buildYearBsGroup("Ekuitas", "EKUITAS", "Total Ekuitas");
   const yTotLE = yLiab.monthlyTotals.map((l, i) => l + yEkui.monthlyTotals[i]);
@@ -1890,7 +1943,12 @@ function renderBalanceSheet() {
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-200">
-        ${yAset.html}
+        ${yAsetLancar.html}
+        ${yAsetTetap.html}
+        <tr class="bg-slate-900 text-white font-bold">
+          <td class="px-2 py-2.5 sticky left-0 bg-slate-900 border-r border-slate-700">TOTAL ASET</td>
+          ${yTotAset.map(v => `<td class="px-2 py-2.5 num">${formatNum(v)}</td>`).join("")}
+        </tr>
         ${yLiab.html}
         ${yEkui.html}
         <tr class="bg-slate-900 text-white font-bold">
@@ -2939,16 +2997,30 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
       ["Kode Akun", "Nama Akun", "Jumlah (Rp)"]
     ];
 
-    const aset = CALC.worksheet.filter(w => w.Kategori === "Aset" && (w.bsD - w.bsK) !== 0);
+    const allAset = CALC.worksheet.filter(w => w.Kategori === "Aset" && (w.bsD - w.bsK) !== 0);
+    const asetLancar = allAset.filter(w => isCurrentAssetAccount(w));
+    const asetTetap = allAset.filter(w => !isCurrentAssetAccount(w));
+
     const liabilitas = CALC.worksheet.filter(w => w.Kategori === "Liabilitas" && (w.bsK - w.bsD) !== 0);
     const ekuitas = CALC.worksheet.filter(w => w.Kategori === "Ekuitas" && (w.bsK - w.bsD) !== 0);
 
-    const totAset = aset.reduce((s, w) => s + (w.bsD - w.bsK), 0);
+    const totAsetLancar = asetLancar.reduce((s, w) => s + (w.bsD - w.bsK), 0);
+    const totAsetTetap = asetTetap.reduce((s, w) => s + (w.bsD - w.bsK), 0);
+    const totAset = totAsetLancar + totAsetTetap;
+
     const totLiabilitas = liabilitas.reduce((s, w) => s + (w.bsK - w.bsD), 0);
     const totEkuitas = ekuitas.reduce((s, w) => s + (w.bsK - w.bsD), 0) + CALC.labaBersih;
 
-    aoa.push(["", "ASET", ""]);
-    aset.forEach(i => aoa.push([i.Kode_Akun, i.Nama_Akun, i.bsD - i.bsK]));
+    aoa.push(["", "ASET LANCAR", ""]);
+    asetLancar.forEach(i => aoa.push([i.Kode_Akun, i.Nama_Akun, i.bsD - i.bsK]));
+    aoa.push(["", "Total Aset Lancar", totAsetLancar]);
+    aoa.push([]);
+
+    aoa.push(["", "ASET TETAP & TIDAK LANCAR", ""]);
+    asetTetap.forEach(i => aoa.push([i.Kode_Akun, i.Nama_Akun, i.bsD - i.bsK]));
+    aoa.push(["", "Total Aset Tetap", totAsetTetap]);
+    aoa.push([]);
+
     aoa.push(["", "TOTAL ASET", totAset]);
     aoa.push([]);
 
@@ -2980,10 +3052,10 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
       ["Kode Akun", "Nama Akun", `${periode} (Rp)`, `${compPeriode} (Rp)`, "Selisih (Rp)"]
     ];
 
-    const pushGroup = (kategori, title, totalTitle) => {
+    const pushGroup = (kategori, title, totalTitle, filterFn = null) => {
       aoa.push(["", title, "", "", ""]);
       let sC = 0, sP = 0;
-      DB.coa.filter(c => c.Kategori === kategori).forEach(acc => {
+      DB.coa.filter(c => c.Kategori === kategori && (!filterFn || filterFn(c))).forEach(acc => {
         const cVal = wsCurr.byCode[acc.Kode_Akun]?.bsNetBalance || 0;
         const pVal = wsPrev.byCode[acc.Kode_Akun]?.bsNetBalance || 0;
         if (cVal === 0 && pVal === 0) return;
@@ -2999,7 +3071,11 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
       return { sC, sP };
     };
 
-    pushGroup("Aset", "ASET", "TOTAL ASET");
+    const gAL = pushGroup("Aset", "ASET LANCAR", "Total Aset Lancar", isCurrentAssetAccount);
+    const gAT = pushGroup("Aset", "ASET TETAP & TIDAK LANCAR", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
+    aoa.push(["", "TOTAL ASET", gAL.sC + gAT.sC, gAL.sP + gAT.sP, (gAL.sC + gAT.sC) - (gAL.sP + gAT.sP)]);
+    aoa.push([]);
+
     const gL = pushGroup("Liabilitas", "LIABILITAS", "Total Liabilitas");
     const gE = pushGroup("Ekuitas", "EKUITAS", "Total Ekuitas");
     aoa.push(["", "TOTAL LIABILITAS & EKUITAS", gL.sC + gE.sC, gL.sP + gE.sP, (gL.sC + gE.sC) - (gL.sP + gE.sP)]);
@@ -3020,10 +3096,10 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
     ["Kode Akun", "Nama Akun", ...MONTH_NAMES_SHORT.map(m => `${m} ${year}`)]
   ];
 
-  const pushYearGroup = (kategori, title, totalTitle) => {
+  const pushYearGroup = (kategori, title, totalTitle, filterFn = null) => {
     aoa.push(["", title, ...Array(12).fill("")]);
     const tot = Array(12).fill(0);
-    DB.coa.filter(c => c.Kategori === kategori).forEach(acc => {
+    DB.coa.filter(c => c.Kategori === kategori && (!filterFn || filterFn(c))).forEach(acc => {
       const vals = wsMonths.map(ws => ws.byCode[acc.Kode_Akun]?.bsNetBalance || 0);
       if (vals.every(v => v === 0)) return;
       vals.forEach((v, i) => tot[i] += v);
@@ -3039,7 +3115,11 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
     return tot;
   };
 
-  pushYearGroup("Aset", "ASET", "TOTAL ASET");
+  const tAL = pushYearGroup("Aset", "ASET LANCAR", "Total Aset Lancar", isCurrentAssetAccount);
+  const tAT = pushYearGroup("Aset", "ASET TETAP & TIDAK LANCAR", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
+  aoa.push(["", "TOTAL ASET", ...tAL.map((v, i) => v + tAT[i])]);
+  aoa.push([]);
+
   const tL = pushYearGroup("Liabilitas", "LIABILITAS", "Total Liabilitas");
   const tE = pushYearGroup("Ekuitas", "EKUITAS", "Total Ekuitas");
   aoa.push(["", "TOTAL LIABILITAS & EKUITAS", ...tL.map((v, i) => v + tE[i])]);
