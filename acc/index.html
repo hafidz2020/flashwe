@@ -28,11 +28,19 @@
         <div id="brandInitials" class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-slate-950 uppercase">SA</div>
         <div>
           <h1 id="brandTitle" class="font-bold text-base leading-tight">Simple Accounting</h1>
-          <p id="brandSubtitle" class="text-xs text-slate-400">Google Sheets + GitHub Pages ERP</p>
+          <p id="brandSubtitle" class="text-xs text-slate-400">Multi-Company Cloud ERP</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <!-- MULTI-COMPANY SWITCHER -->
+        <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1">
+          <span class="text-xs text-emerald-400 font-semibold">PT:</span>
+          <select id="companySwitcher" onchange="switchCompany(this.value)" class="bg-slate-800 text-white text-xs font-semibold focus:outline-none max-w-[180px] truncate cursor-pointer">
+            <option value="">-- Belum Ada Perusahaan --</option>
+          </select>
+        </div>
+
         <label class="text-xs text-slate-300">Periode:</label>
         <select id="periodSelect" onchange="recalculateAll()" class="bg-slate-800 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-emerald-400"></select>
 
@@ -46,7 +54,7 @@
           🖨 Cetak / PDF
         </button>
         <button onclick="openConfigModal()" class="bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold px-3 py-2 rounded-lg transition">
-          ⚙ Koneksi API
+          ⚙ Perusahaan & API
         </button>
       </div>
     </div>
@@ -54,17 +62,14 @@
     <!-- NAVIGATION TABS -->
     <nav class="bg-slate-800 border-t border-slate-700">
       <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center gap-1 text-xs font-medium">
-        <!-- 1. Dashboard -->
         <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-2.5 border-b-2 border-emerald-400 text-emerald-400 whitespace-nowrap">
           Dashboard
         </button>
 
-        <!-- 2. + Input Jurnal -->
         <button onclick="resetJournalFormToNew(); switchTab('jurnal')" data-tab="jurnal" class="nav-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
           + Input Jurnal
         </button>
 
-        <!-- 3. Dropdown Buku Besar -->
         <div class="relative nav-dropdown">
           <button type="button" onclick="toggleNavDropdown('menu-bukubesar', event)" data-group="bukubesar" class="nav-group-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap inline-flex items-center gap-1">
             Buku Besar <span class="text-[10px]">▾</span>
@@ -82,7 +87,6 @@
           </div>
         </div>
 
-        <!-- 4. Dropdown Laporan -->
         <div class="relative nav-dropdown">
           <button type="button" onclick="toggleNavDropdown('menu-laporan', event)" data-group="laporan" class="nav-group-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap inline-flex items-center gap-1">
             Laporan <span class="text-[10px]">▾</span>
@@ -107,7 +111,6 @@
           </div>
         </div>
 
-        <!-- 5. COA & Tutup Buku -->
         <button onclick="switchTab('master')" data-tab="master" class="nav-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
           COA & Tutup Buku
         </button>
@@ -249,10 +252,10 @@
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <input type="text" id="journalSearchInput" oninput="renderJournalList()" placeholder="Cari ID, No. Bukti, Akun, Keterangan..." class="border border-slate-300 rounded-lg px-3 py-2 text-xs min-w-[230px]" />
-            <button onclick="quickDownloadSingleReport('journal', 'period')" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold px-3 py-2 rounded-lg" title="Download Daftar Jurnal Periode Terpilih">
+            <button onclick="quickDownloadSingleReport('journal', 'period')" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">
               ⬇ Excel (Periode)
             </button>
-            <button onclick="quickDownloadSingleReport('journal', 'year')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg" title="Download Daftar Jurnal Tahun Berjalan">
+            <button onclick="quickDownloadSingleReport('journal', 'year')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">
               ⬇ Excel (Tahun Berjalan)
             </button>
             <button onclick="resetJournalFormToNew(); switchTab('jurnal')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
@@ -297,10 +300,10 @@
           <div class="flex flex-wrap items-center gap-2 no-print">
             <label class="text-xs font-semibold">Cari Akun:</label>
             <input type="text" id="glAccountInput" list="coaDataList" onchange="renderGeneralLedger()" onfocus="this.select()" placeholder="Ketik kode/nama akun..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm min-w-[250px]" />
-            <button onclick="quickDownloadSingleReport('gl', 'period')" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold px-3 py-2 rounded-lg" title="Download Semua Akun Buku Besar Periode Terpilih">
+            <button onclick="quickDownloadSingleReport('gl', 'period')" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">
               ⬇ Excel (Periode)
             </button>
-            <button onclick="quickDownloadSingleReport('gl', 'year')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg" title="Download Semua Akun Buku Besar Tahun Berjalan">
+            <button onclick="quickDownloadSingleReport('gl', 'year')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">
               ⬇ Excel (Tahun Berjalan)
             </button>
           </div>
@@ -327,7 +330,6 @@
 
     <!-- 3C. BUKU BESAR PEMBANTU -->
     <section id="tab-pembantu" class="tab-section hidden space-y-6 print-area">
-      <!-- TABEL 1: RINGKASAN SALDO AKHIR SEMUA ENTITAS PEMBANTU -->
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
           <div>
@@ -365,7 +367,6 @@
         </div>
       </div>
 
-      <!-- TABEL 2: RINCIAN MUTASI BUKU BESAR PEMBANTU -->
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
           <div>
@@ -562,26 +563,53 @@
 
   </main>
 
-  <!-- MODAL KONFIGURASI API -->
+  <!-- MODAL MANAJEMEN PERUSAHAAN & KONEKSI API -->
   <div id="configModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
-      <h3 class="text-lg font-bold text-slate-800">Koneksi Google Apps Script</h3>
-      <p class="text-xs text-slate-500">Masukkan identitas perusahaan serta Web App URL dan API Token dari deployment Apps Script Anda.</p>
-      <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Perusahaan (Opsional)</label>
-        <input type="text" id="cfgCompanyName" placeholder="Kosongkan untuk default: Simple Accounting" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+    <div class="bg-white rounded-xl shadow-xl max-w-2xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">Manajemen Perusahaan & Koneksi Google Sheets</h3>
+          <p class="text-xs text-slate-500">Simpan beberapa profil perusahaan (masing-masing dengan Web App URL & Token tersendiri) lalu berpindah lewat dropdown di navbar.</p>
+        </div>
+        <button onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
       </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">Web App URL (exec)</label>
-        <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+
+      <!-- DAFTAR PROFIL PERUSAHAAN TERSIMPAN -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Daftar Perusahaan Tersimpan</span>
+          <button type="button" onclick="prepareNewCompanyForm()" class="text-xs bg-slate-800 hover:bg-slate-700 text-white font-semibold px-3 py-1 rounded-lg">
+            + Tambah Perusahaan Baru
+          </button>
+        </div>
+        <div id="companyProfilesList" class="border border-slate-200 rounded-lg divide-y divide-slate-200 max-h-48 overflow-y-auto bg-slate-50"></div>
       </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-700 mb-1">API Token</label>
-        <input type="password" id="cfgToken" placeholder="GANTI_DENGAN_TOKEN_RAHASIA_ANDA_2026" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeConfigModal()" class="px-4 py-2 text-xs rounded-lg border border-slate-300">Batal</button>
-        <button onclick="saveConfig()" class="px-4 py-2 text-xs rounded-lg bg-emerald-600 text-white font-semibold">Simpan & Muat Data</button>
+
+      <!-- FORM TAMBAH / UBAH PROFIL PERUSAHAAN -->
+      <div class="border border-slate-200 rounded-xl p-4 bg-white space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 id="companyFormHeader" class="text-xs font-bold uppercase tracking-wider text-emerald-700">Tambah Profil Perusahaan Baru</h4>
+          <span id="editingProfileBadge" class="hidden text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Mode Edit Profil</span>
+        </div>
+        <input type="hidden" id="cfgProfileId" value="" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Perusahaan *</label>
+          <input type="text" id="cfgCompanyName" placeholder="Contoh: PT Vendor Anak Indonesia" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Web App URL (exec) *</label>
+          <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">API Token *</label>
+          <input type="password" id="cfgToken" placeholder="Masukkan API_TOKEN dari Google Sheets perusahaan ini" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeConfigModal()" class="px-4 py-2 text-xs rounded-lg border border-slate-300">Tutup</button>
+          <button type="button" onclick="saveCompanyProfile()" class="px-4 py-2 text-xs rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">
+            Simpan & Aktifkan Perusahaan
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -663,10 +691,13 @@
   </div>
 
 <script>
-/* ==================== STATE & INITIALIZATION ==================== */
+/* ==================== STATE & MULTI-COMPANY STORAGE ==================== */
 let DB = { coa: [], saldoAwal: [], jurnal: [], pembantu: [], logTutupBuku: [] };
 let CALC = { worksheet: [], totals: {}, labaBersih: 0, periode: "" };
 let EDITING_JOURNAL_ID = null;
+
+const STORAGE_PROFILES_KEY = "sa_company_profiles_v1";
+const STORAGE_ACTIVE_ID_KEY = "sa_active_company_id_v1";
 
 const MONTH_NAMES_SHORT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 const TAB_GROUPS = {
@@ -680,8 +711,52 @@ const TAB_GROUPS = {
   aruskas_tidak_langsung: "laporan"
 };
 
+function getCompanyProfiles() {
+  try {
+    const raw = localStorage.getItem(STORAGE_PROFILES_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCompanyProfiles(list) {
+  localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(list));
+}
+
+function getActiveCompanyProfile() {
+  const list = getCompanyProfiles();
+  if (!list.length) return null;
+  const activeId = localStorage.getItem(STORAGE_ACTIVE_ID_KEY);
+  return list.find(c => c.id === activeId) || list[0];
+}
+
+function migrateLegacySingleCompanyStorage() {
+  const existing = getCompanyProfiles();
+  if (existing.length > 0) return;
+
+  const legacyUrl = (localStorage.getItem("sa_api_url") || "").trim();
+  const legacyToken = (localStorage.getItem("sa_api_token") || "").trim();
+  const legacyName = (localStorage.getItem("sa_company_name") || "").trim();
+
+  if (legacyUrl && legacyToken) {
+    const initialProfile = {
+      id: "comp_" + Date.now(),
+      name: legacyName || "Perusahaan Utama",
+      url: legacyUrl,
+      token: legacyToken
+    };
+    saveCompanyProfiles([initialProfile]);
+    localStorage.setItem(STORAGE_ACTIVE_ID_KEY, initialProfile.id);
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  migrateLegacySingleCompanyStorage();
+  renderCompanySwitcher();
   applyCompanyBranding();
+
   document.getElementById("jTanggal").value = new Date().toISOString().slice(0, 10);
   initDefaultJournalRows();
 
@@ -691,15 +766,33 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  const savedUrl = localStorage.getItem("sa_api_url");
-  const savedToken = localStorage.getItem("sa_api_token");
-  if (savedUrl && savedToken) fetchAllData();
-  else openConfigModal();
+  const activeCompany = getActiveCompanyProfile();
+  if (activeCompany) {
+    fetchAllData();
+  } else {
+    openConfigModal();
+  }
 });
 
-/* ==================== BRANDING / HEADER PERUSAHAAN ==================== */
+/* ==================== MULTI-COMPANY SWITCHER & BRANDING ==================== */
+function renderCompanySwitcher() {
+  const profiles = getCompanyProfiles();
+  const active = getActiveCompanyProfile();
+  const selectEl = document.getElementById("companySwitcher");
+
+  if (!profiles.length) {
+    selectEl.innerHTML = `<option value="">-- Tambah Perusahaan --</option>`;
+    return;
+  }
+
+  selectEl.innerHTML = profiles
+    .map(p => `<option value="${p.id}" ${active && p.id === active.id ? "selected" : ""}>${escapeHtml(p.name)}</option>`)
+    .join("");
+}
+
 function applyCompanyBranding() {
-  const companyName = (localStorage.getItem("sa_company_name") || "").trim();
+  const active = getActiveCompanyProfile();
+  const companyName = active ? active.name.trim() : "";
   const titleEl = document.getElementById("brandTitle");
   const subtitleEl = document.getElementById("brandSubtitle");
   const initialsEl = document.getElementById("brandInitials");
@@ -707,7 +800,7 @@ function applyCompanyBranding() {
 
   if (companyName) {
     titleEl.textContent = companyName;
-    subtitleEl.textContent = "Simple Accounting ERP";
+    subtitleEl.textContent = "Multi-Company Cloud ERP";
     document.title = `${companyName} — Simple Accounting`;
 
     const words = companyName.split(/\s+/).filter(Boolean);
@@ -722,7 +815,7 @@ function applyCompanyBranding() {
     });
   } else {
     titleEl.textContent = "Simple Accounting";
-    subtitleEl.textContent = "Google Sheets + GitHub Pages ERP";
+    subtitleEl.textContent = "Multi-Company Cloud ERP";
     document.title = "Sistem Akuntansi Cloud — Simple Accounting";
     initialsEl.textContent = "SA";
 
@@ -731,6 +824,161 @@ function applyCompanyBranding() {
       el.classList.add("hidden");
     });
   }
+}
+
+async function switchCompany(companyId) {
+  if (!companyId) return openConfigModal();
+  const profiles = getCompanyProfiles();
+  const target = profiles.find(p => p.id === companyId);
+  if (!target) return;
+
+  localStorage.setItem(STORAGE_ACTIVE_ID_KEY, target.id);
+
+  // Reset state & filter akun/entitas milik perusahaan sebelumnya
+  DB = { coa: [], saldoAwal: [], jurnal: [], pembantu: [], logTutupBuku: [] };
+  EDITING_JOURNAL_ID = null;
+  document.getElementById("glAccountInput").value = "";
+  document.getElementById("slEntityInput").value = "";
+  document.getElementById("slAccountInput").value = "";
+  document.getElementById("journalSearchInput").value = "";
+
+  renderCompanySwitcher();
+  applyCompanyBranding();
+  resetJournalFormToNew();
+  await fetchAllData();
+}
+
+/* ==================== MODAL MANAJEMEN PROFIL PERUSAHAAN ==================== */
+function openConfigModal() {
+  renderCompanyProfilesList();
+  const active = getActiveCompanyProfile();
+  if (active) {
+    editCompanyProfile(active.id);
+  } else {
+    prepareNewCompanyForm();
+  }
+  document.getElementById("configModal").classList.remove("hidden");
+  document.getElementById("configModal").classList.add("flex");
+}
+
+function closeConfigModal() {
+  document.getElementById("configModal").classList.add("hidden");
+  document.getElementById("configModal").classList.remove("flex");
+}
+
+function renderCompanyProfilesList() {
+  const profiles = getCompanyProfiles();
+  const active = getActiveCompanyProfile();
+  const container = document.getElementById("companyProfilesList");
+
+  if (!profiles.length) {
+    container.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Belum ada profil perusahaan tersimpan. Isi form di bawah untuk menambahkan perusahaan pertama.</div>`;
+    return;
+  }
+
+  container.innerHTML = profiles.map(p => {
+    const isActive = active && p.id === active.id;
+    return `
+      <div class="p-3 flex flex-wrap items-center justify-between gap-2 ${isActive ? "bg-emerald-50/70" : "bg-white"}">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-xs text-slate-800 truncate">${escapeHtml(p.name)}</span>
+            ${isActive ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-600 text-white font-semibold">AKTIF</span>` : ""}
+          </div>
+          <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(p.url)}</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          ${!isActive ? `<button type="button" onclick="activateCompanyFromModal('${p.id}')" class="px-2.5 py-1 text-[11px] rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Gunakan</button>` : ""}
+          <button type="button" onclick="editCompanyProfile('${p.id}')" class="px-2.5 py-1 text-[11px] rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold">Ubah</button>
+          <button type="button" onclick="deleteCompanyProfile('${p.id}')" class="px-2.5 py-1 text-[11px] rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold">Hapus</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function prepareNewCompanyForm() {
+  document.getElementById("cfgProfileId").value = "";
+  document.getElementById("cfgCompanyName").value = "";
+  document.getElementById("cfgUrl").value = "";
+  document.getElementById("cfgToken").value = "";
+  document.getElementById("companyFormHeader").textContent = "Tambah Profil Perusahaan Baru";
+  document.getElementById("editingProfileBadge").classList.add("hidden");
+  document.getElementById("cfgCompanyName").focus();
+}
+
+function editCompanyProfile(profileId) {
+  const p = getCompanyProfiles().find(item => item.id === profileId);
+  if (!p) return;
+  document.getElementById("cfgProfileId").value = p.id;
+  document.getElementById("cfgCompanyName").value = p.name;
+  document.getElementById("cfgUrl").value = p.url;
+  document.getElementById("cfgToken").value = p.token;
+  document.getElementById("companyFormHeader").textContent = `Ubah Konfigurasi: ${p.name}`;
+  document.getElementById("editingProfileBadge").classList.remove("hidden");
+}
+
+async function activateCompanyFromModal(profileId) {
+  closeConfigModal();
+  await switchCompany(profileId);
+}
+
+async function saveCompanyProfile() {
+  const editId = document.getElementById("cfgProfileId").value.trim();
+  const name = document.getElementById("cfgCompanyName").value.trim();
+  const url = document.getElementById("cfgUrl").value.trim();
+  const token = document.getElementById("cfgToken").value.trim();
+
+  if (!name) return alert("Nama Perusahaan wajib diisi.");
+  if (!url || !token) return alert("Web App URL dan API Token wajib diisi.");
+
+  const profiles = getCompanyProfiles();
+  let targetId = editId;
+
+  if (editId) {
+    const idx = profiles.findIndex(p => p.id === editId);
+    if (idx !== -1) {
+      profiles[idx] = { ...profiles[idx], name, url, token };
+    } else {
+      targetId = "comp_" + Date.now();
+      profiles.push({ id: targetId, name, url, token });
+    }
+  } else {
+    targetId = "comp_" + Date.now();
+    profiles.push({ id: targetId, name, url, token });
+  }
+
+  saveCompanyProfiles(profiles);
+  closeConfigModal();
+  await switchCompany(targetId);
+}
+
+async function deleteCompanyProfile(profileId) {
+  const profiles = getCompanyProfiles();
+  const target = profiles.find(p => p.id === profileId);
+  if (!target) return;
+
+  if (!confirm(`Hapus profil koneksi "${target.name}" dari browser ini? (Data di Google Sheets tetap aman).`)) {
+    return;
+  }
+
+  const remaining = profiles.filter(p => p.id !== profileId);
+  saveCompanyProfiles(remaining);
+
+  const activeId = localStorage.getItem(STORAGE_ACTIVE_ID_KEY);
+  if (activeId === profileId) {
+    if (remaining.length > 0) {
+      await switchCompany(remaining[0].id);
+    } else {
+      localStorage.removeItem(STORAGE_ACTIVE_ID_KEY);
+      DB = { coa: [], saldoAwal: [], jurnal: [], pembantu: [], logTutupBuku: [] };
+      renderCompanySwitcher();
+      applyCompanyBranding();
+      recalculateAll();
+    }
+  }
+  renderCompanyProfilesList();
+  if (!remaining.length) prepareNewCompanyForm();
 }
 
 /* ==================== NAVIGATION DROPDOWNS & TABS ==================== */
@@ -776,32 +1024,6 @@ function switchTab(tabName) {
 }
 
 /* ==================== API COMMUNICATION ==================== */
-function openConfigModal() {
-  document.getElementById("cfgCompanyName").value = localStorage.getItem("sa_company_name") || "";
-  document.getElementById("cfgUrl").value = localStorage.getItem("sa_api_url") || "";
-  document.getElementById("cfgToken").value = localStorage.getItem("sa_api_token") || "";
-  document.getElementById("configModal").classList.remove("hidden");
-  document.getElementById("configModal").classList.add("flex");
-}
-function closeConfigModal() {
-  document.getElementById("configModal").classList.add("hidden");
-  document.getElementById("configModal").classList.remove("flex");
-}
-function saveConfig() {
-  const companyName = document.getElementById("cfgCompanyName").value.trim();
-  const url = document.getElementById("cfgUrl").value.trim();
-  const token = document.getElementById("cfgToken").value.trim();
-  if (!url || !token) return alert("URL dan Token wajib diisi.");
-
-  if (companyName) localStorage.setItem("sa_company_name", companyName);
-  else localStorage.removeItem("sa_company_name");
-
-  localStorage.setItem("sa_api_url", url);
-  localStorage.setItem("sa_api_token", token);
-  applyCompanyBranding();
-  closeConfigModal();
-  fetchAllData();
-}
 function showBanner(msg, type = "info") {
   const el = document.getElementById("statusBar");
   const colors = {
@@ -816,13 +1038,12 @@ function showBanner(msg, type = "info") {
 }
 
 async function fetchAllData() {
-  const url = localStorage.getItem("sa_api_url");
-  const token = localStorage.getItem("sa_api_token");
-  if (!url || !token) return openConfigModal();
+  const activeCompany = getActiveCompanyProfile();
+  if (!activeCompany || !activeCompany.url || !activeCompany.token) return openConfigModal();
 
-  showBanner("Memuat data dari Google Sheets...", "info");
+  showBanner(`Memuat data "${activeCompany.name}" dari Google Sheets...`, "info");
   try {
-    const res = await fetch(`${url}?action=getAll&token=${encodeURIComponent(token)}`);
+    const res = await fetch(`${activeCompany.url}?action=getAll&token=${encodeURIComponent(activeCompany.token)}`);
     const json = await res.json();
     if (json.status !== "ok") throw new Error(json.message);
 
@@ -848,9 +1069,9 @@ async function fetchAllData() {
 
     populateSelectors();
     recalculateAll();
-    showBanner("Data berhasil disinkronkan.", "success");
+    showBanner(`Data "${activeCompany.name}" berhasil disinkronkan.`, "success");
   } catch (err) {
-    showBanner("Gagal memuat data: " + err.message, "error");
+    showBanner(`Gagal memuat data (${activeCompany.name}): ` + err.message, "error");
   }
 }
 
@@ -1145,8 +1366,6 @@ function computeIndirectCashFlowForPeriod(targetPeriode, memo = {}) {
   const invMap = {};
   const finMap = {};
 
-  let totalBebanPenyusutanPeriode = 0;
-
   ws.rows.forEach(w => {
     if (kasCodes.has(normalizeCode(w.Kode_Akun))) return;
 
@@ -1158,9 +1377,6 @@ function computeIndirectCashFlowForPeriod(targetPeriode, memo = {}) {
       if (posArusKas === "non-kas" && w.saldoAkhirNet !== 0) {
         const adj = w.mutD - w.mutK;
         nonKasMap[w.Nama_Akun] = (nonKasMap[w.Nama_Akun] || 0) + adj;
-        if (namaLower.includes("penyusutan")) {
-          totalBebanPenyusutanPeriode += adj;
-        }
       }
       return;
     }
@@ -1381,7 +1597,11 @@ function renderJournalList() {
 function renderGeneralLedger() {
   const code = extractCode(document.getElementById("glAccountInput").value);
   const acc = findCoaByCode(code);
-  if (!acc) return;
+  if (!acc) {
+    document.getElementById("glHeaderInfo").innerHTML = "";
+    document.getElementById("glTableBody").innerHTML = `<tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">Pilih akun pada kolom pencarian di atas untuk menampilkan Buku Besar.</td></tr>`;
+    return;
+  }
 
   const targetCode = acc.Kode_Akun;
   const normal = String(acc.Saldo_Normal || "D").toUpperCase();
@@ -1435,7 +1655,7 @@ function renderGeneralLedger() {
   document.getElementById("glTableBody").innerHTML = html;
 }
 
-/* ==================== 3C. BUKU BESAR PEMBANTU (RINGKASAN & RINCIAN) ==================== */
+/* ==================== 3C. BUKU BESAR PEMBANTU ==================== */
 function computeSubsidiaryStats(entityCode, accFilter, periode, normal) {
   const year = periode.split("-")[0];
   const matchEntityAndAcc = (r) =>
@@ -1497,10 +1717,8 @@ function renderSubsidiaryLedger() {
   const periode = CALC.periode;
 
   document.getElementById("slSummaryPeriodLabel").textContent = periode;
-
   const normal = matchedAcc ? String(matchedAcc.Saldo_Normal || "D").toUpperCase() : "D";
 
-  // 1. RENDER TABEL RINGKASAN SEMUA ENTITAS PEMBANTU
   let totSa = 0, totMutD = 0, totMutK = 0, totAkhir = 0;
   const summaryRows = [];
 
@@ -1546,7 +1764,6 @@ function renderSubsidiaryLedger() {
     </tr>
   `;
 
-  // 2. RENDER TABEL RINCIAN MUTASI ENTITAS TERPILIH
   const detailStats = computeSubsidiaryStats(entityCode, accFilter, periode, normal);
   let balance = detailStats.saldoAwal;
 
@@ -1584,7 +1801,7 @@ function renderSubsidiaryLedger() {
   document.getElementById("slTableBody").innerHTML = html;
 }
 
-/* ==================== 4-PRE. NERACA LAJUR (WORKSHEET 10 KOLOM) ==================== */
+/* ==================== 4-PRE. NERACA LAJUR ==================== */
 function renderWorksheetReport() {
   const hideZero = document.getElementById("nlHideZeroCheckbox").checked;
   const rows = hideZero
@@ -1655,7 +1872,7 @@ function renderWorksheetReport() {
   `;
 }
 
-/* ==================== 4A. LAPORAN POSISI KEUANGAN / NERACA ==================== */
+/* ==================== 4A. LAPORAN POSISI KEUANGAN (ASET LANCAR & TETAP TERPISAH) ==================== */
 function renderBalanceSheet() {
   const mode = document.getElementById("bsCompareMode").value;
   const periode = CALC.periode;
@@ -1711,7 +1928,7 @@ function renderBalanceSheet() {
             </div>
           </div>
           <div>
-            <p class="text-xs font-bold text-slate-500 uppercase mb-1">Aset Tetap</p>
+            <p class="text-xs font-bold text-slate-500 uppercase mb-1">Aset Tetap & Tidak Lancar</p>
             ${listItems(asetTetap, true) || `<p class="text-xs text-slate-400 px-2">Rp 0</p>`}
             <div class="flex justify-between font-semibold border-t border-slate-200 mt-1 pt-1 px-2">
               <span>Total Aset Tetap</span>
@@ -1825,7 +2042,7 @@ function renderBalanceSheet() {
     };
 
     const gAsetLancar = buildBsGroup("Aset", "ASET LANCAR", "Total Aset Lancar", isCurrentAssetAccount);
-    const gAsetTetap = buildBsGroup("Aset", "Aset Tetap", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
+    const gAsetTetap = buildBsGroup("Aset", "ASET TETAP & TIDAK LANCAR", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
     const totAsetCurr = gAsetLancar.sumCurr + gAsetTetap.sumCurr;
     const totAsetPrev = gAsetLancar.sumPrev + gAsetTetap.sumPrev;
     const totAsetDiff = totAsetCurr - totAsetPrev;
@@ -1873,7 +2090,7 @@ function renderBalanceSheet() {
     return;
   }
 
-  // JAN - DES (12 BULAN TAHUN BERJALAN)
+  // JAN - DES
   const year = periode.split("-")[0];
   titleEl.textContent = `LAPORAN POSISI KEUANGAN KOMPARATIF TAHUN ${year}`;
   labelEl.textContent = `Posisi Akhir Bulan Januari – Desember ${year} (dalam Rupiah)`;
@@ -1927,7 +2144,7 @@ function renderBalanceSheet() {
   };
 
   const yAsetLancar = buildYearBsGroup("Aset", "ASET LANCAR", "Total Aset Lancar", isCurrentAssetAccount);
-  const yAsetTetap = buildYearBsGroup("Aset", "Aset Tetap", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
+  const yAsetTetap = buildYearBsGroup("Aset", "ASET TETAP & TIDAK LANCAR", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
   const yTotAset = yAsetLancar.monthlyTotals.map((a, i) => a + yAsetTetap.monthlyTotals[i]);
 
   const yLiab = buildYearBsGroup("Liabilitas", "LIABILITAS", "Total Liabilitas");
@@ -2118,7 +2335,7 @@ function renderIncomeStatement() {
     return;
   }
 
-  // JAN - DES (12 BULAN TAHUN BERJALAN)
+  // JAN - DES
   const year = periode.split("-")[0];
   titleEl.textContent = `LAPORAN LABA RUGI KOMPARATIF TAHUN ${year}`;
   labelEl.textContent = `Periode Januari – Desember ${year} (dalam Rupiah)`;
@@ -2200,7 +2417,7 @@ function renderIncomeStatement() {
   `;
 }
 
-/* ==================== 4C. ARUS KAS METODE LANGSUNG ==================== */
+/* ==================== 4C & 4D. ARUS KAS LANGSUNG & TIDAK LANGSUNG ==================== */
 function renderDirectCashFlowReport() {
   const mode = document.getElementById("cfDirectCompareMode").value;
   const periode = CALC.periode;
@@ -2420,7 +2637,6 @@ function renderDirectCashFlowReport() {
   `;
 }
 
-/* ==================== 4D. ARUS KAS METODE TIDAK LANGSUNG ==================== */
 function renderIndirectCashFlowReport() {
   const mode = document.getElementById("cfIndirectCompareMode").value;
   const periode = CALC.periode;
@@ -2715,6 +2931,11 @@ function renderCoaMaster() {
 }
 
 /* ==================== EXPORT TO EXCEL (.XLSX) ==================== */
+function getActiveCompanyNameForExport() {
+  const active = getActiveCompanyProfile();
+  return (active && active.name.trim()) ? active.name.trim() : "Simple Accounting";
+}
+
 function openExportExcelModal() {
   document.getElementById("expPeriodLabel").textContent = CALC.periode || document.getElementById("periodSelect").value;
   document.getElementById("exportExcelModal").classList.remove("hidden");
@@ -2805,11 +3026,7 @@ function buildJournalListAoa(companyName, periode, scope = "period") {
     ]);
   });
 
-  aoa.push([
-    "", "", "", "", "", "", "TOTAL",
-    totDebit, totKredit, ""
-  ]);
-
+  aoa.push(["", "", "", "", "", "", "TOTAL", totDebit, totKredit, ""]);
   return createStyledSheetFromAoa(aoa, 7);
 }
 
@@ -2846,24 +3063,8 @@ function buildGeneralLedgerAoa(companyName, periode, scope = "period", memo = {}
     let mutD = 0;
     let mutK = 0;
 
-    aoa.push([
-      code,
-      `${acc.Nama_Akun} (${acc.Kategori} — Normal: ${normal === "D" ? "Debit" : "Kredit"})`,
-      "", "", "", "", "", "", "", ""
-    ]);
-
-    aoa.push([
-      code,
-      acc.Nama_Akun,
-      `${startPeriode}-01`,
-      "-",
-      "-",
-      "",
-      isYear ? `Saldo Awal Tahun ${year}` : `Saldo Awal Periode ${periode}`,
-      saD,
-      saK,
-      balance
-    ]);
+    aoa.push([code, `${acc.Nama_Akun} (${acc.Kategori} — Normal: ${normal === "D" ? "Debit" : "Kredit"})`, "", "", "", "", "", "", "", ""]);
+    aoa.push([code, acc.Nama_Akun, `${startPeriode}-01`, "-", "-", "", isYear ? `Saldo Awal Tahun ${year}` : `Saldo Awal Periode ${periode}`, saD, saK, balance]);
 
     txRows.forEach(r => {
       const d = Number(r.Debit) || 0;
@@ -2872,29 +3073,10 @@ function buildGeneralLedgerAoa(companyName, periode, scope = "period", memo = {}
       mutK += k;
       balance += normal === "D" ? (d - k) : (k - d);
 
-      aoa.push([
-        code,
-        acc.Nama_Akun,
-        r.Tanggal || "",
-        r.ID_Jurnal || "",
-        r.No_Bukti || "",
-        r.Kode_Pembantu || "",
-        r.Keterangan || "",
-        d,
-        k,
-        balance
-      ]);
+      aoa.push([code, acc.Nama_Akun, r.Tanggal || "", r.ID_Jurnal || "", r.No_Bukti || "", r.Kode_Pembantu || "", r.Keterangan || "", d, k, balance]);
     });
 
-    aoa.push([
-      code,
-      acc.Nama_Akun,
-      "", "", "", "",
-      `Total Mutasi & Saldo Akhir (${code})`,
-      mutD,
-      mutK,
-      balance
-    ]);
+    aoa.push([code, acc.Nama_Akun, "", "", "", "", `Total Mutasi & Saldo Akhir (${code})`, mutD, mutK, balance]);
     aoa.push([]);
   });
 
@@ -2907,7 +3089,7 @@ function quickDownloadSingleReport(type, scope) {
   }
   const periode = CALC.periode || document.getElementById("periodSelect").value;
   const year = periode.split("-")[0];
-  const companyName = (localStorage.getItem("sa_company_name") || "").trim() || "Simple Accounting";
+  const companyName = getActiveCompanyNameForExport();
   const safeCompany = companyName.replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_|_$/g, "");
   const scopeLabel = scope === "year" ? `Tahun_${year}` : periode;
 
@@ -2960,27 +3142,9 @@ function buildWorksheetAoa(companyName, periode) {
   const bsBalD = lb < 0 ? Math.abs(lb) : 0;
   const bsBalK = lb > 0 ? lb : 0;
 
-  aoa.push([
-    "", "JUMLAH",
-    t.saD || 0, t.saK || 0,
-    t.mutD || 0, t.mutK || 0,
-    t.nsdD || 0, t.nsdK || 0,
-    t.lrD || 0, t.lrK || 0,
-    t.bsD || 0, t.bsK || 0
-  ]);
-  aoa.push([
-    "", lb >= 0 ? "LABA BERSIH PERIODE INI" : "RUGI BERSIH PERIODE INI",
-    "", "", "", "", "", "",
-    lrBalD, lrBalK, bsBalD, bsBalK
-  ]);
-  aoa.push([
-    "", "TOTAL SEIMBANG",
-    t.saD || 0, t.saK || 0,
-    t.mutD || 0, t.mutK || 0,
-    t.nsdD || 0, t.nsdK || 0,
-    (t.lrD || 0) + lrBalD, (t.lrK || 0) + lrBalK,
-    (t.bsD || 0) + bsBalD, (t.bsK || 0) + bsBalK
-  ]);
+  aoa.push(["", "JUMLAH", t.saD || 0, t.saK || 0, t.mutD || 0, t.mutK || 0, t.nsdD || 0, t.nsdK || 0, t.lrD || 0, t.lrK || 0, t.bsD || 0, t.bsK || 0]);
+  aoa.push(["", lb >= 0 ? "LABA BERSIH PERIODE INI" : "RUGI BERSIH PERIODE INI", "", "", "", "", "", "", lrBalD, lrBalK, bsBalD, bsBalK]);
+  aoa.push(["", "TOTAL SEIMBANG", t.saD || 0, t.saK || 0, t.mutD || 0, t.mutK || 0, t.nsdD || 0, t.nsdK || 0, (t.lrD || 0) + lrBalD, (t.lrK || 0) + lrBalK, (t.bsD || 0) + bsBalD, (t.bsK || 0) + bsBalK]);
 
   return createStyledSheetFromAoa(aoa, 2);
 }
@@ -3016,7 +3180,7 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
     aoa.push(["", "Total Aset Lancar", totAsetLancar]);
     aoa.push([]);
 
-    aoa.push(["", "Aset Tetap", ""]);
+    aoa.push(["", "ASET TETAP & TIDAK LANCAR", ""]);
     asetTetap.forEach(i => aoa.push([i.Kode_Akun, i.Nama_Akun, i.bsD - i.bsK]));
     aoa.push(["", "Total Aset Tetap", totAsetTetap]);
     aoa.push([]);
@@ -3072,7 +3236,7 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
     };
 
     const gAL = pushGroup("Aset", "ASET LANCAR", "Total Aset Lancar", isCurrentAssetAccount);
-    const gAT = pushGroup("Aset", "Aset Tetap", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
+    const gAT = pushGroup("Aset", "ASET TETAP & TIDAK LANCAR", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
     aoa.push(["", "TOTAL ASET", gAL.sC + gAT.sC, gAL.sP + gAT.sP, (gAL.sC + gAT.sC) - (gAL.sP + gAT.sP)]);
     aoa.push([]);
 
@@ -3083,7 +3247,6 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
     return createStyledSheetFromAoa(aoa, 2);
   }
 
-  // JAN - DES
   const year = periode.split("-")[0];
   const months = Array.from({ length: 12 }, (_, idx) => `${year}-${String(idx + 1).padStart(2, "0")}`);
   const wsMonths = months.map(m => computeWorksheetForPeriod(m, memo));
@@ -3116,7 +3279,7 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
   };
 
   const tAL = pushYearGroup("Aset", "ASET LANCAR", "Total Aset Lancar", isCurrentAssetAccount);
-  const tAT = pushYearGroup("Aset", "Aset Tetap", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
+  const tAT = pushYearGroup("Aset", "ASET TETAP & TIDAK LANCAR", "Total Aset Tetap", c => !isCurrentAssetAccount(c));
   aoa.push(["", "TOTAL ASET", ...tAL.map((v, i) => v + tAT[i])]);
   aoa.push([]);
 
@@ -3208,7 +3371,6 @@ function buildIncomeStatementAoa(companyName, periode, memo) {
     return createStyledSheetFromAoa(aoa, 2);
   }
 
-  // JAN - DES
   const year = periode.split("-")[0];
   const months = Array.from({ length: 12 }, (_, idx) => `${year}-${String(idx + 1).padStart(2, "0")}`);
   const wsMonths = months.map(m => computeWorksheetForPeriod(m, memo));
@@ -3319,7 +3481,6 @@ function buildDirectCashFlowAoa(companyName, periode, memo) {
     return createStyledSheetFromAoa(aoa, 1);
   }
 
-  // JAN - DES
   const year = periode.split("-")[0];
   const months = Array.from({ length: 12 }, (_, idx) => `${year}-${String(idx + 1).padStart(2, "0")}`);
   const cfMonths = months.map(m => computeDirectCashFlowForPeriod(m, memo));
@@ -3439,7 +3600,6 @@ function buildIndirectCashFlowAoa(companyName, periode, memo) {
     return createStyledSheetFromAoa(aoa, 1);
   }
 
-  // JAN - DES
   const year = periode.split("-")[0];
   const months = Array.from({ length: 12 }, (_, idx) => `${year}-${String(idx + 1).padStart(2, "0")}`);
   const cfMonths = months.map(m => computeIndirectCashFlowForPeriod(m, memo));
@@ -3512,19 +3672,13 @@ function exportSelectedReportsToExcel() {
 
   const periode = CALC.periode || document.getElementById("periodSelect").value;
   const year = periode.split("-")[0];
-  const companyName = (localStorage.getItem("sa_company_name") || "").trim() || "Simple Accounting";
+  const companyName = getActiveCompanyNameForExport();
   const memo = {};
   const wb = XLSX.utils.book_new();
 
-  if (incNeraca) {
-    XLSX.utils.book_append_sheet(wb, buildBalanceSheetAoa(companyName, periode, memo), "Posisi Keuangan");
-  }
-  if (incLabaRugi) {
-    XLSX.utils.book_append_sheet(wb, buildIncomeStatementAoa(companyName, periode, memo), "Laba Rugi");
-  }
-  if (incNeracaLajur) {
-    XLSX.utils.book_append_sheet(wb, buildWorksheetAoa(companyName, periode), "Neraca Lajur");
-  }
+  if (incNeraca) XLSX.utils.book_append_sheet(wb, buildBalanceSheetAoa(companyName, periode, memo), "Posisi Keuangan");
+  if (incLabaRugi) XLSX.utils.book_append_sheet(wb, buildIncomeStatementAoa(companyName, periode, memo), "Laba Rugi");
+  if (incNeracaLajur) XLSX.utils.book_append_sheet(wb, buildWorksheetAoa(companyName, periode), "Neraca Lajur");
   if (incArusKas) {
     if (cfMethod === "direct" || cfMethod === "both") {
       XLSX.utils.book_append_sheet(wb, buildDirectCashFlowAoa(companyName, periode, memo), cfMethod === "both" ? "Arus Kas Langsung" : "Arus Kas");
@@ -3694,15 +3848,15 @@ async function deleteJournalById(idJurnal) {
     return;
   }
 
-  const url = localStorage.getItem("sa_api_url");
-  const token = localStorage.getItem("sa_api_token");
+  const activeCompany = getActiveCompanyProfile();
+  if (!activeCompany) return openConfigModal();
   showBanner(`Menghapus jurnal ${idJurnal}...`, "info");
 
   try {
-    const res = await fetch(url, {
+    const res = await fetch(activeCompany.url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ token, action: "deleteJournal", idJurnal })
+      body: JSON.stringify({ token: activeCompany.token, action: "deleteJournal", idJurnal })
     });
     const json = await res.json();
     if (json.status !== "ok") throw new Error(json.message);
@@ -3740,8 +3894,9 @@ function updateJournalTotals() {
 }
 
 async function submitJournal() {
-  const url = localStorage.getItem("sa_api_url");
-  const token = localStorage.getItem("sa_api_token");
+  const activeCompany = getActiveCompanyProfile();
+  if (!activeCompany) return openConfigModal();
+
   const tanggal = document.getElementById("jTanggal").value;
   const targetPeriode = normalizePeriodKey(tanggal);
 
@@ -3795,10 +3950,10 @@ async function submitJournal() {
 
   try {
     const payload = isEdit
-      ? { token, action: "updateJournal", idJurnal: EDITING_JOURNAL_ID, lines }
-      : { token, action: "addJournal", lines };
+      ? { token: activeCompany.token, action: "updateJournal", idJurnal: EDITING_JOURNAL_ID, lines }
+      : { token: activeCompany.token, action: "addJournal", lines };
 
-    const res = await fetch(url, {
+    const res = await fetch(activeCompany.url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
@@ -3820,12 +3975,15 @@ async function submitJournal() {
 
 /* ==================== PERIOD CLOSING ==================== */
 async function executeClosePeriod() {
+  const activeCompany = getActiveCompanyProfile();
+  if (!activeCompany) return openConfigModal();
+
   const periode = CALC.periode;
   const [y, m] = periode.split("-").map(Number);
   const nextDate = new Date(y, m, 1);
   const nextPeriode = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`;
 
-  if (!confirm(`Tutup buku periode ${periode} dan pindahkan saldo akhir ke Saldo Awal ${nextPeriode}?`)) return;
+  if (!confirm(`Tutup buku periode ${periode} untuk ${activeCompany.name} dan pindahkan saldo akhir ke Saldo Awal ${nextPeriode}?`)) return;
 
   const nextBalances = [];
   let retainedEarningsApplied = false;
@@ -3859,12 +4017,10 @@ async function executeClosePeriod() {
   }
 
   try {
-    const url = localStorage.getItem("sa_api_url");
-    const token = localStorage.getItem("sa_api_token");
-    const res = await fetch(url, {
+    const res = await fetch(activeCompany.url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ token, action: "closePeriod", periode, nextPeriode, labaBersih: CALC.labaBersih, nextBalances })
+      body: JSON.stringify({ token: activeCompany.token, action: "closePeriod", periode, nextPeriode, labaBersih: CALC.labaBersih, nextBalances })
     });
     const json = await res.json();
     if (json.status !== "ok") throw new Error(json.message);
@@ -3876,6 +4032,14 @@ async function executeClosePeriod() {
 }
 
 /* ==================== UI UTILITIES ==================== */
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 function drillDownAccount(kodeAkun) {
   const acc = findCoaByCode(kodeAkun);
   document.getElementById("glAccountInput").value = acc ? `${acc.Kode_Akun} — ${acc.Nama_Akun}` : kodeAkun;
