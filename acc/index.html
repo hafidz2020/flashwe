@@ -3,84 +3,80 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistem Akuntansi Cloud — Simple Accounting</title>
+  <title>Simple Accounting — Full Cycle & Financial Reports</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .num { font-variant-numeric: tabular-nums; text-align: right; }
     @media print {
       .no-print { display: none !important; }
-      body { background: white !important; font-size: 10px; }
+      body { background: #fff; }
       .print-area { box-shadow: none !important; border: none !important; padding: 0 !important; max-width: 100% !important; }
+      .overflow-x-auto { overflow: visible !important; }
     }
-    .num { font-variant-numeric: tabular-nums; text-align: right; }
   </style>
-  <script>
-    /* ==================== GLOBAL NAVIGATION & DROPDOWN HANDLERS ==================== */
-    function toggleNavDropdown(menuId, event) {
-      if (event) event.stopPropagation();
-      var target = document.getElementById(menuId);
-      if (!target) return;
-      var isHidden = target.classList.contains("hidden");
-      closeAllNavDropdowns();
-      if (isHidden) target.classList.remove("hidden");
-    }
-
-    function closeAllNavDropdowns() {
-      var panels = document.querySelectorAll(".nav-dropdown-panel");
-      for (var i = 0; i < panels.length; i++) {
-        panels[i].classList.add("hidden");
-      }
-    }
-  </script>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased">
-
-  <!-- DATALISTS UNTUK AUTOCOMPLETE GLOBAL -->
-  <datalist id="coaDataList"></datalist>
-  <datalist id="pembantuDataList"></datalist>
+<body class="min-h-screen flex flex-col">
 
   <!-- TOP NAVBAR -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow no-print">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3 relative z-40">
+  <header class="bg-slate-900 text-white shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div id="brandInitials" class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-slate-950 uppercase">SA</div>
+        <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-slate-950 text-lg">SA</div>
         <div>
-          <h1 id="brandTitle" class="font-bold text-base leading-tight">Simple Accounting</h1>
-          <p id="brandSubtitle" class="text-xs text-slate-400">Multi-Company Cloud ERP</p>
+          <div class="flex items-center gap-2">
+            <h1 id="headerCompanyTitle" class="font-bold text-base leading-tight">Simple Accounting</h1>
+            <span id="roleStatusBadge" class="hidden px-2 py-0.5 rounded text-[10px] font-bold tracking-wide uppercase"></span>
+          </div>
+          <p id="headerCompanySubtitle" class="text-xs text-slate-400">Full-Cycle Financial System &bull; GitHub Pages + Sheets</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <!-- MULTI-COMPANY SWITCHER -->
-        <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1">
+        <!-- Active Company Selector -->
+        <div id="companySwitcherWrap" class="hidden flex items-center gap-1.5 bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700">
           <span class="text-xs text-emerald-400 font-semibold">PT:</span>
-          <select id="companySwitcher" onchange="switchCompany(this.value)" class="bg-slate-800 text-white text-xs font-semibold focus:outline-none max-w-[180px] truncate cursor-pointer">
-            <option value="">-- Belum Ada Perusahaan --</option>
-          </select>
+          <select id="activeCompanySelect" onchange="switchActiveCompany(this.value)" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer max-w-[180px] truncate"></select>
         </div>
 
-        <label class="text-xs text-slate-300">Periode:</label>
-        <select id="periodSelect" onchange="recalculateAll()" class="bg-slate-800 border border-slate-700 text-white text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-emerald-400"></select>
+        <!-- Period Selector -->
+        <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+          <span class="text-xs text-slate-400">Periode:</span>
+          <select id="periodSelect" onchange="recalculateAll()" class="bg-transparent text-xs font-semibold text-white focus:outline-none cursor-pointer"></select>
+        </div>
 
-        <button type="button" onclick="fetchAllData()" id="btnRefresh" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg border border-slate-700 transition">
-          ↻ Sinkronkan
+        <!-- Quick Excel Export -->
+        <button onclick="openExportExcelModal()" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-xs font-semibold transition flex items-center gap-1.5">
+          <span>📥</span> Excel
         </button>
 
-        <!-- DROPDOWN MENU AKSI & PENGATURAN -->
-        <div class="relative nav-dropdown">
-          <button type="button" onclick="toggleNavDropdown('menu-top-actions', event)" class="bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold px-3.5 py-2 rounded-lg transition inline-flex items-center gap-1.5">
-            ⚙ Menu <span class="text-[10px]">▾</span>
+        <!-- Sync Button -->
+        <button onclick="fetchAllData()" id="btnSync" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold transition flex items-center gap-1.5">
+          <span>↻</span> Sinkronisasi
+        </button>
+
+        <!-- Dropdown Menu Pengaturan & Tutup Buku -->
+        <div class="relative">
+          <button onclick="toggleHeaderMenu()" id="btnHeaderMenu" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+            <span>⚙</span> Menu <span class="text-[10px]">▾</span>
           </button>
-          <div id="menu-top-actions" class="nav-dropdown-panel hidden absolute right-0 mt-1.5 w-52 bg-slate-800 border border-slate-700 rounded-lg shadow-xl py-1.5 z-50 text-xs">
-            <button type="button" onclick="closeAllNavDropdowns(); openExportExcelModal();" class="w-full text-left px-4 py-2 text-slate-200 hover:bg-slate-700 hover:text-emerald-400 flex items-center gap-2.5">
-              <span>📊</span> <span>Export Excel</span>
+          <div id="headerDropdownMenu" class="hidden absolute right-0 mt-2 w-60 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-200 py-1.5 z-50">
+            <button onclick="closeHeaderMenu(); openConfigModal();" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-slate-100 flex items-center gap-2.5">
+              <span>🏢</span>
+              <div>
+                <div class="font-semibold text-slate-800">Perusahaan & API</div>
+                <div class="text-[11px] text-slate-400">Kelola multi-PT & Web App URL</div>
+              </div>
             </button>
-            <button type="button" onclick="closeAllNavDropdowns(); window.print();" class="w-full text-left px-4 py-2 text-slate-200 hover:bg-slate-700 hover:text-emerald-400 flex items-center gap-2.5">
-              <span>🖨</span> <span>Cetak / PDF</span>
-            </button>
-            <div class="border-t border-slate-700 my-1"></div>
-            <button type="button" onclick="closeAllNavDropdowns(); openConfigModal();" class="w-full text-left px-4 py-2 text-emerald-400 font-semibold hover:bg-slate-700 flex items-center gap-2.5">
-              <span>⚙</span> <span>Perusahaan & API</span>
+            <div class="border-t border-slate-100 my-1"></div>
+            <button onclick="closeHeaderMenu(); openClosePeriodModal();" class="w-full text-left px-4 py-2.5 text-xs font-medium hover:bg-rose-50 flex items-center gap-2.5">
+              <span>🔒</span>
+              <div>
+                <div class="font-semibold text-rose-700">Tutup Buku Periode</div>
+                <div class="text-[11px] text-slate-400">Kunci transaksi bulanan / tahunan</div>
+              </div>
             </button>
           </div>
         </div>
@@ -88,101 +84,65 @@
     </div>
 
     <!-- NAVIGATION TABS -->
-    <nav class="bg-slate-800 border-t border-slate-700 relative z-30">
-      <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center gap-1 text-xs font-medium">
-        <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-2.5 border-b-2 border-emerald-400 text-emerald-400 whitespace-nowrap">
-          Dashboard
-        </button>
-
-        <button type="button" onclick="resetJournalFormToNew(); switchTab('jurnal')" data-tab="jurnal" class="nav-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
-          + Input Jurnal
-        </button>
-
-        <div class="relative nav-dropdown">
-          <button type="button" onclick="toggleNavDropdown('menu-bukubesar', event)" data-group="bukubesar" class="nav-group-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap inline-flex items-center gap-1">
-            Buku Besar <span class="text-[10px]">▾</span>
-          </button>
-          <div id="menu-bukubesar" class="nav-dropdown-panel hidden absolute left-0 mt-0.5 w-52 bg-slate-800 border border-slate-700 rounded-lg shadow-xl py-1 z-40">
-            <button type="button" onclick="switchTab('daftarjurnal')" data-tab="daftarjurnal" class="nav-sub-btn w-full text-left px-4 py-2 text-slate-200 hover:bg-slate-700 hover:text-emerald-400">
-              Daftar Jurnal
-            </button>
-            <button type="button" onclick="switchTab('bukubesar')" data-tab="bukubesar" class="nav-sub-btn w-full text-left px-4 py-2 text-slate-200 hover:bg-slate-700 hover:text-emerald-400">
-              Buku Besar
-            </button>
-            <button type="button" onclick="switchTab('pembantu')" data-tab="pembantu" class="nav-sub-btn w-full text-left px-4 py-2 text-slate-200 hover:bg-slate-700 hover:text-emerald-400">
-              Buku Besar Pembantu
-            </button>
-          </div>
-        </div>
-
-        <div class="relative nav-dropdown">
-          <button type="button" onclick="toggleNavDropdown('menu-laporan', event)" data-group="laporan" class="nav-group-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap inline-flex items-center gap-1">
-            Laporan <span class="text-[10px]">▾</span>
-          </button>
-          <div id="menu-laporan" class="nav-dropdown-panel hidden absolute left-0 mt-0.5 w-60 bg-slate-800 border border-slate-700 rounded-lg shadow-xl py-1 z-40">
-            <button type="button" onclick="switchTab('neracalajur')" data-tab="neracalajur" class="nav-sub-btn w-full text-left px-4 py-2 text-slate-200 hover:bg-slate-700 hover:text-emerald-400">
-              Neraca Lajur
-            </button>
-            <div class="border-t border-slate-700 my-1"></div>
-            <button type="button" onclick="switchTab('neraca')" data-tab="neraca" class="nav-sub-btn w-full text-left px-4 py-2 text-slate-200 hover:bg-slate-700 hover:text-emerald-400">
-              Laporan Posisi Keuangan
-            </button>
-            <button type="button" onclick="switchTab('labarugi')" data-tab="labarugi" class="nav-sub-btn w-full text-left px-4 py-2 text-slate-200 hover:bg-slate-700 hover:text-emerald-400">
-              Laporan Laba Rugi
-            </button>
-            <button type="button" onclick="switchTab('aruskas_langsung')" data-tab="aruskas_langsung" class="nav-sub-btn w-full text-left px-4 py-2 text-slate-200 hover:bg-slate-700 hover:text-emerald-400">
-              Laporan Arus Kas Langsung
-            </button>
-            <button type="button" onclick="switchTab('aruskas_tidak_langsung')" data-tab="aruskas_tidak_langsung" class="nav-sub-btn w-full text-left px-4 py-2 text-slate-200 hover:bg-slate-700 hover:text-emerald-400">
-              Laporan Arus Kas Tidak Langsung
-            </button>
-          </div>
-        </div>
-
-        <button type="button" onclick="switchTab('master')" data-tab="master" class="nav-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
-          COA & Tutup Buku
-        </button>
+    <nav class="bg-slate-800 border-t border-slate-700">
+      <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 text-xs font-medium">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn px-4 py-3 border-b-2 border-emerald-400 text-emerald-400 whitespace-nowrap">Dashboard</button>
+        <button onclick="switchTab('jurnal')" id="navTabJurnal" data-tab="jurnal" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">+ Jurnal Umum</button>
+        <button onclick="switchTab('daftarjurnal')" data-tab="daftarjurnal" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Daftar Jurnal</button>
+        <button onclick="switchTab('bukubesar')" data-tab="bukubesar" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Buku Besar</button>
+        <button onclick="switchTab('pembantu')" data-tab="pembantu" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Buku Pembantu</button>
+        <button onclick="switchTab('neracalajur')" data-tab="neracalajur" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Neraca Lajur</button>
+        <button onclick="switchTab('neraca')" data-tab="neraca" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Posisi Keuangan</button>
+        <button onclick="switchTab('labarugi')" data-tab="labarugi" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Laba Rugi</button>
+        <button onclick="switchTab('aruskas_langsung')" data-tab="aruskas_langsung" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Arus Kas (Langsung)</button>
+        <button onclick="switchTab('aruskas_tidak_langsung')" data-tab="aruskas_tidak_langsung" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Arus Kas (Tdk Langsung)</button>
+        <button onclick="switchTab('coa')" data-tab="coa" class="tab-btn px-4 py-3 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">Master COA</button>
       </div>
     </nav>
   </header>
 
-  <div id="statusBar" class="max-w-7xl mx-auto px-4 mt-4 hidden no-print"></div>
+  <!-- STATUS BANNER -->
+  <div id="statusBanner" class="hidden max-w-7xl mx-auto w-full px-4 mt-4 no-print">
+    <div id="statusBannerInner" class="px-4 py-2.5 rounded-lg text-xs font-medium flex items-center justify-between"></div>
+  </div>
 
-  <main class="max-w-7xl mx-auto px-4 py-6">
+  <!-- AUTOCOMPLETE DATALISTS -->
+  <datalist id="coaDataList"></datalist>
+  <datalist id="pembantuDataList"></datalist>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1">
 
     <!-- 1. DASHBOARD -->
-    <section id="tab-dashboard" class="tab-section space-y-6">
+    <section id="tab-dashboard" class="tab-panel space-y-6">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <p class="text-xs text-slate-500 uppercase font-semibold">Saldo Kas & Bank</p>
+          <p class="text-xs font-medium text-slate-500">Kas & Bank (Akhir Periode)</p>
           <p id="kpi-kas" class="text-2xl font-bold text-slate-900 mt-1 num text-left">Rp 0</p>
         </div>
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <p class="text-xs text-slate-500 uppercase font-semibold">Total Aset</p>
-          <p id="kpi-aset" class="text-2xl font-bold text-blue-600 mt-1 num text-left">Rp 0</p>
+          <p class="text-xs font-medium text-slate-500">Total Aset</p>
+          <p id="kpi-aset" class="text-2xl font-bold text-slate-900 mt-1 num text-left">Rp 0</p>
         </div>
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <p class="text-xs text-slate-500 uppercase font-semibold">Pendapatan Periode Ini</p>
+          <p class="text-xs font-medium text-slate-500">Pendapatan Periode Ini</p>
           <p id="kpi-pendapatan" class="text-2xl font-bold text-emerald-600 mt-1 num text-left">Rp 0</p>
         </div>
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <p class="text-xs text-slate-500 uppercase font-semibold">Laba / (Rugi) Bersih</p>
+          <p class="text-xs font-medium text-slate-500">Laba / (Rugi) Bersih</p>
           <p id="kpi-laba" class="text-2xl font-bold text-slate-900 mt-1 num text-left">Rp 0</p>
         </div>
       </div>
 
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h2 class="font-bold text-slate-800">Jurnal Umum Terakhir (Periode Terpilih)</h2>
-          <div class="flex gap-2">
-            <button type="button" onclick="switchTab('daftarjurnal')" class="text-xs bg-slate-200 text-slate-800 font-semibold px-3 py-1.5 rounded-lg hover:bg-slate-300">Lihat Semua Jurnal</button>
-            <button type="button" onclick="resetJournalFormToNew(); switchTab('jurnal')" class="text-xs bg-emerald-600 text-white px-3 py-1.5 rounded-lg hover:bg-emerald-500">+ Catat Transaksi</button>
-          </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="font-bold text-sm text-slate-800">Transaksi Jurnal Terbaru (Periode Aktif)</h2>
+          <button onclick="switchTab('daftarjurnal')" class="text-xs text-emerald-600 hover:underline font-semibold">Lihat Semua Jurnal &rarr;</button>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-100 text-slate-600 text-xs uppercase">
-              <tr>
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
                 <th class="px-3 py-2">Tanggal</th>
                 <th class="px-3 py-2">ID Jurnal</th>
                 <th class="px-3 py-2">Akun</th>
@@ -199,52 +159,52 @@
       </div>
     </section>
 
-    <!-- 2. INPUT / EDIT JURNAL UMUM -->
-    <section id="tab-jurnal" class="tab-section hidden space-y-6">
+    <!-- 2. JURNAL UMUM (INPUT & EDIT) -->
+    <section id="tab-jurnal" class="tab-panel hidden space-y-5">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 id="journalFormTitle" class="text-lg font-bold text-slate-800">Entri Jurnal Umum (Double-Entry)</h2>
-              <span id="journalEditModeBadge" class="hidden text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">MODE UBAH JURNAL</span>
-            </div>
-            <p class="text-xs text-slate-500 mt-0.5">Centang kolom <strong>Kas/Bank</strong> pada baris lawan akun yang melibatkan Kas/Bank. Klasifikasi Operasi/Investasi/Pendanaan otomatis ditarik dari <strong>COA</strong>.</p>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-2">
+            <h2 id="journalFormTitle" class="font-bold text-base text-slate-800">Entri Jurnal Umum (Double-Entry)</h2>
+            <span id="journalEditModeBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Mode Edit</span>
           </div>
-          <span id="periodLockBadge" class="text-xs px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-semibold">Periode Open</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnCancelEditJournal" onclick="cancelEditJournal()" class="hidden px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition">Batal Ubah</button>
+            <button type="button" id="btnAddJournalRow" onclick="addJournalLineRow()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">+ Tambah Baris</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Transaksi</label>
-            <input type="date" id="jTanggal" onchange="syncJournalFormLockState()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input type="date" id="jTanggal" onchange="onJournalDateChanged()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ID Jurnal</label>
-            <input type="text" id="jId" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ID Jurnal (Otomatis)</label>
+            <input type="text" id="jId" placeholder="JRN-202612-001" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono bg-slate-50 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">No. Bukti / Referensi</label>
-            <input type="text" id="jNoBukti" placeholder="Contoh: INV-2026-001" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            <input type="text" id="jNoBukti" placeholder="INV-001 / BKK-01" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
           </div>
         </div>
 
-        <div class="overflow-x-auto border border-slate-200 rounded-lg mb-4">
-          <table class="w-full text-sm">
-            <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
-              <tr>
-                <th class="px-3 py-2 text-left w-60">Akun (Ketik Kode / Nama)</th>
-                <th class="px-3 py-2 text-left w-48">Pembantu (Opsional)</th>
-                <th class="px-3 py-2 text-left">Keterangan Baris</th>
-                <th class="px-3 py-2 text-right w-36">Debit (Rp)</th>
-                <th class="px-3 py-2 text-right w-36">Kredit (Rp)</th>
-                <th class="px-3 py-2 text-center w-28" title="Centang pada baris lawan Kas/Bank untuk masuk ke Laporan Arus Kas Langsung">Kas/Bank ☑</th>
-                <th class="px-2 py-2 w-10"></th>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                <th class="px-3 py-2.5 w-64">Akun (Ketik Kode / Nama)</th>
+                <th class="px-3 py-2.5 w-48">Buku Pembantu</th>
+                <th class="px-3 py-2.5">Keterangan Baris</th>
+                <th class="px-3 py-2.5 w-36 text-right">Debit (Rp)</th>
+                <th class="px-3 py-2.5 w-36 text-right">Kredit (Rp)</th>
+                <th class="px-3 py-2.5 w-36 text-center" title="Centang baris lawan transaksi Kas/Bank agar masuk ke Laporan Arus Kas Metode Langsung">Arus Kas (Kas/Bank)</th>
+                <th class="px-3 py-2.5 w-10 text-center"></th>
               </tr>
             </thead>
             <tbody id="journalLinesBody" class="divide-y divide-slate-200"></tbody>
-            <tfoot class="bg-slate-50 font-bold text-sm">
+            <tfoot class="bg-slate-50 font-bold border-t border-slate-300">
               <tr>
-                <td colspan="3" class="px-3 py-2.5 text-right">TOTAL</td>
+                <td colspan="3" class="px-3 py-2.5 text-right">TOTAL:</td>
                 <td id="jTotalDebit" class="px-3 py-2.5 num text-slate-900">0</td>
                 <td id="jTotalKredit" class="px-3 py-2.5 num text-slate-900">0</td>
                 <td colspan="2" id="jBalanceStatus" class="px-3 py-2.5 text-xs text-rose-600">Selisih: 0</td>
@@ -253,61 +213,47 @@
           </table>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onclick="addJournalLineRow()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-4 py-2 rounded-lg">
-            + Tambah Baris
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-500">💡 Tips: Saat salah satu baris memilih akun Kas/Bank, baris lawan otomatis tercentang sebagai arus kas (dapat disesuaikan manual).</p>
+          <button type="button" onclick="submitJournal()" id="btnSubmitJournal" class="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-sm transition">
+            Simpan Jurnal ke Google Sheets
           </button>
-          <div class="flex items-center gap-2">
-            <button type="button" id="btnCancelEditJournal" onclick="cancelEditJournal()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-semibold px-4 py-2.5 rounded-lg">
-              Batal Ubah
-            </button>
-            <button type="button" onclick="submitJournal()" id="btnSubmitJournal" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-6 py-2.5 rounded-lg shadow">
-              Simpan Jurnal ke Sheets
-            </button>
-          </div>
         </div>
       </div>
     </section>
 
-    <!-- 3A. DAFTAR JURNAL UMUM -->
-    <section id="tab-daftarjurnal" class="tab-section hidden space-y-4 print-area">
+    <!-- 2B. DAFTAR JURNAL (VIEW, SEARCH, EDIT, DELETE & EXCEL DOWNLOAD) -->
+    <section id="tab-daftarjurnal" class="tab-panel hidden space-y-5">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <p class="report-company-name hidden text-xs font-bold uppercase tracking-wider text-emerald-700"></p>
-            <h2 class="text-lg font-bold text-slate-800">Daftar Jurnal Umum — Periode <span id="journalListPeriodLabel"></span></h2>
-            <p class="text-xs text-slate-500">Diurutkan dari nomor jurnal terkecil ke terbesar. Gunakan tombol download untuk unduh Excel per periode atau tahun berjalan.</p>
+            <h2 class="font-bold text-base text-slate-800">Daftar Transaksi Jurnal Umum</h2>
+            <p class="text-xs text-slate-500">Periode Aktif: <strong id="journalListPeriodLabel"></strong></p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
-            <input type="text" id="journalSearchInput" oninput="renderJournalList()" placeholder="Cari ID, No. Bukti, Akun, Keterangan..." class="border border-slate-300 rounded-lg px-3 py-2 text-xs min-w-[230px]" />
-            <button type="button" onclick="quickDownloadSingleReport('journal', 'period')" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">
-              ⬇ Excel (Periode)
-            </button>
-            <button type="button" onclick="quickDownloadSingleReport('journal', 'year')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">
-              ⬇ Excel (Tahun Berjalan)
-            </button>
-            <button type="button" onclick="resetJournalFormToNew(); switchTab('jurnal')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
-              + Jurnal Baru
-            </button>
+            <input type="text" id="journalSearchInput" oninput="renderJournalList()" placeholder="Cari ID Jurnal, No. Bukti, Akun, Ket..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs w-64 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            <button type="button" onclick="quickDownloadSingleReport('journal', 'period')" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold transition" title="Download Daftar Jurnal periode bulan aktif ke Excel">📥 Excel Periode Ini</button>
+            <button type="button" onclick="quickDownloadSingleReport('journal', 'year')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition" title="Download Daftar Jurnal satu tahun berjalan ke Excel">📥 Excel 1 Tahun</button>
+            <button type="button" id="btnNewJournalFromList" onclick="resetJournalFormToNew(); switchTab('jurnal');" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">+ Buat Jurnal Baru</button>
           </div>
         </div>
 
-        <div id="journalListSummary" class="mb-4 p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs flex flex-wrap gap-6"></div>
+        <div id="journalListSummary" class="bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 mb-4 flex flex-wrap gap-6 text-xs"></div>
 
         <div class="overflow-x-auto border border-slate-200 rounded-lg">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-slate-800 text-white uppercase">
-              <tr>
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-800 text-white">
                 <th class="px-3 py-2.5">Tanggal</th>
                 <th class="px-3 py-2.5">ID Jurnal</th>
                 <th class="px-3 py-2.5">No. Bukti</th>
                 <th class="px-3 py-2.5">Akun</th>
                 <th class="px-3 py-2.5">Pembantu</th>
                 <th class="px-3 py-2.5">Keterangan</th>
-                <th class="px-3 py-2.5 text-right">Debit (Rp)</th>
-                <th class="px-3 py-2.5 text-right">Kredit (Rp)</th>
-                <th class="px-3 py-2.5 text-center">Kas/Bank</th>
-                <th class="px-3 py-2.5 text-center no-print">Aksi</th>
+                <th class="px-3 py-2.5 text-right">Debit</th>
+                <th class="px-3 py-2.5 text-right">Kredit</th>
+                <th class="px-3 py-2.5 text-center">Arus Kas</th>
+                <th id="journalActionColHeader" class="px-3 py-2.5 text-center no-print">Aksi</th>
               </tr>
             </thead>
             <tbody id="allJournalListBody" class="divide-y divide-slate-200"></tbody>
@@ -316,35 +262,27 @@
       </div>
     </section>
 
-    <!-- 3B. BUKU BESAR -->
-    <section id="tab-bukubesar" class="tab-section hidden space-y-4 print-area">
+    <!-- 3. BUKU BESAR (GENERAL LEDGER) -->
+    <section id="tab-bukubesar" class="tab-panel hidden space-y-5">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
-          <div>
-            <p class="report-company-name hidden text-xs font-bold uppercase tracking-wider text-emerald-700"></p>
-            <h2 class="text-lg font-bold text-slate-800">Buku Besar (General Ledger)</h2>
-            <p class="text-xs text-slate-500">Mutasi dan saldo berjalan per akun pada periode terpilih.</p>
-          </div>
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <h2 class="font-bold text-base text-slate-800">Buku Besar (General Ledger)</h2>
           <div class="flex flex-wrap items-center gap-2 no-print">
-            <label class="text-xs font-semibold">Cari Akun:</label>
-            <input type="text" id="glAccountInput" list="coaDataList" onchange="renderGeneralLedger()" onfocus="this.select()" placeholder="Ketik kode/nama akun..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm min-w-[250px]" />
-            <button type="button" onclick="quickDownloadSingleReport('gl', 'period')" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">
-              ⬇ Excel (Periode)
-            </button>
-            <button type="button" onclick="quickDownloadSingleReport('gl', 'year')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">
-              ⬇ Excel (Tahun Berjalan)
-            </button>
+            <label class="text-xs font-semibold text-slate-600">Pilih Akun:</label>
+            <input type="text" id="glAccountInput" list="coaDataList" onchange="renderGeneralLedger()" onfocus="this.select()" placeholder="Ketik kode atau nama akun..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs min-w-[260px] focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            <button type="button" onclick="quickDownloadSingleReport('gl', 'period')" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold transition" title="Download Buku Besar seluruh akun untuk periode bulan aktif">📥 Excel Periode Ini</button>
+            <button type="button" onclick="quickDownloadSingleReport('gl', 'year')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition" title="Download Buku Besar seluruh akun untuk 1 tahun berjalan">📥 Excel 1 Tahun</button>
           </div>
         </div>
-        <div id="glHeaderInfo" class="mb-4 p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs flex flex-wrap gap-6"></div>
+        <div id="glHeaderInfo" class="bg-slate-50 border border-slate-200 rounded-lg p-3 mb-4 text-xs flex flex-wrap gap-6"></div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
-              <tr>
-                <th class="px-3 py-2 text-left">Tanggal</th>
-                <th class="px-3 py-2 text-left">ID Jurnal</th>
-                <th class="px-3 py-2 text-left">No. Bukti</th>
-                <th class="px-3 py-2 text-left">Keterangan</th>
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
+                <th class="px-3 py-2">Tanggal</th>
+                <th class="px-3 py-2">ID Jurnal</th>
+                <th class="px-3 py-2">No. Bukti</th>
+                <th class="px-3 py-2">Keterangan</th>
                 <th class="px-3 py-2 text-right">Debit</th>
                 <th class="px-3 py-2 text-right">Kredit</th>
                 <th class="px-3 py-2 text-right">Saldo</th>
@@ -356,234 +294,231 @@
       </div>
     </section>
 
-    <!-- 3C. BUKU BESAR PEMBANTU -->
-    <section id="tab-pembantu" class="tab-section hidden space-y-6 print-area">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+    <!-- 3B. BUKU BESAR PEMBANTU -->
+    <section id="tab-pembantu" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
-            <p class="report-company-name hidden text-xs font-bold uppercase tracking-wider text-emerald-700"></p>
-            <h2 class="text-lg font-bold text-slate-800">Ringkasan Saldo Akhir Entitas Pembantu — Periode <span id="slSummaryPeriodLabel"></span></h2>
-            <p class="text-xs text-slate-500">Klik baris entitas untuk melihat rincian mutasi pada tabel di bawah. Mengikuti filter akun jika dipilih.</p>
+            <h2 class="font-bold text-base text-slate-800">Buku Besar Pembantu (Subsidiary Ledger)</h2>
+            <p class="text-xs text-slate-500">Rekapitulasi saldo per entitas & rincian kartu mutasi piutang, utang, proyek, atau karyawan</p>
           </div>
-          <div class="flex flex-wrap items-center gap-3 no-print">
-            <select id="slTypeFilter" onchange="renderSubsidiaryLedger()" class="border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-xs font-medium">
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <select id="slTypeFilter" onchange="renderSubsidiaryLedger()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white font-medium">
               <option value="">Semua Tipe Entitas</option>
+              <option value="Pelanggan">Pelanggan</option>
+              <option value="Pemasok">Pemasok</option>
+              <option value="Proyek">Proyek</option>
+              <option value="Karyawan">Karyawan</option>
             </select>
-            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer">
-              <input type="checkbox" id="slHideZeroCheckbox" checked onchange="renderSubsidiaryLedger()" class="w-4 h-4 accent-emerald-600 rounded" />
+            <input type="text" id="slAccountInput" list="coaDataList" onchange="renderSubsidiaryLedger()" onfocus="this.select()" placeholder="Filter Akun Kontrol (Opsional)..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs min-w-[210px]" />
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none ml-1">
+              <input type="checkbox" id="slHideZeroCheckbox" onchange="renderSubsidiaryLedger()" checked class="accent-emerald-600 rounded" />
               Sembunyikan saldo 0
             </label>
           </div>
         </div>
 
-        <div class="overflow-x-auto border border-slate-200 rounded-lg max-h-80">
-          <table class="w-full text-xs">
-            <thead class="bg-slate-800 text-white uppercase sticky top-0">
-              <tr>
-                <th class="px-3 py-2.5 text-left">Kode</th>
-                <th class="px-3 py-2.5 text-left">Nama Entitas</th>
-                <th class="px-3 py-2.5 text-left">Tipe</th>
-                <th class="px-3 py-2.5 text-right">Saldo Awal (Rp)</th>
-                <th class="px-3 py-2.5 text-right">Mutasi Debit (Rp)</th>
-                <th class="px-3 py-2.5 text-right">Mutasi Kredit (Rp)</th>
-                <th class="px-3 py-2.5 text-right">Saldo Akhir (Rp)</th>
-              </tr>
-            </thead>
-            <tbody id="slSummaryTableBody" class="divide-y divide-slate-200"></tbody>
-            <tfoot id="slSummaryTableFoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300 sticky bottom-0"></tfoot>
-          </table>
+        <!-- TABEL REKAPITULASI SALDO SELURUH ENTITAS -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">1. Rekapitulasi Saldo Buku Pembantu (Periode <span id="slSummaryPeriodLabel"></span>)</h3>
+            <span class="text-[11px] text-slate-400">Klik baris entitas untuk melihat kartu rincian mutasinya di bawah</span>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-800 text-white">
+                  <th class="px-3 py-2">Kode</th>
+                  <th class="px-3 py-2">Nama Entitas</th>
+                  <th class="px-3 py-2">Tipe</th>
+                  <th class="px-3 py-2 text-right">Saldo Awal</th>
+                  <th class="px-3 py-2 text-right">Mutasi Debit</th>
+                  <th class="px-3 py-2 text-right">Mutasi Kredit</th>
+                  <th class="px-3 py-2 text-right">Saldo Akhir</th>
+                </tr>
+              </thead>
+              <tbody id="slSummaryTableBody" class="divide-y divide-slate-200"></tbody>
+              <tfoot id="slSummaryTableFoot" class="bg-slate-100 font-bold border-t border-slate-300"></tfoot>
+            </table>
+          </div>
         </div>
-      </div>
 
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
-          <div>
-            <h2 class="text-lg font-bold text-slate-800">Rincian Mutasi Buku Besar Pembantu</h2>
-            <p class="text-xs text-slate-500">Rincian piutang, utang, uang muka karyawan, atau proyek per entitas terpilih.</p>
+        <!-- RINCIAN KARTU TRANSAKSI PER ENTITAS -->
+        <div class="pt-2 border-t border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">2. Kartu Rincian Mutasi Entitas</h3>
+            <div class="flex items-center gap-2 no-print">
+              <label class="text-xs font-semibold text-slate-600">Pilih Entitas:</label>
+              <input type="text" id="slEntityInput" list="pembantuDataList" onchange="renderSubsidiaryLedger()" onfocus="this.select()" placeholder="Ketik kode/nama entitas..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs min-w-[240px]" />
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            <input type="text" id="slEntityInput" list="pembantuDataList" onchange="renderSubsidiaryLedger()" onfocus="this.select()" placeholder="Cari entitas pembantu..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm min-w-[240px]" />
-            <input type="text" id="slAccountInput" list="coaDataList" onchange="renderSubsidiaryLedger()" onfocus="this.select()" placeholder="Semua akun (opsional)..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm min-w-[220px]" />
+          <div class="overflow-x-auto border border-slate-200 rounded-lg">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
+                  <th class="px-3 py-2">Tanggal</th>
+                  <th class="px-3 py-2">ID Jurnal</th>
+                  <th class="px-3 py-2">Akun Kontrol</th>
+                  <th class="px-3 py-2">Keterangan</th>
+                  <th class="px-3 py-2 text-right">Debit</th>
+                  <th class="px-3 py-2 text-right">Kredit</th>
+                  <th class="px-3 py-2 text-right">Saldo</th>
+                </tr>
+              </thead>
+              <tbody id="slTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
           </div>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
-              <tr>
-                <th class="px-3 py-2 text-left">Tanggal</th>
-                <th class="px-3 py-2 text-left">ID Jurnal</th>
-                <th class="px-3 py-2 text-left">Akun</th>
-                <th class="px-3 py-2 text-left">Keterangan</th>
-                <th class="px-3 py-2 text-right">Debit</th>
-                <th class="px-3 py-2 text-right">Kredit</th>
-                <th class="px-3 py-2 text-right">Saldo</th>
-              </tr>
-            </thead>
-            <tbody id="slTableBody" class="divide-y divide-slate-200"></tbody>
-          </table>
         </div>
       </div>
     </section>
 
-    <!-- 4-PRE. NERACA LAJUR (WORKSHEET 10 KOLOM) -->
-    <section id="tab-neracalajur" class="tab-section hidden space-y-4 print-area">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4 mb-5">
+    <!-- 3C. NERACA LAJUR (WORKSHEET 10 KOLOM) -->
+    <section id="tab-neracalajur" class="tab-panel hidden">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 print-area">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 mb-5">
           <div>
-            <p class="report-company-name hidden text-xs font-bold uppercase tracking-wider text-emerald-700"></p>
-            <h2 class="text-xl font-bold text-slate-900">NERACA LAJUR (WORKSHEET 10 KOLOM)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Periode: <strong id="nlPeriodLabel"></strong> — Klik nama akun untuk rincian Buku Besar.</p>
+            <h2 class="text-lg font-bold text-slate-900">NERACA LAJUR (WORKSHEET 10 KOLOM)</h2>
+            <p class="text-xs text-slate-500">Periode: <strong id="nlPeriodLabel"></strong> (Otomatis dari Saldo Awal &amp; Jurnal)</p>
           </div>
-          <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer no-print">
-            <input type="checkbox" id="nlHideZeroCheckbox" checked onchange="renderWorksheetReport()" class="w-4 h-4 accent-emerald-600 rounded" />
-            Sembunyikan akun bersaldo nol
-          </label>
+          <div class="flex items-center gap-3 no-print">
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
+              <input type="checkbox" id="nlHideZeroCheckbox" onchange="renderWorksheetReport()" checked class="accent-emerald-600 rounded" />
+              Sembunyikan akun bersaldo 0
+            </label>
+            <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold">Cetak / PDF</button>
+          </div>
         </div>
 
         <div class="overflow-x-auto border border-slate-300 rounded-lg">
-          <table class="w-full text-xs border-collapse">
+          <table class="w-full text-[11px] text-left border-collapse">
             <thead>
-              <tr class="bg-slate-800 text-white uppercase">
-                <th rowspan="2" class="px-2.5 py-2 text-left border-r border-slate-700 sticky left-0 bg-slate-800 z-10 min-w-[75px]">Kode</th>
-                <th rowspan="2" class="px-2.5 py-2 text-left border-r border-slate-700 sticky left-[75px] bg-slate-800 z-10 min-w-[200px]">Nama Akun</th>
-                <th colspan="2" class="px-2 py-1.5 text-center border-r border-slate-700 bg-slate-700">Saldo Awal</th>
-                <th colspan="2" class="px-2 py-1.5 text-center border-r border-slate-700 bg-slate-800">Mutasi Periode Ini</th>
-                <th colspan="2" class="px-2 py-1.5 text-center border-r border-slate-700 bg-slate-700">Neraca Saldo Disesuaikan</th>
-                <th colspan="2" class="px-2 py-1.5 text-center border-r border-slate-700 bg-emerald-900">Laba Rugi</th>
-                <th colspan="2" class="px-2 py-1.5 text-center bg-blue-900">Posisi Keuangan (Neraca)</th>
+              <tr class="bg-slate-800 text-white text-center">
+                <th rowspan="2" class="px-2.5 py-2 border-r border-slate-700 text-left sticky left-0 bg-slate-800 z-10">Kode</th>
+                <th rowspan="2" class="px-2.5 py-2 border-r border-slate-700 text-left sticky left-[75px] bg-slate-800 z-10 min-w-[180px]">Nama Akun</th>
+                <th colspan="2" class="px-2 py-1.5 border-b border-r border-slate-700">Saldo Awal</th>
+                <th colspan="2" class="px-2 py-1.5 border-b border-r border-slate-700">Mutasi Jurnal</th>
+                <th colspan="2" class="px-2 py-1.5 border-b border-r border-slate-700">Neraca Saldo Disesuaikan</th>
+                <th colspan="2" class="px-2 py-1.5 border-b border-r border-slate-700 bg-emerald-900">Laba Rugi</th>
+                <th colspan="2" class="px-2 py-1.5 border-b border-slate-700 bg-blue-900">Posisi Keuangan (Neraca)</th>
               </tr>
-              <tr class="bg-slate-700 text-slate-200 text-[11px] uppercase">
-                <th class="px-2 py-1.5 text-right border-r border-slate-600 min-w-[100px]">Debit</th>
-                <th class="px-2 py-1.5 text-right border-r border-slate-600 min-w-[100px]">Kredit</th>
-                <th class="px-2 py-1.5 text-right border-r border-slate-600 bg-slate-800 min-w-[100px]">Debit</th>
-                <th class="px-2 py-1.5 text-right border-r border-slate-600 bg-slate-800 min-w-[100px]">Kredit</th>
-                <th class="px-2 py-1.5 text-right border-r border-slate-600 min-w-[100px]">Debit</th>
-                <th class="px-2 py-1.5 text-right border-r border-slate-600 min-w-[100px]">Kredit</th>
-                <th class="px-2 py-1.5 text-right border-r border-emerald-800 bg-emerald-900 min-w-[100px]">Debit</th>
-                <th class="px-2 py-1.5 text-right border-r border-emerald-800 bg-emerald-900 min-w-[100px]">Kredit</th>
-                <th class="px-2 py-1.5 text-right border-r border-blue-800 bg-blue-900 min-w-[100px]">Debit</th>
-                <th class="px-2 py-1.5 text-right bg-blue-900 min-w-[100px]">Kredit</th>
+              <tr class="bg-slate-700 text-slate-200 text-right">
+                <th class="px-2 py-1.5 border-r border-slate-600">Debit</th>
+                <th class="px-2 py-1.5 border-r border-slate-600">Kredit</th>
+                <th class="px-2 py-1.5 border-r border-slate-600">Debit</th>
+                <th class="px-2 py-1.5 border-r border-slate-600">Kredit</th>
+                <th class="px-2 py-1.5 border-r border-slate-600">Debit</th>
+                <th class="px-2 py-1.5 border-r border-slate-600">Kredit</th>
+                <th class="px-2 py-1.5 border-r border-slate-600 bg-emerald-800">Debit</th>
+                <th class="px-2 py-1.5 border-r border-slate-600 bg-emerald-800">Kredit</th>
+                <th class="px-2 py-1.5 border-r border-slate-600 bg-blue-800">Debit</th>
+                <th class="px-2 py-1.5 bg-blue-800">Kredit</th>
               </tr>
             </thead>
             <tbody id="nlTableBody" class="divide-y divide-slate-200"></tbody>
-            <tfoot id="nlTableFoot" class="font-bold text-xs"></tfoot>
+            <tfoot id="nlTableFoot" class="font-bold"></tfoot>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- 4A. LAPORAN POSISI KEUANGAN / NERACA -->
-    <section id="tab-neraca" class="tab-section hidden space-y-4 print-area">
-      <div id="bsWrapper" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-5xl mx-auto">
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-5 no-print">
-          <span class="text-xs font-semibold text-slate-600">Mode Tampilan Neraca:</span>
-          <select id="bsCompareMode" onchange="renderBalanceSheet()" class="border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-xs font-medium">
-            <option value="single">Periode Tunggal (Akhir Bulan Terpilih)</option>
-            <option value="prev_month">Komparasi Bulan Sebelumnya (MoM)</option>
-            <option value="jan_dec">Komparasi Bulanan Tahun Berjalan (Jan – Des)</option>
-          </select>
+    <!-- 4A. LAPORAN POSISI KEUANGAN (NERACA) -->
+    <section id="tab-neraca" class="tab-panel hidden">
+      <div id="bsWrapper" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-5xl mx-auto print-area">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 mb-6">
+          <div>
+            <h2 id="bsTitle" class="text-lg font-bold text-slate-900">LAPORAN POSISI KEUANGAN (NERACA)</h2>
+            <p id="bsPeriodLabel" class="text-xs text-slate-500"></p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <select id="bsCompareMode" onchange="renderBalanceSheet()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium bg-white">
+              <option value="single">Periode Tunggal</option>
+              <option value="prev_month">Komparatif: Bulan Sebelumnya (MoM)</option>
+              <option value="jan_dec">Komparatif: Jan – Des (1 Tahun)</option>
+            </select>
+            <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold">Cetak / PDF</button>
+          </div>
         </div>
-
-        <div class="border-b border-slate-200 pb-4 mb-5 text-center">
-          <p class="report-company-name hidden text-sm font-bold uppercase tracking-wider text-slate-700 mb-0.5"></p>
-          <h2 id="bsTitle" class="text-xl font-bold text-slate-900">LAPORAN POSISI KEUANGAN (NERACA)</h2>
-          <p id="bsPeriodLabel" class="text-xs text-slate-500 mt-1">Per Akhir Periode</p>
-        </div>
-        <div id="balanceSheetContainer" class="text-sm overflow-x-auto"></div>
+        <div id="balanceSheetContainer" class="overflow-x-auto text-sm"></div>
       </div>
     </section>
 
     <!-- 4B. LAPORAN LABA RUGI -->
-    <section id="tab-labarugi" class="tab-section hidden space-y-4 print-area">
-      <div id="lrWrapper" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-4xl mx-auto">
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-5 no-print">
-          <span class="text-xs font-semibold text-slate-600">Mode Tampilan Laporan:</span>
-          <select id="lrCompareMode" onchange="renderIncomeStatement()" class="border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-xs font-medium">
-            <option value="single">Periode Tunggal (Bulan Terpilih)</option>
-            <option value="prev_month">Komparasi Bulan Sebelumnya (MoM)</option>
-            <option value="jan_dec">Komparasi Bulanan Tahun Berjalan (Jan – Des)</option>
-          </select>
-        </div>
-
-        <div class="border-b border-slate-200 pb-4 mb-5 text-center">
-          <p class="report-company-name hidden text-sm font-bold uppercase tracking-wider text-slate-700 mb-0.5"></p>
-          <h2 id="lrTitle" class="text-xl font-bold text-slate-900">LAPORAN LABA RUGI</h2>
-          <p id="lrPeriodLabel" class="text-xs text-slate-500 mt-1">Periode Berjalan</p>
+    <section id="tab-labarugi" class="tab-panel hidden">
+      <div id="lrWrapper" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-4xl mx-auto print-area">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 mb-6">
+          <div>
+            <h2 id="lrTitle" class="text-lg font-bold text-slate-900">LAPORAN LABA RUGI</h2>
+            <p id="lrPeriodLabel" class="text-xs text-slate-500"></p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <select id="lrCompareMode" onchange="renderIncomeStatement()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium bg-white">
+              <option value="single">Periode Tunggal</option>
+              <option value="prev_month">Komparatif: Bulan Sebelumnya (MoM)</option>
+              <option value="jan_dec">Komparatif: Jan – Des (1 Tahun)</option>
+            </select>
+            <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold">Cetak / PDF</button>
+          </div>
         </div>
         <div id="incomeStatementContainer" class="space-y-4 text-sm overflow-x-auto"></div>
       </div>
     </section>
 
-    <!-- 4C. LAPORAN ARUS KAS — METODE LANGSUNG -->
-    <section id="tab-aruskas_langsung" class="tab-section hidden space-y-4 print-area">
-      <div id="cfDirectWrapper" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-4xl mx-auto">
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-5 no-print">
-          <span class="text-xs font-semibold text-slate-600">Mode Tampilan Arus Kas (Langsung):</span>
-          <select id="cfDirectCompareMode" onchange="renderDirectCashFlowReport()" class="border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-xs font-medium">
-            <option value="single">Periode Tunggal (Bulan Terpilih)</option>
-            <option value="prev_month">Komparasi Bulan Sebelumnya (MoM)</option>
-            <option value="jan_dec">Komparasi Bulanan Tahun Berjalan (Jan – Des)</option>
-          </select>
-        </div>
-
-        <div class="border-b border-slate-200 pb-4 mb-5 text-center">
-          <p class="report-company-name hidden text-sm font-bold uppercase tracking-wider text-slate-700 mb-0.5"></p>
-          <h2 id="cfDirectTitle" class="text-xl font-bold text-slate-900">LAPORAN ARUS KAS — METODE LANGSUNG</h2>
-          <p id="cfDirectPeriodLabel" class="text-xs text-slate-500 mt-1">Berdasarkan transaksi Kas/Bank ter-checklist dan pemetaan COA</p>
+    <!-- 4C. ARUS KAS METODE LANGSUNG -->
+    <section id="tab-aruskas_langsung" class="tab-panel hidden">
+      <div id="cfDirectWrapper" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-4xl mx-auto print-area">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 mb-6">
+          <div>
+            <h2 id="cfDirectTitle" class="text-lg font-bold text-slate-900">LAPORAN ARUS KAS — METODE LANGSUNG</h2>
+            <p id="cfDirectPeriodLabel" class="text-xs text-slate-500"></p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <select id="cfDirectCompareMode" onchange="renderDirectCashFlowReport()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium bg-white">
+              <option value="single">Periode Tunggal</option>
+              <option value="prev_month">Komparatif: Bulan Sebelumnya (MoM)</option>
+              <option value="jan_dec">Komparatif: Jan – Des (1 Tahun)</option>
+            </select>
+            <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold">Cetak / PDF</button>
+          </div>
         </div>
         <div id="directCashFlowContainer" class="space-y-4 text-sm overflow-x-auto"></div>
       </div>
     </section>
 
-    <!-- 4D. LAPORAN ARUS KAS — METODE TIDAK LANGSUNG -->
-    <section id="tab-aruskas_tidak_langsung" class="tab-section hidden space-y-4 print-area">
-      <div id="cfIndirectWrapper" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-4xl mx-auto">
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-5 no-print">
-          <span class="text-xs font-semibold text-slate-600">Mode Tampilan Arus Kas (Tidak Langsung):</span>
-          <select id="cfIndirectCompareMode" onchange="renderIndirectCashFlowReport()" class="border border-slate-300 bg-white rounded-lg px-3 py-1.5 text-xs font-medium">
-            <option value="single">Periode Tunggal (Bulan Terpilih)</option>
-            <option value="prev_month">Komparasi Bulan Sebelumnya (MoM)</option>
-            <option value="jan_dec">Komparasi Bulanan Tahun Berjalan (Jan – Des)</option>
-          </select>
-        </div>
-
-        <div class="border-b border-slate-200 pb-4 mb-5 text-center">
-          <p class="report-company-name hidden text-sm font-bold uppercase tracking-wider text-slate-700 mb-0.5"></p>
-          <h2 id="cfIndirectTitle" class="text-xl font-bold text-slate-900">LAPORAN ARUS KAS — METODE TIDAK LANGSUNG</h2>
-          <p id="cfIndirectPeriodLabel" class="text-xs text-slate-500 mt-1">Rekonsiliasi Laba Bersih, Penyesuaian Non-Kas, dan Perubahan Modal Kerja</p>
+    <!-- 4D. ARUS KAS METODE TIDAK LANGSUNG -->
+    <section id="tab-aruskas_tidak_langsung" class="tab-panel hidden">
+      <div id="cfIndirectWrapper" class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-4xl mx-auto print-area">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 mb-6">
+          <div>
+            <h2 id="cfIndirectTitle" class="text-lg font-bold text-slate-900">LAPORAN ARUS KAS — METODE TIDAK LANGSUNG</h2>
+            <p id="cfIndirectPeriodLabel" class="text-xs text-slate-500"></p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <select id="cfIndirectCompareMode" onchange="renderIndirectCashFlowReport()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium bg-white">
+              <option value="single">Periode Tunggal</option>
+              <option value="prev_month">Komparatif: Bulan Sebelumnya (MoM)</option>
+              <option value="jan_dec">Komparatif: Jan – Des (1 Tahun)</option>
+            </select>
+            <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-semibold">Cetak / PDF</button>
+          </div>
         </div>
         <div id="indirectCashFlowContainer" class="space-y-4 text-sm overflow-x-auto"></div>
       </div>
     </section>
 
-    <!-- 5. MASTER COA & TUTUP BUKU -->
-    <section id="tab-master" class="tab-section hidden space-y-6">
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
-        <div class="max-w-2xl">
-          <h2 class="text-base font-bold text-slate-800">Tutup Buku Periode (<span id="closePeriodTitle"></span>)</h2>
-          <p class="text-xs text-slate-500 mt-1">
-            <strong>Bulanan (Jan–Nov):</strong> Mengunci periode (Closed) agar jurnal tidak berubah; saldo akhir otomatis diteruskan ke bulan berikutnya.<br/>
-            <strong>Akhir Tahun (Desember):</strong> Membuat <strong>Jurnal Penutup (CLO-YYYY12)</strong> untuk menutup akun Pendapatan, HPP, dan Beban ke <em>Laba Ditahan</em> lalu mengunci periode.
-          </p>
-          <p id="closePeriodStatusNote" class="text-xs font-semibold mt-2 text-slate-600"></p>
-        </div>
-        <button type="button" onclick="executeClosePeriod()" id="btnClosePeriod" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-4 py-2.5 rounded-lg">
-          🔒 Tutup Buku Periode Ini
-        </button>
-      </div>
-
+    <!-- 5. MASTER COA -->
+    <section id="tab-coa" class="tab-panel hidden">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-        <h3 class="font-bold text-slate-800 mb-4">Daftar Chart of Accounts (COA)</h3>
-        <div class="overflow-x-auto max-h-96">
-          <table class="w-full text-xs">
-            <thead class="bg-slate-100 text-slate-700 uppercase sticky top-0">
-              <tr>
-                <th class="px-3 py-2 text-left">Kode</th>
-                <th class="px-3 py-2 text-left">Nama Akun</th>
-                <th class="px-3 py-2 text-left">Kategori</th>
-                <th class="px-3 py-2 text-left">Sub Kategori</th>
+        <h2 class="font-bold text-base text-slate-800 mb-4">Daftar Akun (Chart of Accounts)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                <th class="px-3 py-2">Kode</th>
+                <th class="px-3 py-2">Nama Akun</th>
+                <th class="px-3 py-2">Kategori</th>
+                <th class="px-3 py-2">Sub Kategori</th>
                 <th class="px-3 py-2 text-center">Normal</th>
-                <th class="px-3 py-2 text-left">Pos Arus Kas</th>
+                <th class="px-3 py-2">Pos Arus Kas</th>
               </tr>
             </thead>
             <tbody id="coaTableBody" class="divide-y divide-slate-200"></tbody>
@@ -594,746 +529,818 @@
 
   </main>
 
-  <!-- MODAL MANAJEMEN PERUSAHAAN & KONEKSI API -->
-  <div id="configModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-xl shadow-xl max-w-2xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+  <!-- MODAL: TUTUP BUKU PERIODE -->
+  <div id="closePeriodModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-        <div>
-          <h3 class="text-lg font-bold text-slate-800">Manajemen Perusahaan & Koneksi Google Sheets</h3>
-          <p class="text-xs text-slate-500">Simpan beberapa profil perusahaan (masing-masing dengan Web App URL & Token tersendiri) lalu berpindah lewat dropdown di navbar.</p>
-        </div>
-        <button type="button" onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">×</button>
+        <h3 class="font-bold text-base text-slate-900">Tutup Buku Periode: <span id="closePeriodTitle" class="text-emerald-700"></span></h3>
+        <button onclick="closeClosePeriodModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">&times;</button>
       </div>
-
-      <!-- DAFTAR PROFIL PERUSAHAAN TERSIMPAN -->
-      <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Daftar Perusahaan Tersimpan</span>
-          <button type="button" onclick="prepareNewCompanyForm()" class="text-xs bg-slate-800 hover:bg-slate-700 text-white font-semibold px-3 py-1 rounded-lg">
-            + Tambah Perusahaan Baru
-          </button>
-        </div>
-        <div id="companyProfilesList" class="border border-slate-200 rounded-lg divide-y divide-slate-200 max-h-48 overflow-y-auto bg-slate-50"></div>
+      <div class="space-y-2 text-xs text-slate-600 leading-relaxed">
+        <p id="closePeriodStatusNote" class="font-semibold"></p>
+        <p><strong>Tutup Buku Bulanan (Jan–Nov):</strong> Mengunci periode terpilih (status <em>Closed</em>) agar transaksi jurnal tidak dapat diubah/dihapus lagi, serta meneruskan saldo akhir sebagai saldo awal bulan berikutnya.</p>
+        <p><strong>Tutup Buku Akhir Tahun (Desember):</strong> Membuat <em>Jurnal Penutup</em> akun Pendapatan, HPP &amp; Beban ke Laba Ditahan serta mengunci periode Desember.</p>
       </div>
-
-      <!-- FORM TAMBAH / UBAH PROFIL PERUSAHAAN -->
-      <div class="border border-slate-200 rounded-xl p-4 bg-white space-y-3">
-        <div class="flex items-center justify-between">
-          <h4 id="companyFormHeader" class="text-xs font-bold uppercase tracking-wider text-emerald-700">Tambah Profil Perusahaan Baru</h4>
-          <span id="editingProfileBadge" class="hidden text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Mode Edit Profil</span>
-        </div>
-        <input type="hidden" id="cfgProfileId" value="" />
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Perusahaan *</label>
-          <input type="text" id="cfgCompanyName" placeholder="Contoh: PT Vendor Anak Indonesia" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Web App URL (exec) *</label>
-          <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">API Token *</label>
-          <input type="password" id="cfgToken" placeholder="Masukkan API_TOKEN dari Google Sheets perusahaan ini" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeConfigModal()" class="px-4 py-2 text-xs rounded-lg border border-slate-300">Tutup</button>
-          <button type="button" onclick="saveCompanyProfile()" class="px-4 py-2 text-xs rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">
-            Simpan & Aktifkan Perusahaan
-          </button>
-        </div>
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+        <button onclick="closeClosePeriodModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Tutup</button>
+        <button onclick="executeClosePeriod()" id="btnClosePeriod" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shadow-sm transition">
+          🔒 Tutup Buku Periode Ini
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL EXPORT EXCEL -->
-  <div id="exportExcelModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-xl shadow-xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-800">Export Laporan & Buku ke Excel (.xlsx)</h3>
-        <button type="button" onclick="toggleAllExportCheckboxes()" class="text-xs text-teal-700 hover:underline font-semibold">Pilih / Batal Semua</button>
+  <!-- MODAL: EXPORT EXCEL (.XLSX) -->
+  <div id="exportExcelModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="font-bold text-base text-slate-900">Export Laporan ke Excel (.xlsx)</h3>
+          <p class="text-xs text-slate-500">Periode Aktif: <strong id="expPeriodLabel"></strong></p>
+        </div>
+        <button onclick="closeExportExcelModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">&times;</button>
       </div>
-      <p class="text-xs text-slate-500">Pilih laporan atau buku yang akan diekspor (acuan periode aktif: <strong id="expPeriodLabel"></strong>). Setiap pilihan akan dibuat menjadi sheet tersendiri dalam satu file Excel.</p>
 
-      <div class="space-y-3 border border-slate-200 rounded-lg p-3.5 bg-slate-50 text-xs">
-        <label class="flex items-center gap-2.5 cursor-pointer">
-          <input type="checkbox" id="expChkNeraca" checked class="exp-chk w-4 h-4 accent-teal-600 rounded" />
-          <span class="font-medium text-slate-800">Laporan Posisi Keuangan (Neraca)</span>
-        </label>
-        <label class="flex items-center gap-2.5 cursor-pointer">
-          <input type="checkbox" id="expChkLabaRugi" checked class="exp-chk w-4 h-4 accent-teal-600 rounded" />
-          <span class="font-medium text-slate-800">Laporan Laba Rugi</span>
-        </label>
-        <label class="flex items-center gap-2.5 cursor-pointer">
-          <input type="checkbox" id="expChkNeracaLajur" checked class="exp-chk w-4 h-4 accent-teal-600 rounded" />
-          <span class="font-medium text-slate-800">Laporan Neraca Lajur (Worksheet 10 Kolom)</span>
+      <div class="space-y-2.5 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-slate-700">Pilih sheet laporan / buku yang disertakan:</span>
+          <button type="button" onclick="toggleAllExportCheckboxes()" class="text-emerald-600 hover:underline font-semibold">Pilih / Batal Semua</button>
+        </div>
+
+        <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <input type="checkbox" id="expChkNeraca" checked class="exp-chk w-4 h-4 accent-emerald-600 rounded" />
+          <div>
+            <div class="font-semibold text-slate-800">Laporan Posisi Keuangan (Neraca)</div>
+            <div class="text-[11px] text-slate-400">Mengikuti mode tampilan (Tunggal / MoM / Jan–Des)</div>
+          </div>
         </label>
 
-        <div class="pt-2 border-t border-slate-200 space-y-2">
+        <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <input type="checkbox" id="expChkLabaRugi" checked class="exp-chk w-4 h-4 accent-emerald-600 rounded" />
+          <div>
+            <div class="font-semibold text-slate-800">Laporan Laba Rugi</div>
+            <div class="text-[11px] text-slate-400">Mengikuti mode tampilan (Tunggal / MoM / Jan–Des)</div>
+          </div>
+        </label>
+
+        <label class="flex items-center gap-2.5 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <input type="checkbox" id="expChkNeracaLajur" checked class="exp-chk w-4 h-4 accent-emerald-600 rounded" />
+          <div>
+            <div class="font-semibold text-slate-800">Neraca Lajur (Worksheet 10 Kolom)</div>
+            <div class="text-[11px] text-slate-400">Saldo Awal, Mutasi, NSD, Laba Rugi &amp; Neraca</div>
+          </div>
+        </label>
+
+        <div class="p-2.5 rounded-lg border border-slate-200 space-y-2">
           <label class="flex items-center gap-2.5 cursor-pointer">
-            <input type="checkbox" id="expChkArusKas" checked onchange="document.getElementById('expCashFlowMethodWrap').classList.toggle('hidden', !this.checked)" class="exp-chk w-4 h-4 accent-teal-600 rounded" />
-            <span class="font-medium text-slate-800">Laporan Arus Kas</span>
+            <input type="checkbox" id="expChkArusKas" onchange="document.getElementById('expCashFlowMethodWrap').classList.toggle('hidden', !this.checked)" checked class="exp-chk w-4 h-4 accent-emerald-600 rounded" />
+            <div class="font-semibold text-slate-800">Laporan Arus Kas</div>
           </label>
           <div id="expCashFlowMethodWrap" class="pl-6">
-            <label class="block text-[11px] text-slate-500 mb-1">Metode Arus Kas:</label>
-            <select id="expCashFlowMethod" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs">
+            <select id="expCashFlowMethod" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-slate-50">
               <option value="direct">Metode Langsung</option>
               <option value="indirect">Metode Tidak Langsung</option>
-              <option value="both">Keduanya (Langsung & Tidak Langsung)</option>
+              <option value="both">Keduanya (2 Sheet Terpisah)</option>
             </select>
           </div>
         </div>
 
-        <div class="pt-2 border-t border-slate-200 space-y-2">
+        <div class="p-2.5 rounded-lg border border-slate-200 space-y-2">
           <label class="flex items-center gap-2.5 cursor-pointer">
-            <input type="checkbox" id="expChkDaftarJurnal" onchange="document.getElementById('expJournalScopeWrap').classList.toggle('hidden', !this.checked)" class="exp-chk w-4 h-4 accent-teal-600 rounded" />
-            <span class="font-medium text-slate-800">Daftar Jurnal Umum (Urut Nomor Terkecil → Terbesar)</span>
+            <input type="checkbox" id="expChkDaftarJurnal" onchange="document.getElementById('expJournalScopeWrap').classList.toggle('hidden', !this.checked)" class="exp-chk w-4 h-4 accent-emerald-600 rounded" />
+            <div class="font-semibold text-slate-800">Daftar Jurnal Umum</div>
           </label>
-          <div id="expJournalScopeWrap" class="pl-6 hidden">
-            <label class="block text-[11px] text-slate-500 mb-1">Cakupan Data Daftar Jurnal:</label>
-            <select id="expJournalScope" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs">
-              <option value="period">Periode Terpilih (Bulan Ini)</option>
-              <option value="year">Selama Tahun Berjalan (Jan – Des)</option>
+          <div id="expJournalScopeWrap" class="hidden pl-6">
+            <select id="expJournalScope" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-slate-50">
+              <option value="period">Periode Bulan Aktif</option>
+              <option value="year">1 Tahun Berjalan (Jan – Des)</option>
             </select>
           </div>
         </div>
 
-        <div class="pt-2 border-t border-slate-200 space-y-2">
+        <div class="p-2.5 rounded-lg border border-slate-200 space-y-2">
           <label class="flex items-center gap-2.5 cursor-pointer">
-            <input type="checkbox" id="expChkBukuBesar" onchange="document.getElementById('expGlScopeWrap').classList.toggle('hidden', !this.checked)" class="exp-chk w-4 h-4 accent-teal-600 rounded" />
-            <span class="font-medium text-slate-800">Buku Besar (Semua Akun Bersaldo / Bermutasi)</span>
+            <input type="checkbox" id="expChkBukuBesar" onchange="document.getElementById('expGlScopeWrap').classList.toggle('hidden', !this.checked)" class="exp-chk w-4 h-4 accent-emerald-600 rounded" />
+            <div class="font-semibold text-slate-800">Buku Besar (General Ledger Semua Akun)</div>
           </label>
-          <div id="expGlScopeWrap" class="pl-6 hidden">
-            <label class="block text-[11px] text-slate-500 mb-1">Cakupan Data Buku Besar:</label>
-            <select id="expGlScope" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs">
-              <option value="period">Periode Terpilih (Bulan Ini)</option>
-              <option value="year">Selama Tahun Berjalan (Jan – Des)</option>
+          <div id="expGlScopeWrap" class="hidden pl-6">
+            <select id="expGlScope" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-slate-50">
+              <option value="period">Periode Bulan Aktif</option>
+              <option value="year">1 Tahun Berjalan (Jan – Des)</option>
             </select>
           </div>
         </div>
       </div>
 
-      <p class="text-[11px] text-slate-400">Catatan: Mode komparasi (Periode Tunggal / MoM / Jan–Des) pada Neraca, Laba Rugi, dan Arus Kas mengikuti pilihan mode pada masing-masing tab laporan.</p>
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+        <button onclick="closeExportExcelModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+        <button onclick="exportSelectedReportsToExcel()" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold shadow-sm transition">
+          📥 Download File .xlsx
+        </button>
+      </div>
+    </div>
+  </div>
 
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeExportExcelModal()" class="px-4 py-2 text-xs rounded-lg border border-slate-300">Batal</button>
-        <button type="button" onclick="exportSelectedReportsToExcel()" class="px-4 py-2 text-xs rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold">⬇ Download Excel (.xlsx)</button>
+  <!-- MODAL: MULTI-COMPANY & API CONFIG -->
+  <div id="configModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="font-bold text-base text-slate-900">Kelola Perusahaan & Koneksi Google Sheets</h3>
+          <p class="text-xs text-slate-500">Setiap perusahaan terhubung ke Web App URL &amp; Token masing-masing (Admin / Viewer).</p>
+        </div>
+        <button onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">&times;</button>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Daftar Perusahaan Tersimpan</h4>
+        <div id="companyListContainer" class="space-y-2"></div>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 id="companyFormTitle" class="text-xs font-bold uppercase tracking-wider text-slate-700">+ Tambah Profil Perusahaan Baru</h4>
+          <button type="button" id="btnCancelEditCompany" onclick="resetCompanyForm()" class="hidden text-xs text-slate-500 hover:underline">Batal Edit</button>
+        </div>
+        <input type="hidden" id="cfgCompanyId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Perusahaan</label>
+          <input type="text" id="cfgCompanyName" placeholder="Contoh: PT Nusantara Jaya Abadi" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Google Apps Script Web App URL</label>
+          <input type="url" id="cfgApiUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Token Akses (API_TOKEN Admin atau VIEWER_TOKEN Read-Only)</label>
+          <input type="password" id="cfgApiToken" placeholder="Masukkan token akses Anda" class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs" />
+        </div>
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="saveCompanyProfile()" id="btnSaveCompanyProfile" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+            Simpan &amp; Gunakan Perusahaan Ini
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button onclick="closeConfigModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Tutup</button>
       </div>
     </div>
   </div>
 
 <script>
 /* ==================== STATE & MULTI-COMPANY STORAGE ==================== */
-let DB = { coa: [], saldoAwal: [], jurnal: [], pembantu: [], logTutupBuku: [] };
-let CALC = { worksheet: [], totals: {}, labaBersih: 0, periode: "" };
+const STORAGE_COMPANIES_KEY = "SA_COMPANIES_LIST";
+const STORAGE_ACTIVE_COMPANY_KEY = "SA_ACTIVE_COMPANY_ID";
+
+let COMPANIES = [];
+let ACTIVE_COMPANY_ID = "";
+
+let USER_ROLE = "admin"; // "admin" | "viewer"
+let DB = { coa: [], saldoAwal: [], jurnal: [], pembantu: [], tutupBuku: [] };
+let CALC = { periode: "", worksheet: [], totals: {}, labaBersih: 0 };
 let EDITING_JOURNAL_ID = null;
 
-const STORAGE_PROFILES_KEY = "sa_company_profiles_v1";
-const STORAGE_ACTIVE_ID_KEY = "sa_active_company_id_v1";
-
 const MONTH_NAMES_SHORT = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-const TAB_GROUPS = {
-  daftarjurnal: "bukubesar",
-  bukubesar: "bukubesar",
-  pembantu: "bukubesar",
-  neracalajur: "laporan",
-  neraca: "laporan",
-  labarugi: "laporan",
-  aruskas_langsung: "laporan",
-  aruskas_tidak_langsung: "laporan"
-};
 
-function getCompanyProfiles() {
-  try {
-    const raw = localStorage.getItem(STORAGE_PROFILES_KEY);
-    const list = raw ? JSON.parse(raw) : [];
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
+function isAdmin() {
+  return USER_ROLE === "admin";
 }
 
-function saveCompanyProfiles(list) {
-  localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(list));
+function loadCompanyProfiles() {
+  try {
+    COMPANIES = JSON.parse(localStorage.getItem(STORAGE_COMPANIES_KEY) || "[]");
+    if (!Array.isArray(COMPANIES)) COMPANIES = [];
+  } catch (e) {
+    COMPANIES = [];
+  }
+
+  const legacyUrl = localStorage.getItem("SA_API_URL");
+  const legacyToken = localStorage.getItem("SA_API_TOKEN");
+  if (COMPANIES.length === 0 && legacyUrl) {
+    const migrated = { id: "comp_" + Date.now(), name: "Perusahaan Utama", url: legacyUrl, token: legacyToken || "" };
+    COMPANIES.push(migrated);
+    localStorage.setItem(STORAGE_COMPANIES_KEY, JSON.stringify(COMPANIES));
+    localStorage.setItem(STORAGE_ACTIVE_COMPANY_KEY, migrated.id);
+    localStorage.removeItem("SA_API_URL");
+    localStorage.removeItem("SA_API_TOKEN");
+  }
+
+  ACTIVE_COMPANY_ID = localStorage.getItem(STORAGE_ACTIVE_COMPANY_KEY) || (COMPANIES[0] ? COMPANIES[0].id : "");
+  updateHeaderCompanyUI();
 }
 
 function getActiveCompanyProfile() {
-  const list = getCompanyProfiles();
-  if (!list.length) return null;
-  const activeId = localStorage.getItem(STORAGE_ACTIVE_ID_KEY);
-  return list.find(c => c.id === activeId) || list[0];
+  return COMPANIES.find(c => c.id === ACTIVE_COMPANY_ID) || COMPANIES[0] || null;
 }
 
-function migrateLegacySingleCompanyStorage() {
-  const existing = getCompanyProfiles();
-  if (existing.length > 0) return;
-
-  const legacyUrl = (localStorage.getItem("sa_api_url") || "").trim();
-  const legacyToken = (localStorage.getItem("sa_api_token") || "").trim();
-  const legacyName = (localStorage.getItem("sa_company_name") || "").trim();
-
-  if (legacyUrl && legacyToken) {
-    const initialProfile = {
-      id: "comp_" + Date.now(),
-      name: legacyName || "Perusahaan Utama",
-      url: legacyUrl,
-      token: legacyToken
-    };
-    saveCompanyProfiles([initialProfile]);
-    localStorage.setItem(STORAGE_ACTIVE_ID_KEY, initialProfile.id);
-  }
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  migrateLegacySingleCompanyStorage();
-  renderCompanySwitcher();
-  applyCompanyBranding();
-
-  document.getElementById("jTanggal").value = new Date().toISOString().slice(0, 10);
-  initDefaultJournalRows();
-
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest(".nav-dropdown")) {
-      closeAllNavDropdowns();
-    }
-  });
-
-  const activeCompany = getActiveCompanyProfile();
-  if (activeCompany) {
-    fetchAllData();
-  } else {
-    openConfigModal();
-  }
-});
-
-/* ==================== MULTI-COMPANY SWITCHER & BRANDING ==================== */
-function renderCompanySwitcher() {
-  const profiles = getCompanyProfiles();
+function updateHeaderCompanyUI() {
+  const wrap = document.getElementById("companySwitcherWrap");
+  const sel = document.getElementById("activeCompanySelect");
+  const titleEl = document.getElementById("headerCompanyTitle");
+  const subEl = document.getElementById("headerCompanySubtitle");
   const active = getActiveCompanyProfile();
-  const selectEl = document.getElementById("companySwitcher");
 
-  if (!profiles.length) {
-    selectEl.innerHTML = `<option value="">-- Tambah Perusahaan --</option>`;
-    return;
-  }
-
-  selectEl.innerHTML = profiles
-    .map(p => `<option value="${p.id}" ${active && p.id === active.id ? "selected" : ""}>${escapeHtml(p.name)}</option>`)
-    .join("");
-}
-
-function applyCompanyBranding() {
-  const active = getActiveCompanyProfile();
-  const companyName = active ? active.name.trim() : "";
-  const titleEl = document.getElementById("brandTitle");
-  const subtitleEl = document.getElementById("brandSubtitle");
-  const initialsEl = document.getElementById("brandInitials");
-  const reportCompanyEls = document.querySelectorAll(".report-company-name");
-
-  if (companyName) {
-    titleEl.textContent = companyName;
-    subtitleEl.textContent = "Multi-Company Cloud ERP";
-    document.title = `${companyName} — Simple Accounting`;
-
-    const words = companyName.split(/\s+/).filter(Boolean);
-    const initials = words.length >= 2
-      ? (words[0][0] + words[1][0]).toUpperCase()
-      : companyName.slice(0, 2).toUpperCase();
-    initialsEl.textContent = initials || "SA";
-
-    reportCompanyEls.forEach(el => {
-      el.textContent = companyName;
-      el.classList.remove("hidden");
-    });
+  if (COMPANIES.length > 0 && active) {
+    wrap.classList.remove("hidden");
+    sel.innerHTML = COMPANIES.map(c =>
+      `<option value="${c.id}" ${c.id === active.id ? "selected" : ""}>${escapeHtml(c.name)}</option>`
+    ).join("");
+    titleEl.textContent = active.name;
+    subEl.textContent = "Simple Accounting • Full-Cycle Financial System";
   } else {
+    wrap.classList.add("hidden");
     titleEl.textContent = "Simple Accounting";
-    subtitleEl.textContent = "Multi-Company Cloud ERP";
-    document.title = "Sistem Akuntansi Cloud — Simple Accounting";
-    initialsEl.textContent = "SA";
-
-    reportCompanyEls.forEach(el => {
-      el.textContent = "";
-      el.classList.add("hidden");
-    });
+    subEl.textContent = "Full-Cycle Financial System • GitHub Pages + Sheets";
   }
+  updateRoleBadgeUI();
 }
 
-async function switchCompany(companyId) {
-  if (!companyId) return openConfigModal();
-  const profiles = getCompanyProfiles();
-  const target = profiles.find(p => p.id === companyId);
-  if (!target) return;
-
-  localStorage.setItem(STORAGE_ACTIVE_ID_KEY, target.id);
-
-  DB = { coa: [], saldoAwal: [], jurnal: [], pembantu: [], logTutupBuku: [] };
-  EDITING_JOURNAL_ID = null;
-  document.getElementById("glAccountInput").value = "";
-  document.getElementById("slEntityInput").value = "";
-  document.getElementById("slAccountInput").value = "";
-  document.getElementById("journalSearchInput").value = "";
-
-  renderCompanySwitcher();
-  applyCompanyBranding();
-  resetJournalFormToNew();
-  await fetchAllData();
-}
-
-/* ==================== MODAL MANAJEMEN PROFIL PERUSAHAAN ==================== */
-function openConfigModal() {
-  renderCompanyProfilesList();
+function updateRoleBadgeUI() {
+  const badge = document.getElementById("roleStatusBadge");
   const active = getActiveCompanyProfile();
-  if (active) {
-    editCompanyProfile(active.id);
+  if (!active) {
+    badge.classList.add("hidden");
+    return;
+  }
+  badge.classList.remove("hidden");
+  if (isAdmin()) {
+    badge.textContent = "🔑 Administrator";
+    badge.className = "px-2 py-0.5 rounded text-[10px] font-bold tracking-wide uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
   } else {
-    prepareNewCompanyForm();
+    badge.textContent = "👁 Viewer (Read-Only)";
+    badge.className = "px-2 py-0.5 rounded text-[10px] font-bold tracking-wide uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40";
   }
-  document.getElementById("configModal").classList.remove("hidden");
-  document.getElementById("configModal").classList.add("flex");
 }
 
-function closeConfigModal() {
-  document.getElementById("configModal").classList.add("hidden");
-  document.getElementById("configModal").classList.remove("flex");
+function applyRolePermissions() {
+  const adminMode = isAdmin();
+  updateRoleBadgeUI();
+
+  const navTabJurnal = document.getElementById("navTabJurnal");
+  const btnNewJournalFromList = document.getElementById("btnNewJournalFromList");
+  const journalActionColHeader = document.getElementById("journalActionColHeader");
+
+  if (navTabJurnal) navTabJurnal.classList.toggle("hidden", !adminMode);
+  if (btnNewJournalFromList) btnNewJournalFromList.classList.toggle("hidden", !adminMode);
+  if (journalActionColHeader) journalActionColHeader.classList.toggle("hidden", !adminMode);
+
+  if (!adminMode) {
+    const activeJurnalTab = document.getElementById("tab-jurnal");
+    if (activeJurnalTab && !activeJurnalTab.classList.contains("hidden")) {
+      switchTab("dashboard");
+    }
+  }
+  syncJournalFormLockState();
 }
 
-function renderCompanyProfilesList() {
-  const profiles = getCompanyProfiles();
-  const active = getActiveCompanyProfile();
-  const container = document.getElementById("companyProfilesList");
-
-  if (!profiles.length) {
-    container.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Belum ada profil perusahaan tersimpan. Isi form di bawah untuk menambahkan perusahaan pertama.</div>`;
+function renderCompanyListInModal() {
+  const container = document.getElementById("companyListContainer");
+  if (COMPANIES.length === 0) {
+    container.innerHTML = `<div class="text-xs text-slate-400 italic p-3 border border-dashed border-slate-200 rounded-lg text-center">Belum ada perusahaan tersimpan. Tambahkan profil perusahaan di bawah ini.</div>`;
     return;
   }
 
-  container.innerHTML = profiles.map(p => {
-    const isActive = active && p.id === active.id;
+  container.innerHTML = COMPANIES.map(c => {
+    const isActive = c.id === ACTIVE_COMPANY_ID;
     return `
-      <div class="p-3 flex flex-wrap items-center justify-between gap-2 ${isActive ? "bg-emerald-50/70" : "bg-white"}">
+      <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border ${isActive ? "border-emerald-500 bg-emerald-50/60" : "border-slate-200 bg-white"}">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2">
-            <span class="font-bold text-xs text-slate-800 truncate">${escapeHtml(p.name)}</span>
-            ${isActive ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-600 text-white font-semibold">AKTIF</span>` : ""}
+            <span class="font-bold text-xs text-slate-800 truncate">${escapeHtml(c.name)}</span>
+            ${isActive ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">AKTIF</span>` : ""}
           </div>
-          <p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(p.url)}</p>
+          <div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(c.url)}</div>
         </div>
         <div class="flex items-center gap-1.5">
-          ${!isActive ? `<button type="button" onclick="activateCompanyFromModal('${p.id}')" class="px-2.5 py-1 text-[11px] rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Gunakan</button>` : ""}
-          <button type="button" onclick="editCompanyProfile('${p.id}')" class="px-2.5 py-1 text-[11px] rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold">Ubah</button>
-          <button type="button" onclick="deleteCompanyProfile('${p.id}')" class="px-2.5 py-1 text-[11px] rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold">Hapus</button>
+          ${!isActive ? `<button type="button" onclick="switchActiveCompany('${c.id}'); closeConfigModal();" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold">Pilih</button>` : ""}
+          <button type="button" onclick="editCompanyProfile('${c.id}')" class="px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-white text-[11px] font-semibold">Ubah</button>
+          <button type="button" onclick="deleteCompanyProfile('${c.id}')" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold">Hapus</button>
         </div>
       </div>
     `;
   }).join("");
 }
 
-function prepareNewCompanyForm() {
-  document.getElementById("cfgProfileId").value = "";
-  document.getElementById("cfgCompanyName").value = "";
-  document.getElementById("cfgUrl").value = "";
-  document.getElementById("cfgToken").value = "";
-  document.getElementById("companyFormHeader").textContent = "Tambah Profil Perusahaan Baru";
-  document.getElementById("editingProfileBadge").classList.add("hidden");
-  document.getElementById("cfgCompanyName").focus();
-}
-
-function editCompanyProfile(profileId) {
-  const p = getCompanyProfiles().find(item => item.id === profileId);
-  if (!p) return;
-  document.getElementById("cfgProfileId").value = p.id;
-  document.getElementById("cfgCompanyName").value = p.name;
-  document.getElementById("cfgUrl").value = p.url;
-  document.getElementById("cfgToken").value = p.token;
-  document.getElementById("companyFormHeader").textContent = `Ubah Konfigurasi: ${p.name}`;
-  document.getElementById("editingProfileBadge").classList.remove("hidden");
-}
-
-async function activateCompanyFromModal(profileId) {
-  closeConfigModal();
-  await switchCompany(profileId);
-}
-
-async function saveCompanyProfile() {
-  const editId = document.getElementById("cfgProfileId").value.trim();
+function saveCompanyProfile() {
+  const editId = document.getElementById("cfgCompanyId").value.trim();
   const name = document.getElementById("cfgCompanyName").value.trim();
-  const url = document.getElementById("cfgUrl").value.trim();
-  const token = document.getElementById("cfgToken").value.trim();
+  const url = document.getElementById("cfgApiUrl").value.trim();
+  const token = document.getElementById("cfgApiToken").value.trim();
 
   if (!name) return alert("Nama Perusahaan wajib diisi.");
-  if (!url || !token) return alert("Web App URL dan API Token wajib diisi.");
-
-  const profiles = getCompanyProfiles();
-  let targetId = editId;
+  if (!url) return alert("Web App URL wajib diisi.");
 
   if (editId) {
-    const idx = profiles.findIndex(p => p.id === editId);
+    const idx = COMPANIES.findIndex(c => c.id === editId);
     if (idx !== -1) {
-      profiles[idx] = { ...profiles[idx], name, url, token };
-    } else {
-      targetId = "comp_" + Date.now();
-      profiles.push({ id: targetId, name, url, token });
+      COMPANIES[idx] = { ...COMPANIES[idx], name, url, token };
+      ACTIVE_COMPANY_ID = editId;
     }
   } else {
-    targetId = "comp_" + Date.now();
-    profiles.push({ id: targetId, name, url, token });
+    const newId = "comp_" + Date.now();
+    COMPANIES.push({ id: newId, name, url, token });
+    ACTIVE_COMPANY_ID = newId;
   }
 
-  saveCompanyProfiles(profiles);
+  localStorage.setItem(STORAGE_COMPANIES_KEY, JSON.stringify(COMPANIES));
+  localStorage.setItem(STORAGE_ACTIVE_COMPANY_KEY, ACTIVE_COMPANY_ID);
+
+  resetCompanyForm();
+  updateHeaderCompanyUI();
   closeConfigModal();
-  await switchCompany(targetId);
+  fetchAllData();
 }
 
-async function deleteCompanyProfile(profileId) {
-  const profiles = getCompanyProfiles();
-  const target = profiles.find(p => p.id === profileId);
-  if (!target) return;
+function editCompanyProfile(id) {
+  const comp = COMPANIES.find(c => c.id === id);
+  if (!comp) return;
+  document.getElementById("cfgCompanyId").value = comp.id;
+  document.getElementById("cfgCompanyName").value = comp.name;
+  document.getElementById("cfgApiUrl").value = comp.url;
+  document.getElementById("cfgApiToken").value = comp.token;
+  document.getElementById("companyFormTitle").textContent = "Ubah Profil: " + comp.name;
+  document.getElementById("btnCancelEditCompany").classList.remove("hidden");
+  document.getElementById("btnSaveCompanyProfile").textContent = "Simpan Perubahan";
+}
 
-  if (!confirm(`Hapus profil koneksi "${target.name}" dari browser ini? (Data di Google Sheets tetap aman).`)) {
+function resetCompanyForm() {
+  document.getElementById("cfgCompanyId").value = "";
+  document.getElementById("cfgCompanyName").value = "";
+  document.getElementById("cfgApiUrl").value = "";
+  document.getElementById("cfgApiToken").value = "";
+  document.getElementById("companyFormTitle").textContent = "+ Tambah Profil Perusahaan Baru";
+  document.getElementById("btnCancelEditCompany").classList.add("hidden");
+  document.getElementById("btnSaveCompanyProfile").textContent = "Simpan & Gunakan Perusahaan Ini";
+}
+
+function deleteCompanyProfile(id) {
+  const comp = COMPANIES.find(c => c.id === id);
+  if (!comp) return;
+  if (!confirm(`Hapus profil koneksi "${comp.name}" dari browser ini? (Data di Google Sheets tetap aman)`)) return;
+
+  COMPANIES = COMPANIES.filter(c => c.id !== id);
+  if (ACTIVE_COMPANY_ID === id) {
+    ACTIVE_COMPANY_ID = COMPANIES[0] ? COMPANIES[0].id : "";
+  }
+  localStorage.setItem(STORAGE_COMPANIES_KEY, JSON.stringify(COMPANIES));
+  localStorage.setItem(STORAGE_ACTIVE_COMPANY_KEY, ACTIVE_COMPANY_ID);
+
+  resetCompanyForm();
+  updateHeaderCompanyUI();
+  renderCompanyListInModal();
+
+  if (ACTIVE_COMPANY_ID) {
+    fetchAllData();
+  } else {
+    DB = { coa: [], saldoAwal: [], jurnal: [], pembantu: [], tutupBuku: [] };
+    recalculateAll();
+  }
+}
+
+function switchActiveCompany(id) {
+  if (!id || id === ACTIVE_COMPANY_ID) return;
+  ACTIVE_COMPANY_ID = id;
+  localStorage.setItem(STORAGE_ACTIVE_COMPANY_KEY, ACTIVE_COMPANY_ID);
+  EDITING_JOURNAL_ID = null;
+  updateHeaderCompanyUI();
+  fetchAllData();
+}
+
+/* ==================== DROPDOWN MENU & MODALS ==================== */
+function toggleHeaderMenu() {
+  document.getElementById("headerDropdownMenu").classList.toggle("hidden");
+}
+function closeHeaderMenu() {
+  document.getElementById("headerDropdownMenu").classList.add("hidden");
+}
+document.addEventListener("click", (e) => {
+  const btn = document.getElementById("btnHeaderMenu");
+  const menu = document.getElementById("headerDropdownMenu");
+  if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) {
+    menu.classList.add("hidden");
+  }
+});
+
+function openClosePeriodModal() {
+  document.getElementById("closePeriodModal").classList.remove("hidden");
+  document.getElementById("closePeriodModal").classList.add("flex");
+}
+function closeClosePeriodModal() {
+  document.getElementById("closePeriodModal").classList.add("hidden");
+  document.getElementById("closePeriodModal").classList.remove("flex");
+}
+
+function openConfigModal() {
+  resetCompanyForm();
+  renderCompanyListInModal();
+  document.getElementById("configModal").classList.remove("hidden");
+  document.getElementById("configModal").classList.add("flex");
+}
+function closeConfigModal() {
+  document.getElementById("configModal").classList.add("hidden");
+  document.getElementById("configModal").classList.remove("flex");
+}
+
+/* ==================== INITIALIZATION ==================== */
+window.addEventListener("DOMContentLoaded", () => {
+  loadCompanyProfiles();
+  initPeriodOptions();
+  document.getElementById("jTanggal").valueAsDate = new Date();
+  generateNextJournalId();
+  initDefaultJournalRows();
+  applyRolePermissions();
+
+  const activeCompany = getActiveCompanyProfile();
+  if (!activeCompany || !activeCompany.url) {
+    openConfigModal();
+  } else {
+    fetchAllData();
+  }
+});
+
+function initPeriodOptions() {
+  const sel = document.getElementById("periodSelect");
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = String(now.getMonth() + 1).padStart(2, "0");
+  const defaultPeriode = `${currentYear}-${currentMonth}`;
+
+  sel.innerHTML = "";
+  for (let y = currentYear - 1; y <= currentYear + 1; y++) {
+    for (let m = 1; m <= 12; m++) {
+      const mm = String(m).padStart(2, "0");
+      const val = `${y}-${mm}`;
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = val;
+      if (val === defaultPeriode) opt.selected = true;
+      sel.appendChild(opt);
+    }
+  }
+}
+
+/* ==================== UI NAVIGATION & BANNER ==================== */
+function switchTab(tabName) {
+  if (tabName === "jurnal" && !isAdmin()) {
+    alert("Akses ditolak: Anda masuk sebagai Viewer (Read-Only) sehingga tidak dapat mengakses form entri jurnal.");
     return;
   }
 
-  const remaining = profiles.filter(p => p.id !== profileId);
-  saveCompanyProfiles(remaining);
-
-  const activeId = localStorage.getItem(STORAGE_ACTIVE_ID_KEY);
-  if (activeId === profileId) {
-    if (remaining.length > 0) {
-      await switchCompany(remaining[0].id);
-    } else {
-      localStorage.removeItem(STORAGE_ACTIVE_ID_KEY);
-      DB = { coa: [], saldoAwal: [], jurnal: [], pembantu: [], logTutupBuku: [] };
-      renderCompanySwitcher();
-      applyCompanyBranding();
-      recalculateAll();
-    }
-  }
-  renderCompanyProfilesList();
-  if (!remaining.length) prepareNewCompanyForm();
-}
-
-/* ==================== NAVIGATION TABS ==================== */
-function switchTab(tabName) {
-  closeAllNavDropdowns();
-  document.querySelectorAll(".tab-section").forEach(el => el.classList.add("hidden"));
+  document.querySelectorAll(".tab-panel").forEach(el => el.classList.add("hidden"));
   document.getElementById(`tab-${tabName}`).classList.remove("hidden");
 
-  const activeGroup = TAB_GROUPS[tabName] || null;
-
-  document.querySelectorAll(".nav-btn").forEach(btn => {
+  document.querySelectorAll(".tab-btn").forEach(btn => {
     const active = btn.dataset.tab === tabName;
-    btn.className = active
-      ? "nav-btn px-3.5 py-2.5 border-b-2 border-emerald-400 text-emerald-400 whitespace-nowrap"
-      : "nav-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap";
-  });
-
-  document.querySelectorAll(".nav-group-btn").forEach(btn => {
-    const active = btn.dataset.group === activeGroup;
-    btn.className = active
-      ? "nav-group-btn px-3.5 py-2.5 border-b-2 border-emerald-400 text-emerald-400 whitespace-nowrap inline-flex items-center gap-1"
-      : "nav-group-btn px-3.5 py-2.5 border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap inline-flex items-center gap-1";
-  });
-
-  document.querySelectorAll(".nav-sub-btn").forEach(btn => {
-    const active = btn.dataset.tab === tabName;
-    btn.className = active
-      ? "nav-sub-btn w-full text-left px-4 py-2 bg-slate-700/80 text-emerald-400 font-semibold"
-      : "nav-sub-btn w-full text-left px-4 py-2 text-slate-200 hover:bg-slate-700 hover:text-emerald-400";
+    btn.classList.toggle("border-emerald-400", active);
+    btn.classList.toggle("text-emerald-400", active);
+    btn.classList.toggle("border-transparent", !active);
+    btn.classList.toggle("text-slate-300", !active);
   });
 }
 
-/* ==================== API COMMUNICATION ==================== */
 function showBanner(msg, type = "info") {
-  const el = document.getElementById("statusBar");
+  const wrap = document.getElementById("statusBanner");
+  const inner = document.getElementById("statusBannerInner");
   const colors = {
-    info: "bg-blue-50 text-blue-800 border-blue-200",
-    success: "bg-emerald-50 text-emerald-800 border-emerald-200",
-    error: "bg-rose-50 text-rose-800 border-rose-200"
+    info: "bg-blue-50 text-blue-800 border border-blue-200",
+    success: "bg-emerald-50 text-emerald-800 border border-emerald-200",
+    error: "bg-rose-50 text-rose-800 border border-rose-200"
   };
-  el.className = `max-w-7xl mx-auto px-4 mt-4 p-3 rounded-lg border text-xs font-medium no-print ${colors[type]}`;
-  el.textContent = msg;
-  el.classList.remove("hidden");
-  if (type === "success") setTimeout(() => el.classList.add("hidden"), 5000);
+  inner.className = `px-4 py-2.5 rounded-lg text-xs font-medium flex items-center justify-between ${colors[type]}`;
+  inner.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.parentElement.classList.add('hidden')" class="font-bold ml-4">×</button>`;
+  wrap.classList.remove("hidden");
 }
 
-async function fetchAllData() {
-  const activeCompany = getActiveCompanyProfile();
-  if (!activeCompany || !activeCompany.url || !activeCompany.token) return openConfigModal();
-
-  showBanner(`Memuat data "${activeCompany.name}" dari Google Sheets...`, "info");
-  try {
-    const res = await fetch(`${activeCompany.url}?action=getAll&token=${encodeURIComponent(activeCompany.token)}`);
-    const json = await res.json();
-    if (json.status !== "ok") throw new Error(json.message);
-
-    DB = json.data;
-    DB.coa.forEach(c => { c.Kode_Akun = normalizeCode(c.Kode_Akun); });
-    DB.pembantu.forEach(p => { p.Kode_Pembantu = normalizeCode(p.Kode_Pembantu); });
-    DB.jurnal.forEach(j => {
-      const matched = findCoaByCode(j.Kode_Akun);
-      j.Kode_Akun = matched ? matched.Kode_Akun : normalizeCode(j.Kode_Akun);
-      j.Kode_Pembantu = normalizeCode(j.Kode_Pembantu);
-    });
-    DB.saldoAwal.forEach(s => {
-      const matched = findCoaByCode(s.Kode_Akun);
-      s.Kode_Akun = matched ? matched.Kode_Akun : normalizeCode(s.Kode_Akun);
-      s.Kode_Pembantu = normalizeCode(s.Kode_Pembantu);
-      s.Periode = normalizePeriodKey(s.Periode);
-    });
-    DB.logTutupBuku = (DB.logTutupBuku || []).map(l => ({
-      ...l,
-      Periode: normalizePeriodKey(l.Periode),
-      Status: String(l.Status || "").trim()
-    }));
-
-    populateSelectors();
-    recalculateAll();
-    showBanner(`Data "${activeCompany.name}" berhasil disinkronkan.`, "success");
-  } catch (err) {
-    showBanner(`Gagal memuat data (${activeCompany.name}): ` + err.message, "error");
-  }
-}
-
-/* ==================== AUTOCOMPLETE & PERIOD HELPERS ==================== */
-function extractCode(inputVal) {
-  if (!inputVal) return "";
-  return String(inputVal).split(" — ")[0].trim();
-}
-
-function getPreviousMonthPeriod(periode) {
-  const [y, m] = periode.split("-").map(Number);
-  const d = new Date(y, m - 2, 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-
-function compareJournalIdAsc(idA, idB) {
-  return String(idA || "").localeCompare(String(idB || ""), undefined, { numeric: true, sensitivity: "base" });
-}
-
+/* ==================== PERIOD LOCK & AUTO JOURNAL ID ==================== */
 function normalizePeriodKey(val) {
-  const s = String(val || "").trim();
-  const matchYm = s.match(/(\d{4})[-\/](\d{1,2})/);
-  if (matchYm) return `${matchYm[1]}-${matchYm[2].padStart(2, "0")}`;
-  const matchMy = s.match(/^(\d{1,2})[-\/](\d{4})$/);
-  if (matchMy) return `${matchMy[2]}-${matchMy[1].padStart(2, "0")}`;
-  return s.slice(0, 7);
+  if (!val) return "";
+  const str = String(val).trim();
+  if (/^\d{4}-\d{2}/.test(str)) return str.slice(0, 7);
+  const d = new Date(str);
+  if (!isNaN(d.getTime())) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    return `${y}-${m}`;
+  }
+  return str.slice(0, 7);
 }
 
 function isPeriodClosed(periode) {
   const target = normalizePeriodKey(periode);
-  if (!target || !Array.isArray(DB.logTutupBuku)) return false;
-  return DB.logTutupBuku.some(
-    l => normalizePeriodKey(l.Periode) === target &&
-         String(l.Status || "").trim().toLowerCase() === "closed"
+  return DB.tutupBuku.some(r =>
+    normalizePeriodKey(r.Periode) === target &&
+    String(r.Status || "").trim().toLowerCase() === "closed"
   );
 }
 
-function isCurrentAssetAccount(acc) {
-  if (!acc || String(acc.Kategori || "") !== "Aset") return false;
-  const sub = String(acc.Sub_Kategori || "").toLowerCase().trim();
-  if (sub.includes("tidak lancar") || sub.includes("tetap") || sub.includes("takberwujud") || sub.includes("tak berwujud")) {
-    return false;
+function compareJournalIdAsc(a, b) {
+  const sa = String(a || "").trim();
+  const sb = String(b || "").trim();
+  const pa = sa.split("-");
+  const pb = sb.split("-");
+
+  if (pa.length >= 3 && pb.length >= 3 && pa[0] === pb[0] && pa[1] === pb[1]) {
+    const na = parseInt(pa[2], 10);
+    const nb = parseInt(pb[2], 10);
+    if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
   }
-  return (
-    sub.includes("lancar") ||
-    sub.includes("kas") ||
-    sub.includes("bank") ||
-    sub.includes("piutang") ||
-    sub.includes("persediaan") ||
-    sub.includes("dibayar di muka")
-  );
+  return sa.localeCompare(sb, undefined, { numeric: true, sensitivity: "base" });
+}
+
+function generateNextJournalId() {
+  if (EDITING_JOURNAL_ID) return;
+  const tgl = document.getElementById("jTanggal").value;
+  const ym = tgl ? tgl.slice(0, 7).replace("-", "") : new Date().toISOString().slice(0, 7).replace("-", "");
+  const prefix = `JRN-${ym}-`;
+
+  let maxNum = 0;
+  DB.jurnal.forEach(r => {
+    const id = String(r.ID_Jurnal || "").trim();
+    if (id.startsWith(prefix)) {
+      const seq = parseInt(id.slice(prefix.length), 10);
+      if (!isNaN(seq) && seq > maxNum) maxNum = seq;
+    }
+  });
+
+  const nextSeq = String(maxNum + 1).padStart(3, "0");
+  document.getElementById("jId").value = `${prefix}${nextSeq}`;
+}
+
+function onJournalDateChanged() {
+  if (!EDITING_JOURNAL_ID) {
+    generateNextJournalId();
+  }
+  syncJournalFormLockState();
 }
 
 function syncJournalFormLockState() {
   const tgl = document.getElementById("jTanggal").value;
-  const formPeriode = normalizePeriodKey(tgl || CALC.periode);
-  const closed = isPeriodClosed(formPeriode);
-
-  const badge = document.getElementById("periodLockBadge");
-  badge.textContent = closed
-    ? `Periode ${formPeriode} Closed (Terkunci)`
-    : `Periode ${formPeriode} Open`;
-  badge.className = closed
-    ? "text-xs px-3 py-1 rounded-full bg-rose-100 text-rose-700 font-semibold"
-    : "text-xs px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-semibold";
+  const periode = normalizePeriodKey(tgl);
+  const locked = isPeriodClosed(periode);
+  const readOnlyViewer = !isAdmin();
 
   const btnSubmit = document.getElementById("btnSubmitJournal");
-  btnSubmit.disabled = closed;
-  btnSubmit.classList.toggle("opacity-50", closed);
-  btnSubmit.classList.toggle("cursor-not-allowed", closed);
-  if (closed) {
-    btnSubmit.textContent = `🔒 Periode ${formPeriode} Terkunci`;
+  const btnAddRow = document.getElementById("btnAddJournalRow");
+
+  btnSubmit.disabled = locked || readOnlyViewer;
+  btnSubmit.classList.toggle("opacity-50", locked || readOnlyViewer);
+  btnSubmit.classList.toggle("cursor-not-allowed", locked || readOnlyViewer);
+  btnAddRow.disabled = locked || readOnlyViewer;
+  btnAddRow.classList.toggle("opacity-50", locked || readOnlyViewer);
+
+  if (readOnlyViewer) {
+    btnSubmit.textContent = "👁 Mode Viewer (Hanya Baca)";
+  } else if (locked) {
+    btnSubmit.textContent = `🔒 Periode ${periode} Sudah Ditutup (Terkunci)`;
   } else {
-    btnSubmit.textContent = EDITING_JOURNAL_ID ? "Simpan Perubahan Jurnal" : "Simpan Jurnal ke Sheets";
+    btnSubmit.textContent = EDITING_JOURNAL_ID ? "Simpan Perubahan Jurnal" : "Simpan Jurnal ke Google Sheets";
   }
 }
 
-function populateSelectors() {
-  const periods = new Set();
-  const validPeriodRegex = /^\d{4}-\d{2}$/;
+/* ==================== API FETCH ==================== */
+async function fetchAllData() {
+  const activeCompany = getActiveCompanyProfile();
+  if (!activeCompany || !activeCompany.url) return openConfigModal();
 
-  const addIfValid = (val) => {
-    const p = normalizePeriodKey(val);
-    if (validPeriodRegex.test(p)) periods.add(p);
-  };
+  const btn = document.getElementById("btnSync");
+  btn.disabled = true;
+  btn.innerHTML = "↻ Memuat...";
+  showBanner(`Menyinkronkan data ${activeCompany.name} dari Google Sheets...`, "info");
 
-  DB.saldoAwal.forEach(r => addIfValid(r.Periode));
-  DB.jurnal.forEach(r => addIfValid(r.Tanggal));
-  DB.logTutupBuku.forEach(r => addIfValid(r.Periode));
-  if (periods.size === 0) periods.add(new Date().toISOString().slice(0, 7));
+  try {
+    const res = await fetch(`${activeCompany.url}?token=${encodeURIComponent(activeCompany.token)}`);
+    const json = await res.json();
+    if (json.status !== "ok") throw new Error(json.message);
 
-  const sortedPeriods = Array.from(periods).sort().reverse();
-  const pSelect = document.getElementById("periodSelect");
-  const prevVal = pSelect.value;
-  pSelect.innerHTML = sortedPeriods.map(p => `<option value="${p}">${p}</option>`).join("");
-  if (sortedPeriods.includes(prevVal)) pSelect.value = prevVal;
+    USER_ROLE = (json.role === "viewer") ? "viewer" : "admin";
+    DB = json.data;
+    DB.coa = (DB.coa || []).map(c => ({ ...c, Kode_Akun: normalizeCode(c.Kode_Akun) }));
+    DB.coa.sort((a, b) => a.Kode_Akun.localeCompare(b.Kode_Akun, undefined, { numeric: true }));
 
-  const activeCoa = DB.coa.filter(c => String(c.Status || "Aktif").toLowerCase() === "aktif");
-  document.getElementById("coaDataList").innerHTML = activeCoa
-    .map(c => `<option value="${c.Kode_Akun} — ${c.Nama_Akun}"></option>`)
-    .join("");
+    populateDatalists();
+    renderCoaMaster();
+    if (!EDITING_JOURNAL_ID) generateNextJournalId();
+    recalculateAll();
+    applyRolePermissions();
 
-  document.getElementById("pembantuDataList").innerHTML = DB.pembantu
-    .map(p => `<option value="${p.Kode_Pembantu} — ${p.Nama_Entitas} (${p.Tipe})"></option>`)
-    .join("");
-
-  const entityTypes = Array.from(new Set(DB.pembantu.map(p => String(p.Tipe || "").trim()).filter(Boolean))).sort();
-  const typeSelect = document.getElementById("slTypeFilter");
-  if (typeSelect) {
-    const prevType = typeSelect.value;
-    typeSelect.innerHTML = `<option value="">Semua Tipe Entitas</option>` +
-      entityTypes.map(t => `<option value="${t}">${t}</option>`).join("");
-    if (entityTypes.includes(prevType)) typeSelect.value = prevType;
+    const roleText = isAdmin() ? "Administrator" : "Viewer (Read-Only)";
+    showBanner(`Sinkronisasi ${activeCompany.name} berhasil (${roleText}). Memuat ${DB.jurnal.length} baris jurnal.`, "success");
+  } catch (err) {
+    showBanner("Gagal terhubung ke API: " + err.message, "error");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = "↻ Sinkronisasi";
   }
-
-  if (activeCoa.length && !document.getElementById("glAccountInput").value) {
-    document.getElementById("glAccountInput").value = `${activeCoa[0].Kode_Akun} — ${activeCoa[0].Nama_Akun}`;
-  }
-  if (DB.pembantu.length && !document.getElementById("slEntityInput").value) {
-    document.getElementById("slEntityInput").value = `${DB.pembantu[0].Kode_Pembantu} — ${DB.pembantu[0].Nama_Entitas} (${DB.pembantu[0].Tipe})`;
-  }
-
-  if (!EDITING_JOURNAL_ID) generateNextJournalId();
-  renderCoaMaster();
 }
 
-function generateNextJournalId() {
-  const periode = document.getElementById("periodSelect").value || new Date().toISOString().slice(0, 7);
-  const existingIds = new Set(DB.jurnal.filter(j => String(j.Tanggal).startsWith(periode)).map(j => String(j.ID_Jurnal)));
-  let seq = existingIds.size + 1;
-  let candidate = `JU-${periode.replace("-", "")}-${String(seq).padStart(4, "0")}`;
-  while (existingIds.has(candidate)) {
-    seq++;
-    candidate = `JU-${periode.replace("-", "")}-${String(seq).padStart(4, "0")}`;
-  }
-  document.getElementById("jId").value = candidate;
+function extractCode(inputVal) {
+  if (!inputVal) return "";
+  const str = String(inputVal).trim();
+  const dashIdx = str.indexOf(" — ");
+  const raw = dashIdx !== -1 ? str.slice(0, dashIdx).trim() : str;
+  return normalizeCode(raw);
 }
 
-/* ==================== CORE ACCOUNTING ENGINE ==================== */
-function computeWorksheetForPeriod(targetPeriode, memo = {}, options = {}) {
-  const { excludeClosingForIS = false } = options;
-  const cacheKey = `${targetPeriode}_${excludeClosingForIS ? "noCLO" : "withCLO"}`;
+function populateDatalists() {
+  const coaList = document.getElementById("coaDataList");
+  coaList.innerHTML = DB.coa.map(c =>
+    `<option value="${c.Kode_Akun} — ${c.Nama_Akun}">${c.Kategori} • ${c.Sub_Kategori}</option>`
+  ).join("");
+
+  const pembantuList = document.getElementById("pembantuDataList");
+  pembantuList.innerHTML = DB.pembantu.map(p =>
+    `<option value="${p.Kode_Pembantu} — ${p.Nama_Entitas} (${p.Tipe})"></option>`
+  ).join("");
+
+  const glInput = document.getElementById("glAccountInput");
+  if (!glInput.value && DB.coa.length) {
+    glInput.value = `${DB.coa[0].Kode_Akun} — ${DB.coa[0].Nama_Akun}`;
+  }
+
+  const slInput = document.getElementById("slEntityInput");
+  if (!slInput.value && DB.pembantu.length) {
+    slInput.value = `${DB.pembantu[0].Kode_Pembantu} — ${DB.pembantu[0].Nama_Entitas} (${DB.pembantu[0].Tipe})`;
+  }
+}
+
+/* ==================== CORE ENGINE: WORKSHEET, BS, IS, CASH FLOW ==================== */
+function getPreviousMonthPeriod(periode) {
+  const [yStr, mStr] = periode.split("-");
+  let y = parseInt(yStr, 10);
+  let m = parseInt(mStr, 10) - 1;
+  if (m === 0) { m = 12; y -= 1; }
+  return `${y}-${String(m).padStart(2, "0")}`;
+}
+
+function isCurrentAssetAccount(acc) {
+  const sub = String(acc.Sub_Kategori || "").toLowerCase();
+  const nama = String(acc.Nama_Akun || "").toLowerCase();
+  const kode = normalizeCode(acc.Kode_Akun);
+
+  if (sub.includes("tidak lancar") || sub.includes("tetap") || sub.includes("tak berwujud") || sub.includes("investasi jangka panjang")) {
+    return false;
+  }
+  if (sub.includes("lancar") || sub.includes("kas") || sub.includes("bank") || sub.includes("piutang") || sub.includes("persediaan") || sub.includes("dibayar di muka") || sub.includes("pajak")) {
+    return true;
+  }
+  if (nama.includes("tanah") || nama.includes("bangunan") || nama.includes("kendaraan") || nama.includes("peralatan") || nama.includes("mesin") || nama.includes("inventaris") || nama.includes("akumulasi penyusutan") || nama.includes("akumulasi amortisasi") || nama.includes("aset tetap")) {
+    return false;
+  }
+  if (/^12|^13|^14|^15/.test(kode)) return false;
+  return true;
+}
+
+function computeWorksheetForPeriod(targetPeriode, memo = {}, opts = {}) {
+  const excludeClosingForIS = Boolean(opts.excludeClosingForIS);
+  const cacheKey = `${targetPeriode}|exClo:${excludeClosingForIS ? 1 : 0}`;
   if (memo[cacheKey]) return memo[cacheKey];
 
-  const [yStr, mStr] = targetPeriode.split("-");
-  const mNum = Number(mStr);
-  const hasExplicitSa = DB.saldoAwal.some(r => normalizePeriodKey(r.Periode) === targetPeriode);
-  let prevWs = null;
+  const year = targetPeriode.split("-")[0];
+  const isNominalCat = (cat) => ["Pendapatan", "HPP", "Beban"].includes(cat);
+  const coaCatMap = {};
+  DB.coa.forEach(c => { coaCatMap[normalizeCode(c.Kode_Akun)] = c.Kategori; });
 
-  if (!hasExplicitSa) {
-    const prevP = mNum > 1
-      ? `${yStr}-${String(mNum - 1).padStart(2, "0")}`
-      : `${Number(yStr) - 1}-12`;
-    const prevYear = prevP.slice(0, 4);
-    const hasPrevData = DB.jurnal.some(r => String(r.Tanggal).startsWith(prevYear)) ||
-                        DB.saldoAwal.some(r => normalizePeriodKey(r.Periode).startsWith(prevYear));
-    if (hasPrevData) {
-      prevWs = computeWorksheetForPeriod(prevP, memo, { excludeClosingForIS: false });
-    }
-  }
+  const periodJurnalAll = DB.jurnal.filter(r => String(r.Tanggal).startsWith(targetPeriode));
+  const periodJurnal = excludeClosingForIS
+    ? periodJurnalAll.filter(r => !(String(r.ID_Jurnal || "").startsWith("CLO-") && isNominalCat(coaCatMap[normalizeCode(r.Kode_Akun)])))
+    : periodJurnalAll;
 
-  const periodSa = DB.saldoAwal.filter(r => normalizePeriodKey(r.Periode) === targetPeriode);
-  const periodJurnal = DB.jurnal.filter(r => {
-    if (!String(r.Tanggal).startsWith(targetPeriode)) return false;
-    if (excludeClosingForIS && String(r.ID_Jurnal || "").startsWith("CLO-")) return false;
-    return true;
+  const validSaPeriods = Array.from(new Set(
+    DB.saldoAwal
+      .filter(r => normalizePeriodKey(r.Periode) <= targetPeriode)
+      .map(r => normalizePeriodKey(r.Periode))
+  )).sort();
+
+  const anchorSaPeriod = validSaPeriods.length ? validSaPeriods[validSaPeriods.length - 1] : `${year}-01`;
+  const anchorSaRows = DB.saldoAwal.filter(r => normalizePeriodKey(r.Periode) === anchorSaPeriod);
+
+  const priorJurnalRows = DB.jurnal.filter(r => {
+    const txPeriod = normalizePeriodKey(r.Tanggal);
+    return txPeriod >= anchorSaPeriod && txPeriod < targetPeriode;
   });
 
-  const rows = DB.coa.map(acc => {
+  const rows = [];
+  const byCode = {};
+  let totSaD = 0, totSaK = 0, totMutD = 0, totMutK = 0, totNsdD = 0, totNsdK = 0;
+  let totLrD = 0, totLrK = 0, totBsD = 0, totBsK = 0;
+
+  DB.coa.forEach(acc => {
     const code = normalizeCode(acc.Kode_Akun);
     const normal = String(acc.Saldo_Normal || "D").toUpperCase();
-    const cat = String(acc.Kategori || "");
-    const isIS = ["Pendapatan", "HPP", "Beban"].includes(cat);
+    const isIS = isNominalCat(acc.Kategori);
 
-    let saD = 0, saK = 0;
-    if (hasExplicitSa) {
-      saD = sumBy(periodSa.filter(r => normalizeCode(r.Kode_Akun) === code), "Debit");
-      saK = sumBy(periodSa.filter(r => normalizeCode(r.Kode_Akun) === code), "Kredit");
-    } else if (prevWs && !isIS) {
-      const prevAcc = prevWs.byCode[code];
-      if (prevAcc) {
-        saD = prevAcc.bsD;
-        saK = prevAcc.bsK;
+    let saD = 0;
+    let saK = 0;
+
+    if (isIS) {
+      if (anchorSaPeriod === targetPeriode) {
+        const saRows = anchorSaRows.filter(r => normalizeCode(r.Kode_Akun) === code);
+        saD = sumBy(saRows, "Debit");
+        saK = sumBy(saRows, "Kredit");
       }
+    } else {
+      const saRows = anchorSaRows.filter(r => normalizeCode(r.Kode_Akun) === code);
+      saD = sumBy(saRows, "Debit");
+      saK = sumBy(saRows, "Kredit");
+
+      const prevTx = priorJurnalRows.filter(r => normalizeCode(r.Kode_Akun) === code);
+      saD += sumBy(prevTx, "Debit");
+      saK += sumBy(prevTx, "Kredit");
     }
 
-    const mutD = sumBy(periodJurnal.filter(r => normalizeCode(r.Kode_Akun) === code), "Debit");
-    const mutK = sumBy(periodJurnal.filter(r => normalizeCode(r.Kode_Akun) === code), "Kredit");
+    const txRows = periodJurnal.filter(r => normalizeCode(r.Kode_Akun) === code);
+    const mutD = sumBy(txRows, "Debit");
+    const mutK = sumBy(txRows, "Kredit");
 
-    const net = (saD - saK) + (mutD - mutK);
-    const nsdD = net > 0 ? net : 0;
-    const nsdK = net < 0 ? Math.abs(net) : 0;
+    const netRaw = (saD + mutD) - (saK + mutK);
+    const nsdD = netRaw > 0 ? netRaw : 0;
+    const nsdK = netRaw < 0 ? Math.abs(netRaw) : 0;
 
     const lrD = isIS ? nsdD : 0;
     const lrK = isIS ? nsdK : 0;
     const bsD = !isIS ? nsdD : 0;
     const bsK = !isIS ? nsdK : 0;
 
-    return {
+    const saldoAwalNet = normal === "D" ? (saD - saK) : (saK - saD);
+    const saldoAkhirNet = normal === "D" ? (nsdD - nsdK) : (nsdK - nsdD);
+    const bsNetBalance = acc.Kategori === "Aset" ? (bsD - bsK) : (bsK - bsD);
+
+    totSaD += saD; totSaK += saK;
+    totMutD += mutD; totMutK += mutK;
+    totNsdD += nsdD; totNsdK += nsdK;
+    totLrD += lrD; totLrK += lrK;
+    totBsD += bsD; totBsK += bsK;
+
+    const item = {
       ...acc,
-      Kode_Akun: code,
       saD, saK, mutD, mutK, nsdD, nsdK, lrD, lrK, bsD, bsK,
-      saldoAwalNet: normal === "D" ? (saD - saK) : (saK - saD),
-      saldoAkhirNet: normal === "D" ? (nsdD - nsdK) : (nsdK - nsdD),
-      bsNetBalance: (cat === "Aset") ? (bsD - bsK) : (bsK - bsD)
+      saldoAwalNet, saldoAkhirNet, bsNetBalance
     };
+    rows.push(item);
+    byCode[code] = item;
   });
 
-  const totals = {
-    saD: sumBy(rows, "saD"), saK: sumBy(rows, "saK"),
-    mutD: sumBy(rows, "mutD"), mutK: sumBy(rows, "mutK"),
-    nsdD: sumBy(rows, "nsdD"), nsdK: sumBy(rows, "nsdK"),
-    lrD: sumBy(rows, "lrD"), lrK: sumBy(rows, "lrK"),
-    bsD: sumBy(rows, "bsD"), bsK: sumBy(rows, "bsK")
+  const labaBersih = totLrK - totLrD;
+
+  let labaYtdBerjalan = 0;
+  DB.coa.forEach(acc => {
+    if (!isNominalCat(acc.Kategori)) return;
+    const code = normalizeCode(acc.Kode_Akun);
+    let ytdD = 0, ytdK = 0;
+
+    if (anchorSaPeriod.startsWith(year) && anchorSaPeriod <= targetPeriode) {
+      const saRows = anchorSaRows.filter(r => normalizeCode(r.Kode_Akun) === code);
+      ytdD += sumBy(saRows, "Debit");
+      ytdK += sumBy(saRows, "Kredit");
+    }
+
+    const ytdTx = DB.jurnal.filter(r => {
+      const txP = normalizePeriodKey(r.Tanggal);
+      const startP = (anchorSaPeriod.startsWith(year) && anchorSaPeriod <= targetPeriode) ? anchorSaPeriod : `${year}-01`;
+      return txP >= startP && txP <= targetPeriode && normalizeCode(r.Kode_Akun) === code;
+    });
+    ytdD += sumBy(ytdTx, "Debit");
+    ytdK += sumBy(ytdTx, "Kredit");
+
+    labaYtdBerjalan += (ytdK - ytdD);
+  });
+
+  const result = {
+    rows,
+    byCode,
+    totals: {
+      saD: totSaD, saK: totSaK,
+      mutD: totMutD, mutK: totMutK,
+      nsdD: totNsdD, nsdK: totNsdK,
+      lrD: totLrD, lrK: totLrK,
+      bsD: totBsD, bsK: totBsK
+    },
+    labaBersih,
+    labaYtdBerjalan
   };
 
-  const labaBersihBulan = totals.lrK - totals.lrD;
-  const labaYtdBerjalan = (!hasExplicitSa && prevWs && mNum > 1)
-    ? (prevWs.labaYtdBerjalan + labaBersihBulan)
-    : labaBersihBulan;
-
-  const byCode = Object.fromEntries(rows.map(r => [r.Kode_Akun, r]));
-  const result = { rows, byCode, totals, labaBersih: labaBersihBulan, labaYtdBerjalan };
   memo[cacheKey] = result;
   return result;
 }
 
 function computeDirectCashFlowForPeriod(targetPeriode, memo = {}) {
   const ws = computeWorksheetForPeriod(targetPeriode, memo);
-  const periodJurnal = DB.jurnal.filter(r =>
-    String(r.Tanggal).startsWith(targetPeriode) &&
-    !String(r.ID_Jurnal || "").startsWith("CLO-")
-  );
   const kasAccounts = ws.rows.filter(w => String(w.Sub_Kategori).toLowerCase().includes("kas"));
   const kasCodes = new Set(kasAccounts.map(k => normalizeCode(k.Kode_Akun)));
   const kasAwal = sumBy(kasAccounts, "saldoAwalNet");
   const kasAkhir = sumBy(kasAccounts, "saldoAkhirNet");
-  const coaMap = Object.fromEntries(DB.coa.map(c => [normalizeCode(c.Kode_Akun), c]));
 
+  const coaMap = {};
+  DB.coa.forEach(c => { coaMap[normalizeCode(c.Kode_Akun)] = c; });
+
+  const periodJurnal = DB.jurnal.filter(r => String(r.Tanggal).startsWith(targetPeriode));
   const groups = { Operasi: {}, Investasi: {}, Pendanaan: {} };
-  const checkedRows = periodJurnal.filter(r => String(r.Kategori_Arus_Kas || "").trim() !== "" && !kasCodes.has(normalizeCode(r.Kode_Akun)));
 
-  if (checkedRows.length > 0) {
-    checkedRows.forEach(row => {
+  const taggedRows = periodJurnal.filter(r => String(r.Kategori_Arus_Kas || "").trim() !== "");
+
+  if (taggedRows.length > 0) {
+    taggedRows.forEach(row => {
       const acc = coaMap[normalizeCode(row.Kode_Akun)] || {};
       const cashFlowEffect = (Number(row.Kredit) || 0) - (Number(row.Debit) || 0);
       if (cashFlowEffect === 0) return;
@@ -1456,11 +1463,17 @@ function recalculateAll() {
   document.getElementById("nlPeriodLabel").textContent = periode;
 
   const isClosed = isPeriodClosed(periode);
+  const readOnlyViewer = !isAdmin();
   const btnClose = document.getElementById("btnClosePeriod");
-  btnClose.disabled = isClosed;
-  btnClose.classList.toggle("opacity-50", isClosed);
-  btnClose.classList.toggle("cursor-not-allowed", isClosed);
-  btnClose.textContent = isClosed ? "🔒 Periode Sudah Ditutup (Closed)" : "🔒 Tutup Buku Periode Ini";
+
+  btnClose.disabled = isClosed || readOnlyViewer;
+  btnClose.classList.toggle("opacity-50", isClosed || readOnlyViewer);
+  btnClose.classList.toggle("cursor-not-allowed", isClosed || readOnlyViewer);
+  if (readOnlyViewer) {
+    btnClose.textContent = "👁 Tutup Buku (Khusus Admin)";
+  } else {
+    btnClose.textContent = isClosed ? "🔒 Periode Sudah Ditutup (Closed)" : "🔒 Tutup Buku Periode Ini";
+  }
 
   const statusNote = document.getElementById("closePeriodStatusNote");
   if (statusNote) {
@@ -1490,6 +1503,7 @@ function recalculateAll() {
   renderIncomeStatement();
   renderDirectCashFlowReport();
   renderIndirectCashFlowReport();
+  applyRolePermissions();
 }
 
 /* ==================== RENDERERS: DASHBOARD, DAFTAR JURNAL, GL ==================== */
@@ -1532,6 +1546,7 @@ function renderJournalList() {
   const periode = CALC.periode;
   const keyword = (document.getElementById("journalSearchInput").value || "").toLowerCase().trim();
   const isClosed = isPeriodClosed(periode);
+  const adminMode = isAdmin();
 
   let rows = DB.jurnal.filter(r => String(r.Tanggal).startsWith(periode));
   if (keyword) {
@@ -1574,8 +1589,9 @@ function renderJournalList() {
     <div><span class="text-slate-500">Status Periode:</span> <strong class="${isClosed ? "text-rose-600" : "text-emerald-600"}">${isClosed ? "Closed (Terkunci)" : "Open"}</strong></div>
   `;
 
+  const colSpanCount = adminMode ? 10 : 9;
   if (groups.length === 0) {
-    document.getElementById("allJournalListBody").innerHTML = `<tr><td colspan="10" class="px-3 py-8 text-center text-slate-400">Tidak ada transaksi jurnal yang cocok pada periode ${periode}.</td></tr>`;
+    document.getElementById("allJournalListBody").innerHTML = `<tr><td colspan="${colSpanCount}" class="px-3 py-8 text-center text-slate-400">Tidak ada transaksi jurnal yang cocok pada periode ${periode}.</td></tr>`;
     return;
   }
 
@@ -1615,7 +1631,7 @@ function renderJournalList() {
         <td class="px-3 py-1.5 text-center">${isCfChecked ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">☑</span>` : "-"}</td>
       `;
 
-      if (idx === 0) {
+      if (idx === 0 && adminMode) {
         if (isClosed) {
           html += `<td rowspan="${rowSpan}" class="px-3 py-2 align-top text-center text-rose-500 font-semibold italic no-print">🔒 Terkunci</td>`;
         } else if (isClosingJournal) {
@@ -1935,7 +1951,6 @@ function renderBalanceSheet() {
   if (mode === "single") {
     titleEl.textContent = "LAPORAN POSISI KEUANGAN (NERACA)";
     labelEl.textContent = `Per Akhir Periode: ${periode}`;
-    /* tambahan */
     const wsCurr = computeWorksheetForPeriod(periode, memo);
     const lbC = wsCurr.labaYtdBerjalan;
 
@@ -3203,6 +3218,9 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
   const mode = document.getElementById("bsCompareMode").value;
 
   if (mode === "single") {
+    const wsCurr = computeWorksheetForPeriod(periode, memo);
+    const lbC = wsCurr.labaYtdBerjalan;
+
     const aoa = [
       [companyName],
       ["LAPORAN POSISI KEUANGAN (NERACA)"],
@@ -3223,7 +3241,7 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
     const totAset = totAsetLancar + totAsetTetap;
 
     const totLiabilitas = liabilitas.reduce((s, w) => s + (w.bsK - w.bsD), 0);
-    const totEkuitas = ekuitas.reduce((s, w) => s + (w.bsK - w.bsD), 0) + CALC.labaBersih;
+    const totEkuitas = ekuitas.reduce((s, w) => s + (w.bsK - w.bsD), 0) + lbC;
 
     aoa.push(["", "ASET LANCAR", ""]);
     asetLancar.forEach(i => aoa.push([i.Kode_Akun, i.Nama_Akun, i.bsD - i.bsK]));
@@ -3245,7 +3263,7 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
 
     aoa.push(["", "EKUITAS", ""]);
     ekuitas.forEach(i => aoa.push([i.Kode_Akun, i.Nama_Akun, i.bsK - i.bsD]));
-    aoa.push(["", "Laba / (Rugi) Periode Berjalan", CALC.labaBersih]);
+    aoa.push(["", "Laba / (Rugi) Periode Berjalan", lbC]);
     aoa.push(["", "Total Ekuitas", totEkuitas]);
     aoa.push([]);
     aoa.push(["", "TOTAL LIABILITAS & EKUITAS", totLiabilitas + totEkuitas]);
@@ -3621,27 +3639,29 @@ function buildIndirectCashFlowAoa(companyName, periode, memo) {
       ["Uraian Rekonsiliasi Arus Kas", `${periode} (Rp)`, `${compPeriode} (Rp)`, "Selisih (Rp)"]
     ];
 
-    const pushMaps = (mC, mP) => {
-      Array.from(new Set([...Object.keys(mC), ...Object.keys(mP)])).forEach(lbl => {
-        const cV = mC[lbl] || 0, pV = mP[lbl] || 0;
+    const pushMapComp = (mC, mP) => {
+      const labels = Array.from(new Set([...Object.keys(mC), ...Object.keys(mP)]));
+      labels.forEach(lbl => {
+        const cV = mC[lbl] || 0;
+        const pV = mP[lbl] || 0;
         aoa.push([lbl, cV, pV, cV - pV]);
       });
     };
 
     aoa.push(["AKTIVITAS OPERASI", "", "", ""]);
     aoa.push(["Laba / (Rugi) Bersih", cfC.labaBersih, cfP.labaBersih, cfC.labaBersih - cfP.labaBersih]);
-    pushMaps(cfC.nonKasMap, cfP.nonKasMap);
-    pushMaps(cfC.wcMap, cfP.wcMap);
+    pushMapComp(cfC.nonKasMap, cfP.nonKasMap);
+    pushMapComp(cfC.wcMap, cfP.wcMap);
     aoa.push(["Arus Kas Bersih Aktivitas Operasi", cfC.subOp, cfP.subOp, cfC.subOp - cfP.subOp]);
     aoa.push([]);
 
     aoa.push(["AKTIVITAS INVESTASI", "", "", ""]);
-    pushMaps(cfC.invMap, cfP.invMap);
+    pushMapComp(cfC.invMap, cfP.invMap);
     aoa.push(["Arus Kas Bersih Aktivitas Investasi", cfC.subInv, cfP.subInv, cfC.subInv - cfP.subInv]);
     aoa.push([]);
 
     aoa.push(["AKTIVITAS PENDANAAN", "", "", ""]);
-    pushMaps(cfC.finMap, cfP.finMap);
+    pushMapComp(cfC.finMap, cfP.finMap);
     aoa.push(["Arus Kas Bersih Aktivitas Pendanaan", cfC.subFin, cfP.subFin, cfC.subFin - cfP.subFin]);
     aoa.push([]);
 
@@ -3665,37 +3685,37 @@ function buildIndirectCashFlowAoa(companyName, periode, memo) {
   ];
 
   const pushYearMap = (prop) => {
-    Array.from(new Set(cfMonths.flatMap(c => Object.keys(c[prop])))).forEach(lbl => {
+    const labels = Array.from(new Set(cfMonths.flatMap(c => Object.keys(c[prop]))));
+    labels.forEach(lbl => {
       const vals = cfMonths.map(c => c[prop][lbl] || 0);
       aoa.push([lbl, ...vals, vals.reduce((a, b) => a + b, 0)]);
     });
   };
 
-  const lbM = cfMonths.map(c => c.labaBersih);
-  const opM = cfMonths.map(c => c.subOp);
-  const invM = cfMonths.map(c => c.subInv);
-  const finM = cfMonths.map(c => c.subFin);
-  const netM = cfMonths.map(c => c.netCash);
-  const awalM = cfMonths.map(c => c.kasAwal);
-  const akhirM = cfMonths.map(c => c.saldoKasAkhirHitung);
-
   aoa.push(["AKTIVITAS OPERASI", ...Array(13).fill("")]);
+  const lbM = cfMonths.map(c => c.labaBersih);
   aoa.push(["Laba / (Rugi) Bersih", ...lbM, lbM.reduce((a, b) => a + b, 0)]);
   pushYearMap("nonKasMap");
   pushYearMap("wcMap");
-  aoa.push(["Arus Kas Bersih Operasi", ...opM, opM.reduce((a, b) => a + b, 0)]);
+  const opM = cfMonths.map(c => c.subOp);
+  aoa.push(["Arus Kas Bersih Aktivitas Operasi", ...opM, opM.reduce((a, b) => a + b, 0)]);
   aoa.push([]);
 
   aoa.push(["AKTIVITAS INVESTASI", ...Array(13).fill("")]);
   pushYearMap("invMap");
-  aoa.push(["Arus Kas Bersih Investasi", ...invM, invM.reduce((a, b) => a + b, 0)]);
+  const invM = cfMonths.map(c => c.subInv);
+  aoa.push(["Arus Kas Bersih Aktivitas Investasi", ...invM, invM.reduce((a, b) => a + b, 0)]);
   aoa.push([]);
 
   aoa.push(["AKTIVITAS PENDANAAN", ...Array(13).fill("")]);
   pushYearMap("finMap");
-  aoa.push(["Arus Kas Bersih Pendanaan", ...finM, finM.reduce((a, b) => a + b, 0)]);
+  const finM = cfMonths.map(c => c.subFin);
+  aoa.push(["Arus Kas Bersih Aktivitas Pendanaan", ...finM, finM.reduce((a, b) => a + b, 0)]);
   aoa.push([]);
 
+  const netM = cfMonths.map(c => c.netCash);
+  const awalM = cfMonths.map(c => c.kasAwal);
+  const akhirM = cfMonths.map(c => c.saldoKasAkhirHitung);
   aoa.push(["Kenaikan / (Penurunan) Bersih Kas", ...netM, netM.reduce((a, b) => a + b, 0)]);
   aoa.push(["Saldo Kas & Bank Awal", ...awalM, awalM[0]]);
   aoa.push(["Saldo Kas & Bank Akhir", ...akhirM, akhirM[11]]);
@@ -3712,224 +3732,137 @@ function exportSelectedReportsToExcel() {
   const incLabaRugi = document.getElementById("expChkLabaRugi").checked;
   const incNeracaLajur = document.getElementById("expChkNeracaLajur").checked;
   const incArusKas = document.getElementById("expChkArusKas").checked;
-  const cfMethod = document.getElementById("expCashFlowMethod").value;
   const incDaftarJurnal = document.getElementById("expChkDaftarJurnal").checked;
-  const journalScope = document.getElementById("expJournalScope").value;
   const incBukuBesar = document.getElementById("expChkBukuBesar").checked;
-  const glScope = document.getElementById("expGlScope").value;
 
   if (!incNeraca && !incLabaRugi && !incNeracaLajur && !incArusKas && !incDaftarJurnal && !incBukuBesar) {
-    return alert("Pilih minimal satu laporan atau buku untuk diunduh.");
+    return alert("Pilih minimal satu laporan / buku untuk di-export ke Excel.");
   }
 
   const periode = CALC.periode || document.getElementById("periodSelect").value;
-  const year = periode.split("-")[0];
   const companyName = getActiveCompanyNameForExport();
   const memo = {};
   const wb = XLSX.utils.book_new();
 
-  if (incNeraca) XLSX.utils.book_append_sheet(wb, buildBalanceSheetAoa(companyName, periode, memo), "Posisi Keuangan");
-  if (incLabaRugi) XLSX.utils.book_append_sheet(wb, buildIncomeStatementAoa(companyName, periode, memo), "Laba Rugi");
-  if (incNeracaLajur) XLSX.utils.book_append_sheet(wb, buildWorksheetAoa(companyName, periode), "Neraca Lajur");
+  if (incNeraca) {
+    XLSX.utils.book_append_sheet(wb, buildBalanceSheetAoa(companyName, periode, memo), "Posisi Keuangan");
+  }
+  if (incLabaRugi) {
+    XLSX.utils.book_append_sheet(wb, buildIncomeStatementAoa(companyName, periode, memo), "Laba Rugi");
+  }
+  if (incNeracaLajur) {
+    XLSX.utils.book_append_sheet(wb, buildWorksheetAoa(companyName, periode), "Neraca Lajur");
+  }
   if (incArusKas) {
-    if (cfMethod === "direct" || cfMethod === "both") {
-      XLSX.utils.book_append_sheet(wb, buildDirectCashFlowAoa(companyName, periode, memo), cfMethod === "both" ? "Arus Kas Langsung" : "Arus Kas");
-    }
-    if (cfMethod === "indirect" || cfMethod === "both") {
-      XLSX.utils.book_append_sheet(wb, buildIndirectCashFlowAoa(companyName, periode, memo), cfMethod === "both" ? "Arus Kas Tdk Langsung" : "Arus Kas");
+    const cfMethod = document.getElementById("expCashFlowMethod").value;
+    if (cfMethod === "direct") {
+      XLSX.utils.book_append_sheet(wb, buildDirectCashFlowAoa(companyName, periode, memo), "Arus Kas");
+    } else if (cfMethod === "indirect") {
+      XLSX.utils.book_append_sheet(wb, buildIndirectCashFlowAoa(companyName, periode, memo), "Arus Kas");
+    } else {
+      XLSX.utils.book_append_sheet(wb, buildDirectCashFlowAoa(companyName, periode, memo), "Arus Kas (Langsung)");
+      XLSX.utils.book_append_sheet(wb, buildIndirectCashFlowAoa(companyName, periode, memo), "Arus Kas (Tdk Langsung)");
     }
   }
   if (incDaftarJurnal) {
-    const jSheetName = journalScope === "year" ? `Daftar Jurnal ${year}` : `Daftar Jurnal ${periode}`;
-    XLSX.utils.book_append_sheet(wb, buildJournalListAoa(companyName, periode, journalScope), jSheetName.slice(0, 31));
+    const jScope = document.getElementById("expJournalScope").value;
+    XLSX.utils.book_append_sheet(wb, buildJournalListAoa(companyName, periode, jScope), "Daftar Jurnal");
   }
   if (incBukuBesar) {
-    const glSheetName = glScope === "year" ? `Buku Besar ${year}` : `Buku Besar ${periode}`;
-    XLSX.utils.book_append_sheet(wb, buildGeneralLedgerAoa(companyName, periode, glScope, memo), glSheetName.slice(0, 31));
+    const glScope = document.getElementById("expGlScope").value;
+    XLSX.utils.book_append_sheet(wb, buildGeneralLedgerAoa(companyName, periode, glScope, memo), "Buku Besar");
   }
 
   const safeCompany = companyName.replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^_|_$/g, "");
   const fileName = `Laporan_Keuangan_${safeCompany}_${periode}.xlsx`;
   XLSX.writeFile(wb, fileName);
-
   closeExportExcelModal();
   showBanner(`File Excel "${fileName}" berhasil diunduh.`, "success");
 }
 
-/* ==================== JOURNAL ENTRY FORM (ADD, EDIT, DELETE) ==================== */
+/* ==================== JOURNAL ENTRY, EDIT & DELETE ==================== */
 function initDefaultJournalRows() {
-  document.getElementById("journalLinesBody").innerHTML = "";
+  const tbody = document.getElementById("journalLinesBody");
+  tbody.innerHTML = "";
   addJournalLineRow();
   addJournalLineRow();
 }
 
-function addJournalLineRow(prefill = null) {
+function addJournalLineRow(preset = null) {
   const tbody = document.getElementById("journalLinesBody");
   const tr = document.createElement("tr");
+
+  const accObj = preset && preset.kodeAkun ? findCoaByCode(preset.kodeAkun) : null;
+  const accVal = accObj
+    ? `${accObj.Kode_Akun} — ${accObj.Nama_Akun}`
+    : (preset && preset.kodeAkun ? preset.kodeAkun : "");
+
+  const pembObj = preset && preset.kodePembantu
+    ? DB.pembantu.find(p => normalizeCode(p.Kode_Pembantu) === normalizeCode(preset.kodePembantu))
+    : null;
+  const pembVal = pembObj
+    ? `${pembObj.Kode_Pembantu} — ${pembObj.Nama_Entitas} (${pembObj.Tipe})`
+    : (preset && preset.kodePembantu ? preset.kodePembantu : "");
+
+  const ketVal = preset ? (preset.keterangan || "") : "";
+  const debVal = preset && Number(preset.debit) ? Number(preset.debit) : "";
+  const kreVal = preset && Number(preset.kredit) ? Number(preset.kredit) : "";
+  const isCfChecked = preset ? Boolean(preset.isArusKas) : false;
+
   tr.innerHTML = `
-    <td class="p-2"><input type="text" list="coaDataList" onchange="autoDetectCashChecklist(false)" onfocus="this.select()" placeholder="Ketik kode/nama akun..." class="j-akun w-full border border-slate-300 rounded px-2 py-1.5 text-xs" /></td>
-    <td class="p-2"><input type="text" list="pembantuDataList" onfocus="this.select()" placeholder="Ketik kode/nama..." class="j-pembantu w-full border border-slate-300 rounded px-2 py-1.5 text-xs" /></td>
-    <td class="p-2"><input type="text" class="j-ket w-full border border-slate-300 rounded px-2 py-1.5 text-xs" placeholder="Uraian transaksi..." /></td>
-    <td class="p-2"><input type="number" min="0" value="0" oninput="updateJournalTotals()" class="j-debit w-full border border-slate-300 rounded px-2 py-1.5 text-xs num" /></td>
-    <td class="p-2"><input type="number" min="0" value="0" oninput="updateJournalTotals()" class="j-kredit w-full border border-slate-300 rounded px-2 py-1.5 text-xs num" /></td>
+    <td class="p-2">
+      <input type="text" list="coaDataList" value="${escapeHtml(accVal)}" onchange="onJournalAccountChanged(this)" onfocus="this.select()" placeholder="Ketik kode/nama akun..." class="j-akun w-full border border-slate-300 rounded px-2 py-1.5 text-xs focus:ring-1 focus:ring-emerald-500 focus:outline-none" />
+    </td>
+    <td class="p-2">
+      <input type="text" list="pembantuDataList" value="${escapeHtml(pembVal)}" onfocus="this.select()" placeholder="- Opsional -" class="j-pembantu w-full border border-slate-300 rounded px-2 py-1.5 text-xs focus:ring-1 focus:ring-emerald-500 focus:outline-none" />
+    </td>
+    <td class="p-2">
+      <input type="text" value="${escapeHtml(ketVal)}" placeholder="Uraian transaksi..." class="j-ket w-full border border-slate-300 rounded px-2 py-1.5 text-xs" />
+    </td>
+    <td class="p-2">
+      <input type="number" min="0" step="1" value="${debVal}" oninput="updateJournalTotals()" class="j-debit w-full border border-slate-300 rounded px-2 py-1.5 text-xs num" placeholder="0" />
+    </td>
+    <td class="p-2">
+      <input type="number" min="0" step="1" value="${kreVal}" oninput="updateJournalTotals()" class="j-kredit w-full border border-slate-300 rounded px-2 py-1.5 text-xs num" placeholder="0" />
+    </td>
     <td class="p-2 text-center">
-      <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-        <input type="checkbox" class="j-cf-check w-4 h-4 accent-emerald-600 rounded cursor-pointer" />
-        <span class="j-cf-badge text-[11px] text-slate-400"></span>
+      <label class="inline-flex items-center justify-center gap-1.5 cursor-pointer select-none">
+        <input type="checkbox" ${isCfChecked ? "checked" : ""} class="j-aruskas-chk w-4 h-4 accent-emerald-600 rounded cursor-pointer" />
+        <span class="text-[11px] text-slate-600">Kas/Bank</span>
       </label>
     </td>
-    <td class="p-2 text-center"><button type="button" onclick="this.closest('tr').remove(); updateJournalTotals(); autoDetectCashChecklist(false);" class="text-rose-500 hover:text-rose-700 font-bold">×</button></td>
+    <td class="p-2 text-center">
+      <button type="button" onclick="this.closest('tr').remove(); updateJournalTotals();" class="text-rose-500 hover:text-rose-700 font-bold">×</button>
+    </td>
   `;
   tbody.appendChild(tr);
-
-  if (prefill) {
-    const acc = findCoaByCode(prefill.Kode_Akun);
-    tr.querySelector(".j-akun").value = acc
-      ? `${acc.Kode_Akun} — ${acc.Nama_Akun}`
-      : normalizeCode(prefill.Kode_Akun);
-
-    if (prefill.Kode_Pembantu) {
-      const pemb = DB.pembantu.find(p => normalizeCode(p.Kode_Pembantu) === normalizeCode(prefill.Kode_Pembantu));
-      tr.querySelector(".j-pembantu").value = pemb
-        ? `${pemb.Kode_Pembantu} — ${pemb.Nama_Entitas} (${pemb.Tipe})`
-        : normalizeCode(prefill.Kode_Pembantu);
-    }
-
-    tr.querySelector(".j-ket").value = prefill.Keterangan || "";
-    tr.querySelector(".j-debit").value = Number(prefill.Debit) || 0;
-    tr.querySelector(".j-kredit").value = Number(prefill.Kredit) || 0;
-    tr.querySelector(".j-cf-check").checked = String(prefill.Kategori_Arus_Kas || "").trim() !== "";
-  }
+  updateJournalTotals();
 }
 
-function autoDetectCashChecklist(preserveExisting = false) {
+function isKasBankCode(code) {
+  const acc = findCoaByCode(code);
+  return acc && String(acc.Sub_Kategori || "").toLowerCase().includes("kas");
+}
+
+function onJournalAccountChanged(inputEl) {
+  if (EDITING_JOURNAL_ID) return;
   const rows = Array.from(document.querySelectorAll("#journalLinesBody tr"));
-  const rowInfos = rows.map(tr => {
+  let hasKasLine = false;
+  rows.forEach(tr => {
     const code = extractCode(tr.querySelector(".j-akun").value);
-    const acc = findCoaByCode(code);
-    const isKas = acc && String(acc.Sub_Kategori || "").toLowerCase().includes("kas");
-    return { tr, code, acc, isKas };
+    if (isKasBankCode(code)) hasKasLine = true;
   });
 
-  const hasKasLine = rowInfos.some(r => r.isKas);
-
-  rowInfos.forEach(({ tr, acc, isKas }) => {
-    const chk = tr.querySelector(".j-cf-check");
-    const badge = tr.querySelector(".j-cf-badge");
-
-    if (!acc) {
-      if (!preserveExisting) chk.checked = false;
-      chk.disabled = false;
-      badge.textContent = "";
-      return;
-    }
-
-    if (isKas) {
-      chk.checked = false;
-      chk.disabled = true;
-      badge.textContent = "(Akun Kas)";
-      badge.className = "j-cf-badge text-[11px] text-slate-400 italic";
-    } else {
-      chk.disabled = false;
-      if (!preserveExisting) {
-        chk.checked = hasKasLine;
+  if (hasKasLine) {
+    rows.forEach(tr => {
+      const code = extractCode(tr.querySelector(".j-akun").value);
+      const chk = tr.querySelector(".j-aruskas-chk");
+      if (code && !isKasBankCode(code)) {
+        chk.checked = true;
+      } else if (isKasBankCode(code)) {
+        chk.checked = false;
       }
-      badge.textContent = chk.checked ? (acc.Pos_Arus_Kas || "Operasi") : "";
-      badge.className = "j-cf-badge text-[11px] text-emerald-700 font-medium";
-    }
-  });
-}
-
-function startEditJournal(idJurnal) {
-  if (String(idJurnal).startsWith("CLO-")) {
-    return alert("Jurnal Penutup (CLO-) tidak dapat diubah dari form jurnal biasa.");
-  }
-
-  const lines = DB.jurnal.filter(r => String(r.ID_Jurnal) === String(idJurnal));
-  if (!lines.length) return alert("Data jurnal tidak ditemukan.");
-
-  const linePeriode = normalizePeriodKey(lines[0].Tanggal);
-  if (isPeriodClosed(linePeriode)) {
-    return alert(`Periode ${linePeriode} sudah ditutup (Closed) dan tidak dapat diubah.`);
-  }
-
-  EDITING_JOURNAL_ID = String(idJurnal);
-  document.getElementById("journalFormTitle").textContent = `Ubah Jurnal Umum: ${idJurnal}`;
-  document.getElementById("journalEditModeBadge").classList.remove("hidden");
-  document.getElementById("btnCancelEditJournal").classList.remove("hidden");
-
-  document.getElementById("jTanggal").value = lines[0].Tanggal;
-  const jIdInput = document.getElementById("jId");
-  jIdInput.value = idJurnal;
-  jIdInput.readOnly = true;
-  document.getElementById("jNoBukti").value = lines[0].No_Bukti || "";
-
-  document.getElementById("journalLinesBody").innerHTML = "";
-  lines.forEach(line => addJournalLineRow(line));
-  autoDetectCashChecklist(true);
-  updateJournalTotals();
-  syncJournalFormLockState();
-
-  switchTab("jurnal");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function resetJournalFormToNew() {
-  EDITING_JOURNAL_ID = null;
-  document.getElementById("journalFormTitle").textContent = "Entri Jurnal Umum (Double-Entry)";
-  document.getElementById("journalEditModeBadge").classList.add("hidden");
-  document.getElementById("btnCancelEditJournal").classList.add("hidden");
-
-  const jIdInput = document.getElementById("jId");
-  jIdInput.readOnly = false;
-  document.getElementById("jNoBukti").value = "";
-  generateNextJournalId();
-  initDefaultJournalRows();
-  updateJournalTotals();
-  syncJournalFormLockState();
-}
-
-function cancelEditJournal() {
-  resetJournalFormToNew();
-  switchTab("daftarjurnal");
-}
-
-async function deleteJournalById(idJurnal) {
-  if (String(idJurnal).startsWith("CLO-")) {
-    return alert("Jurnal Penutup (CLO-) tidak dapat dihapus langsung.");
-  }
-
-  const targetLine = DB.jurnal.find(r => String(r.ID_Jurnal) === String(idJurnal));
-  if (targetLine && isPeriodClosed(normalizePeriodKey(targetLine.Tanggal))) {
-    return alert(`Jurnal ${idJurnal} berada pada periode yang sudah Closed (terkunci) dan tidak dapat dihapus.`);
-  }
-
-  if (!confirm(`Yakin ingin menghapus seluruh baris transaksi untuk ID Jurnal "${idJurnal}"? Tindakan ini tidak dapat dibatalkan.`)) {
-    return;
-  }
-
-  const activeCompany = getActiveCompanyProfile();
-  if (!activeCompany) return openConfigModal();
-  showBanner(`Menghapus jurnal ${idJurnal}...`, "info");
-
-  try {
-    const res = await fetch(activeCompany.url, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ token: activeCompany.token, action: "deleteJournal", idJurnal })
     });
-    const json = await res.json();
-    if (json.status !== "ok") throw new Error(json.message);
-
-    if (EDITING_JOURNAL_ID === String(idJurnal)) {
-      resetJournalFormToNew();
-    }
-
-    showBanner(json.message, "success");
-    await fetchAllData();
-  } catch (err) {
-    showBanner("Gagal menghapus jurnal: " + err.message, "error");
-    alert("Gagal menghapus jurnal: " + err.message);
   }
 }
 
@@ -3941,82 +3874,148 @@ function updateJournalTotals() {
   });
   document.getElementById("jTotalDebit").textContent = formatNum(d);
   document.getElementById("jTotalKredit").textContent = formatNum(k);
-
   const diff = Math.abs(d - k);
   const statusEl = document.getElementById("jBalanceStatus");
   if (diff < 0.01 && d > 0) {
-    statusEl.textContent = "✓ Seimbang (Balanced)";
-    statusEl.className = "px-3 py-2.5 text-xs text-emerald-600 font-bold";
+    statusEl.textContent = "✓ Seimbang";
+    statusEl.className = "px-3 py-2.5 text-xs font-bold text-emerald-600";
   } else {
     statusEl.textContent = `Selisih: ${formatNum(diff)}`;
-    statusEl.className = "px-3 py-2.5 text-xs text-rose-600 font-bold";
+    statusEl.className = "px-3 py-2.5 text-xs font-bold text-rose-600";
   }
 }
 
-async function submitJournal() {
-  const activeCompany = getActiveCompanyProfile();
-  if (!activeCompany) return openConfigModal();
+function startEditJournal(idJurnal) {
+  if (!isAdmin()) {
+    return alert("Akses ditolak: Viewer tidak diizinkan mengubah jurnal.");
+  }
+  const lines = DB.jurnal.filter(r => String(r.ID_Jurnal) === String(idJurnal));
+  if (!lines.length) return alert("Data jurnal tidak ditemukan.");
 
-  const tanggal = document.getElementById("jTanggal").value;
-  const targetPeriode = normalizePeriodKey(tanggal);
-
-  if (isPeriodClosed(targetPeriode)) {
-    return alert(`Periode ${targetPeriode} sudah ditutup (Closed). Ubah status di tab Log_Tutup_Buku Google Sheets jika ingin membuka kembali.`);
+  const first = lines[0];
+  const periode = normalizePeriodKey(first.Tanggal);
+  if (isPeriodClosed(periode)) {
+    return alert(`Periode ${periode} sudah ditutup (Closed). Jurnal tidak dapat diubah.`);
   }
 
-  const idJurnal = EDITING_JOURNAL_ID || document.getElementById("jId").value.trim();
+  EDITING_JOURNAL_ID = String(idJurnal);
+  document.getElementById("jTanggal").value = first.Tanggal;
+  document.getElementById("jId").value = first.ID_Jurnal;
+  document.getElementById("jId").readOnly = true;
+  document.getElementById("jNoBukti").value = first.No_Bukti || "";
+
+  document.getElementById("journalFormTitle").textContent = `Ubah Jurnal: ${first.ID_Jurnal}`;
+  document.getElementById("journalEditModeBadge").classList.remove("hidden");
+  document.getElementById("btnCancelEditJournal").classList.remove("hidden");
+
+  const tbody = document.getElementById("journalLinesBody");
+  tbody.innerHTML = "";
+  lines.forEach(l => {
+    addJournalLineRow({
+      kodeAkun: l.Kode_Akun,
+      kodePembantu: l.Kode_Pembantu,
+      keterangan: l.Keterangan,
+      debit: l.Debit,
+      kredit: l.Kredit,
+      isArusKas: String(l.Kategori_Arus_Kas || "").trim() !== ""
+    });
+  });
+
+  syncJournalFormLockState();
+  switchTab("jurnal");
+  showBanner(`Sedang mengubah jurnal ${first.ID_Jurnal}. Sesuaikan baris akun lalu klik "Simpan Perubahan Jurnal".`, "info");
+}
+
+function cancelEditJournal() {
+  resetJournalFormToNew();
+  showBanner("Perubahan jurnal dibatalkan.", "info");
+}
+
+function resetJournalFormToNew() {
+  EDITING_JOURNAL_ID = null;
+  document.getElementById("jId").readOnly = false;
+  document.getElementById("jNoBukti").value = "";
+  document.getElementById("journalFormTitle").textContent = "Entri Jurnal Umum (Double-Entry)";
+  document.getElementById("journalEditModeBadge").classList.add("hidden");
+  document.getElementById("btnCancelEditJournal").classList.add("hidden");
+
+  generateNextJournalId();
+  initDefaultJournalRows();
+  syncJournalFormLockState();
+}
+
+async function submitJournal() {
+  if (!isAdmin()) {
+    return alert("Akses ditolak: Anda login sebagai Viewer (Read-Only).");
+  }
+  const activeCompany = getActiveCompanyProfile();
+  if (!activeCompany || !activeCompany.url) return openConfigModal();
+
+  const tanggal = document.getElementById("jTanggal").value;
+  const idJurnal = document.getElementById("jId").value.trim();
   const noBukti = document.getElementById("jNoBukti").value.trim();
+
+  if (!tanggal || !idJurnal) return alert("Tanggal dan ID Jurnal wajib diisi.");
+
+  const periode = normalizePeriodKey(tanggal);
+  if (isPeriodClosed(periode)) {
+    return alert(`Transaksi ditolak: Periode ${periode} sudah ditutup (Closed).`);
+  }
 
   const lines = [];
   let totD = 0, totK = 0;
-  let invalidCode = null;
 
-  document.querySelectorAll("#journalLinesBody tr").forEach(tr => {
-    const rawKodeAkun = extractCode(tr.querySelector(".j-akun").value);
+  for (const tr of document.querySelectorAll("#journalLinesBody tr")) {
+    const rawAkun = tr.querySelector(".j-akun").value;
+    const rawPembantu = tr.querySelector(".j-pembantu").value;
+    const kodeAkun = extractCode(rawAkun);
+    const kodePembantu = extractCode(rawPembantu);
+    const keterangan = tr.querySelector(".j-ket").value.trim();
     const debit = Number(tr.querySelector(".j-debit").value) || 0;
     const kredit = Number(tr.querySelector(".j-kredit").value) || 0;
-    const isChecked = tr.querySelector(".j-cf-check").checked;
+    const isCfChecked = tr.querySelector(".j-aruskas-chk").checked;
 
-    if (rawKodeAkun && (debit > 0 || kredit > 0)) {
-      const matchedCoa = findCoaByCode(rawKodeAkun);
-      if (!matchedCoa) {
-        invalidCode = rawKodeAkun;
-        return;
-      }
-      totD += debit;
-      totK += kredit;
-      lines.push({
-        ID_Jurnal: idJurnal,
-        Tanggal: tanggal,
-        No_Bukti: noBukti,
-        Kode_Akun: matchedCoa.Kode_Akun,
-        Kode_Pembantu: extractCode(tr.querySelector(".j-pembantu").value),
-        Keterangan: tr.querySelector(".j-ket").value.trim(),
-        Debit: debit,
-        Kredit: kredit,
-        Kategori_Arus_Kas: isChecked ? "YA" : ""
-      });
+    if (!kodeAkun && debit === 0 && kredit === 0) continue;
+
+    const accObj = findCoaByCode(kodeAkun);
+    if (!accObj) {
+      return alert(`Kode akun "${rawAkun}" tidak ditemukan di Master COA. Pilih akun dari daftar autocomplete.`);
     }
-  });
 
-  if (invalidCode) return alert(`Kode akun "${invalidCode}" tidak ditemukan di COA.`);
-  if (lines.length < 2) return alert("Minimal isi 2 baris akun yang valid.");
+    const kategoriArusKas = isCfChecked ? (accObj.Pos_Arus_Kas || "Operasi") : "";
+    lines.push({
+      kodeAkun: accObj.Kode_Akun,
+      kodePembantu,
+      keterangan,
+      debit,
+      kredit,
+      kategoriArusKas
+    });
+    totD += debit;
+    totK += kredit;
+  }
+
+  if (lines.length < 2) return alert("Minimal harus ada 2 baris akun yang valid.");
   if (Math.abs(totD - totK) > 0.01) return alert("Total Debit dan Kredit harus seimbang!");
 
-  const isEdit = Boolean(EDITING_JOURNAL_ID);
+  const isEditing = Boolean(EDITING_JOURNAL_ID);
+  const actionName = isEditing ? "updateJournal" : "addJournal";
+
   const btn = document.getElementById("btnSubmitJournal");
   btn.disabled = true;
-  btn.textContent = isEdit ? "Memperbarui..." : "Menyimpan...";
+  btn.textContent = isEditing ? "Menyimpan perubahan..." : "Menyimpan...";
 
   try {
-    const payload = isEdit
-      ? { token: activeCompany.token, action: "updateJournal", idJurnal: EDITING_JOURNAL_ID, lines }
-      : { token: activeCompany.token, action: "addJournal", lines };
-
     const res = await fetch(activeCompany.url, {
       method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({
+        token: activeCompany.token,
+        action: actionName,
+        idJurnal,
+        tanggal,
+        noBukti,
+        lines
+      })
     });
     const json = await res.json();
     if (json.status !== "ok") throw new Error(json.message);
@@ -4024,7 +4023,7 @@ async function submitJournal() {
     showBanner(json.message, "success");
     resetJournalFormToNew();
     await fetchAllData();
-    if (isEdit) switchTab("daftarjurnal");
+    if (isEditing) switchTab("daftarjurnal");
   } catch (err) {
     alert("Gagal menyimpan jurnal: " + err.message);
   } finally {
@@ -4033,203 +4032,157 @@ async function submitJournal() {
   }
 }
 
-/* ==================== PERIOD CLOSING (JURNAL PENUTUP CLO-YYYYMM) ==================== */
-async function executeClosePeriod() {
+async function deleteJournalById(idJurnal) {
+  if (!isAdmin()) {
+    return alert("Akses ditolak: Anda login sebagai Viewer (Read-Only).");
+  }
   const activeCompany = getActiveCompanyProfile();
-  if (!activeCompany) return openConfigModal();
+  if (!activeCompany || !activeCompany.url) return openConfigModal();
+
+  const lines = DB.jurnal.filter(r => String(r.ID_Jurnal) === String(idJurnal));
+  if (!lines.length) return alert("Jurnal tidak ditemukan.");
+
+  const periode = normalizePeriodKey(lines[0].Tanggal);
+  if (isPeriodClosed(periode)) {
+    return alert(`Periode ${periode} sudah ditutup (Closed). Jurnal tidak dapat dihapus.`);
+  }
+
+  if (!confirm(`Yakin ingin menghapus seluruh baris transaksi pada jurnal "${idJurnal}" (${lines.length} baris)? Tindakan ini tidak dapat dibatalkan.`)) {
+    return;
+  }
+
+  showBanner(`Menghapus jurnal ${idJurnal}...`, "info");
+  try {
+    const res = await fetch(activeCompany.url, {
+      method: "POST",
+      body: JSON.stringify({
+        token: activeCompany.token,
+        action: "deleteJournal",
+        idJurnal
+      })
+    });
+    const json = await res.json();
+    if (json.status !== "ok") throw new Error(json.message);
+
+    if (EDITING_JOURNAL_ID === String(idJurnal)) {
+      resetJournalFormToNew();
+    }
+    showBanner(json.message, "success");
+    await fetchAllData();
+  } catch (err) {
+    alert("Gagal menghapus jurnal: " + err.message);
+    showBanner("Gagal menghapus jurnal: " + err.message, "error");
+  }
+}
+
+/* ==================== TUTUP BUKU PERIODE ==================== */
+async function executeClosePeriod() {
+  if (!isAdmin()) {
+    return alert("Akses ditolak: Hanya Administrator yang dapat melakukan tutup buku periode.");
+  }
+  const activeCompany = getActiveCompanyProfile();
+  if (!activeCompany || !activeCompany.url) return openConfigModal();
 
   const periode = CALC.periode;
-  const [y, m] = periode.split("-").map(Number);
-  const isDecember = m === 12;
-
-  const reAccount = DB.coa.find(c => c.Kategori === "Ekuitas" && c.Nama_Akun.toLowerCase().includes("ditahan"))
-                 || DB.coa.filter(c => c.Kategori === "Ekuitas").slice(-1)[0];
-
-  if (!reAccount) {
-    return alert("Akun Ekuitas / Laba Ditahan tidak ditemukan di COA. Tambahkan akun Laba Ditahan terlebih dahulu.");
+  if (isPeriodClosed(periode)) {
+    return alert(`Periode ${periode} sudah berstatus Closed.`);
   }
 
-  const closingId = `CLO-${y}${String(m).padStart(2, "0")}`;
-  const alreadyHasClosing = DB.jurnal.some(r => String(r.ID_Jurnal) === closingId);
+  const isDecember = periode.endsWith("-12");
+  let retainedCode = "";
+  let confirmMsg = `Anda yakin ingin melakukan TUTUP BUKU BULANAN untuk periode ${periode}?
 
-  const confirmMsg = isDecember
-    ? `Tutup Buku Akhir Tahun (${periode}) — ${activeCompany.name}:\n` +
-      `• Sistem akan membuat Jurnal Penutup (${closingId}) untuk menutup seluruh saldo Pendapatan, HPP, dan Beban tahun ${y} ke akun "${reAccount.Kode_Akun} - ${reAccount.Nama_Akun}".\n` +
-      `• Periode ${periode} akan dikunci (Closed).\n\nLanjutkan?`
-    : `Tutup Buku Bulanan (${periode}) — ${activeCompany.name}:\n` +
-      `• Sistem akan mengunci periode ${periode} (Closed) agar jurnal tidak berubah.\n` +
-      `• Saldo akhir otomatis diteruskan ke bulan berikutnya tanpa membuat jurnal penutup (agar akumulasi Laba Rugi tahun ${y} tetap utuh).\n\nLanjutkan?`;
+Periode ${periode} akan dikunci (Closed) sehingga jurnal tidak dapat ditambah/diubah/dihapus lagi, dan saldo akhir akan diteruskan sebagai saldo awal bulan berikutnya.`;
+
+  if (isDecember) {
+    const reAcc = DB.coa.find(c => String(c.Nama_Akun).toLowerCase().includes("laba ditahan") || String(c.Nama_Akun).toLowerCase().includes("retained"));
+    retainedCode = prompt("Tutup Buku Akhir Tahun (Desember): Masukkan Kode Akun Laba Ditahan:", reAcc ? reAcc.Kode_Akun : "3-2000");
+    if (!retainedCode) return;
+    confirmMsg = `Anda yakin ingin melakukan TUTUP BUKU AKHIR TAHUN (${periode})?
+
+Sistem akan membuat Jurnal Penutup ke akun ${retainedCode} dan mengunci periode ${periode}.`;
+  }
 
   if (!confirm(confirmMsg)) return;
-
-  const closingLines = [];
-  if (isDecember && !alreadyHasClosing) {
-    const yearPrefix = String(y);
-    const lastDay = new Date(y, m, 0).getDate();
-    const closingDate = `${periode}-${String(lastDay).padStart(2, "0")}`;
-
-    let totalPendapatanNet = 0;
-    let totalBebanHppNet = 0;
-
-    DB.coa.forEach(acc => {
-      const cat = String(acc.Kategori || "");
-      if (!["Pendapatan", "HPP", "Beban"].includes(cat)) return;
-
-      const code = normalizeCode(acc.Kode_Akun);
-      const saYear = DB.saldoAwal.filter(r => normalizePeriodKey(r.Periode).startsWith(yearPrefix) && normalizeCode(r.Kode_Akun) === code);
-      const jYear = DB.jurnal.filter(r => String(r.Tanggal).startsWith(yearPrefix) && normalizeCode(r.Kode_Akun) === code && !String(r.ID_Jurnal).startsWith("CLO-"));
-
-      const totD = sumBy(saYear, "Debit") + sumBy(jYear, "Debit");
-      const totK = sumBy(saYear, "Kredit") + sumBy(jYear, "Kredit");
-      const net = totD - totK;
-
-      if (Math.abs(net) < 0.01) return;
-
-      if (net < 0) {
-        const amt = Math.abs(net);
-        totalPendapatanNet += amt;
-        closingLines.push({
-          ID_Jurnal: closingId,
-          Tanggal: closingDate,
-          No_Bukti: `CLOSING-${y}`,
-          Kode_Akun: code,
-          Kode_Pembantu: "",
-          Keterangan: `Jurnal Penutup ${periode} — ${acc.Nama_Akun}`,
-          Debit: amt,
-          Kredit: 0,
-          Kategori_Arus_Kas: ""
-        });
-      } else {
-        totalBebanHppNet += net;
-        closingLines.push({
-          ID_Jurnal: closingId,
-          Tanggal: closingDate,
-          No_Bukti: `CLOSING-${y}`,
-          Kode_Akun: code,
-          Kode_Pembantu: "",
-          Keterangan: `Jurnal Penutup ${periode} — ${acc.Nama_Akun}`,
-          Debit: 0,
-          Kredit: net,
-          Kategori_Arus_Kas: ""
-        });
-      }
-    });
-
-    const netIncomeYear = totalPendapatanNet - totalBebanHppNet;
-    if (Math.abs(netIncomeYear) >= 0.01) {
-      closingLines.push({
-        ID_Jurnal: closingId,
-        Tanggal: closingDate,
-        No_Bukti: `CLOSING-${y}`,
-        Kode_Akun: normalizeCode(reAccount.Kode_Akun),
-        Kode_Pembantu: "",
-        Keterangan: netIncomeYear >= 0
-          ? `Pemindahan Laba Bersih Tahun ${y} ke Laba Ditahan`
-          : `Pemindahan Rugi Bersih Tahun ${y} ke Laba Ditahan`,
-        Debit: netIncomeYear < 0 ? Math.abs(netIncomeYear) : 0,
-        Kredit: netIncomeYear > 0 ? netIncomeYear : 0,
-        Kategori_Arus_Kas: ""
-      });
-    }
-  }
 
   const btn = document.getElementById("btnClosePeriod");
   btn.disabled = true;
   btn.textContent = "Memproses Tutup Buku...";
 
   try {
-    if (closingLines.length >= 2) {
-      const resJurnal = await fetch(activeCompany.url, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ token: activeCompany.token, action: "addJournal", lines: closingLines })
-      });
-      const jsonJurnal = await resJurnal.json();
-      if (jsonJurnal.status !== "ok") throw new Error(jsonJurnal.message);
-    }
-
-    const resClose = await fetch(activeCompany.url, {
+    const res = await fetch(activeCompany.url, {
       method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
         token: activeCompany.token,
         action: "closePeriod",
         periode,
-        labaDitahanKode: reAccount.Kode_Akun,
-        labaBersih: CALC.labaBersih,
-        nextBalances: []
+        retainedEarningsCode: retainedCode.trim()
       })
     });
-    const jsonClose = await resClose.json();
-    if (jsonClose.status !== "ok") throw new Error(jsonClose.message);
+    const json = await res.json();
+    if (json.status !== "ok") throw new Error(json.message);
 
-    showBanner(
-      closingLines.length >= 2
-        ? `Periode ${periode} berhasil ditutup & Jurnal Penutup ${closingId} berhasil dicatat.`
-        : `Periode ${periode} berhasil dikunci (Closed).`,
-      "success"
-    );
+    closeClosePeriodModal();
+    showBanner(json.message, "success");
     await fetchAllData();
   } catch (err) {
-    alert("Gagal tutup buku: " + err.message);
+    alert("Gagal Tutup Buku: " + err.message);
   } finally {
     btn.disabled = false;
-    recalculateAll();
   }
 }
 
-/* ==================== UTILITIES ==================== */
+/* ==================== HELPERS ==================== */
 function normalizeCode(val) {
-  return String(val === null || val === undefined ? "" : val).trim();
+  return String(val ?? "").replace(/[​-‍﻿]/g, "").trim();
 }
 
-function findCoaByCode(rawCode) {
-  const target = normalizeCode(rawCode);
+function findCoaByCode(code) {
+  const target = normalizeCode(code);
   if (!target) return null;
   let found = DB.coa.find(c => normalizeCode(c.Kode_Akun) === target);
   if (found) return found;
-  if (/^\d+$/.test(target)) {
-    const targetNum = String(Number(target));
-    found = DB.coa.find(c => /^\d+$/.test(normalizeCode(c.Kode_Akun)) && String(Number(c.Kode_Akun)) === targetNum);
+
+  const stripDigits = target.replace(/[^a-zA-Z0-9]/g, "");
+  if (stripDigits) {
+    found = DB.coa.find(c => normalizeCode(c.Kode_Akun).replace(/[^a-zA-Z0-9]/g, "") === stripDigits);
   }
   return found || null;
 }
 
 function drillDownAccount(kodeAkun) {
   const acc = findCoaByCode(kodeAkun);
-  document.getElementById("glAccountInput").value = acc ? `${acc.Kode_Akun} — ${acc.Nama_Akun}` : normalizeCode(kodeAkun);
+  const targetCode = acc ? acc.Kode_Akun : normalizeCode(kodeAkun);
+  document.getElementById("glAccountInput").value = acc ? `${acc.Kode_Akun} — ${acc.Nama_Akun}` : targetCode;
   switchTab("bukubesar");
   renderGeneralLedger();
 }
 
-function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
 function sumBy(arr, key) {
-  return arr.reduce((sum, item) => sum + (Number(item[key]) || 0), 0);
+  return arr.reduce((s, item) => s + (Number(item[key]) || 0), 0);
 }
 
 function formatNum(n) {
-  return new Intl.NumberFormat("id-ID", { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(Number(n) || 0);
+  return new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0));
 }
 
 function formatRp(n) {
-  const val = Number(n) || 0;
-  return val < 0 ? `(Rp ${formatNum(Math.abs(val))})` : `Rp ${formatNum(val)}`;
+  return "Rp " + formatNum(n);
 }
 
 function formatPct(diff, base) {
-  const b = Number(base) || 0;
-  if (b === 0) return diff === 0 ? "0,0%" : "Baru";
-  const pct = (diff / Math.abs(b)) * 100;
+  if (!base || Math.abs(base) < 0.01) return "-";
+  const pct = (diff / Math.abs(base)) * 100;
   const sign = pct > 0 ? "+" : "";
-  return `${sign}${pct.toFixed(1).replace(".", ",")}%`;
+  return `${sign}${pct.toFixed(1)}%`;
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 </script>
 </body>
