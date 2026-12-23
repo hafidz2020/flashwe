@@ -1951,7 +1951,7 @@ function renderBalanceSheet() {
     const totAset = totAsetLancar + totAsetTetap;
 
     const totLiabilitas = liabilitas.reduce((s, w) => s + (w.bsK - w.bsD), 0);
-    const totEkuitas = ekuitas.reduce((s, w) => s + (w.bsK - w.bsD), 0) + CALC.labaBersih;
+    const totEkuitas = ekuitas.reduce((s, w) => s + (w.bsK - w.bsD), 0) + lbC;
 
     const listItems = (items, isDebitNormal) => items.map(i => {
       const val = isDebitNormal ? (i.bsD - i.bsK) : (i.bsK - i.bsD);
