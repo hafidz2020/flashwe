@@ -17,7 +17,7 @@
         <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-slate-900">VAI</div>
         <div>
           <h1 class="text-base sm:text-lg font-bold leading-tight">HARLA Dashboard</h1>
-          <p class="text-xs text-slate-400">PT Vendor Anak Indonesia • Project, RAB & Cash Monitoring</p>
+          <p class="text-xs text-slate-400">PT Vendor Anak Indonesia • Sharing VAI 51% : RH 49%</p>
         </div>
       </div>
 
@@ -55,17 +55,17 @@
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500 uppercase">Total Nilai Proyek (Final)</p>
           <p id="kpiFinalValue" class="text-xl font-bold text-slate-900 mt-1">Rp 0</p>
-          <p id="kpiProjectCount" class="text-xs text-slate-500 mt-2">0 Proyek tercatat</p>
+          <p id="kpiEstNetProfit" class="text-xs text-blue-600 mt-2">Est. Net Profit: Rp 0</p>
         </div>
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-medium text-slate-500 uppercase">Actual Cash In vs COGS Out</p>
+          <p class="text-xs font-medium text-slate-500 uppercase">Actual Cash In vs Total Out</p>
           <p id="kpiCashIn" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</p>
-          <p id="kpiCogsOut" class="text-xs text-slate-500 mt-2">COGS Out: Rp 0</p>
+          <p id="kpiCogsOpexOut" class="text-xs text-slate-500 mt-2">COGS + OPEX Out: Rp 0</p>
         </div>
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500 uppercase">Actual Net Profit</p>
           <p id="kpiNetProfit" class="text-xl font-bold text-slate-900 mt-1">Rp 0</p>
-          <p id="kpiSharingSplit" class="text-xs text-slate-500 mt-2">RH: Rp 0 | VAI: Rp 0</p>
+          <p id="kpiSharingSplit" class="text-xs text-slate-500 mt-2">VAI (51%): Rp 0 | RH (49%): Rp 0</p>
         </div>
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500 uppercase">Outstanding Invoice</p>
@@ -76,18 +76,18 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-          <h2 class="text-sm font-bold text-slate-800 mb-4">Nilai Proyek vs Cash In & COGS Out per OL</h2>
+          <h2 class="text-sm font-bold text-slate-800 mb-4">Nilai Proyek vs Cash In & Total Cash Out per OL</h2>
           <div class="h-72"><canvas id="projectChart"></canvas></div>
         </div>
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
-          <h2 class="text-sm font-bold text-slate-800">Ringkasan Profit Sharing</h2>
-          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <div class="flex justify-between text-xs text-slate-500"><span>RH Sharing</span><span>55%</span></div>
-            <p id="cardRhSharing" class="text-lg font-bold text-blue-700 mt-1">Rp 0</p>
+          <h2 class="text-sm font-bold text-slate-800">Ringkasan Profit Sharing (Actual)</h2>
+          <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+            <div class="flex justify-between text-xs text-emerald-700 font-medium"><span>PT VAI Sharing</span><span>51%</span></div>
+            <p id="cardVaiSharing" class="text-lg font-bold text-emerald-800 mt-1">Rp 0</p>
           </div>
-          <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <div class="flex justify-between text-xs text-slate-500"><span>VAI Sharing</span><span>45%</span></div>
-            <p id="cardVaiSharing" class="text-lg font-bold text-emerald-700 mt-1">Rp 0</p>
+          <div class="p-3 rounded-lg bg-blue-50 border border-blue-200">
+            <div class="flex justify-between text-xs text-blue-700 font-medium"><span>RH Capital Sharing</span><span>49%</span></div>
+            <p id="cardRhSharing" class="text-lg font-bold text-blue-800 mt-1">Rp 0</p>
           </div>
           <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
             <div class="flex justify-between text-xs text-slate-500"><span>Invoice Terbayar</span><span id="cardPaidPct">0%</span></div>
@@ -121,13 +121,14 @@
                 <th class="px-3 py-3 text-left">Customer & SOW</th>
                 <th class="px-3 py-3 text-right">Final Value</th>
                 <th class="px-3 py-3 text-right">Final COGS</th>
+                <th class="px-3 py-3 text-right">Est. Biaya Lain</th>
                 <th class="px-3 py-3 text-right">Est. Net Profit</th>
                 <th class="px-3 py-3 text-right">Actual Cash In</th>
-                <th class="px-3 py-3 text-right">Actual COGS Out</th>
-                <th class="px-3 py-3 text-right">Actual OPEX Out</th>
+                <th class="px-3 py-3 text-right">Actual COGS</th>
+                <th class="px-3 py-3 text-right">Actual Biaya Lain</th>
                 <th class="px-3 py-3 text-right">Actual Net Profit</th>
-                <th class="px-3 py-3 text-right">RH (55%)</th>
-                <th class="px-3 py-3 text-right">VAI (45%)</th>
+                <th class="px-3 py-3 text-right text-emerald-700">VAI (51%)</th>
+                <th class="px-3 py-3 text-right text-blue-700">RH (49%)</th>
               </tr>
             </thead>
             <tbody id="projectTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
@@ -140,37 +141,53 @@
     <!-- VIEW 3: DETAIL PROYEK (RAB & CASH IN/OUT)  -->
     <!-- ========================================== -->
     <section id="view-projectDetail" class="hidden space-y-5">
-      <!-- Header Proyek Terpilih -->
-      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-2">
+      <!-- Header Proyek -->
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
             <button onclick="switchMainTab('projects')" class="text-xs text-blue-600 hover:underline font-medium">← Kembali ke Daftar Proyek</button>
+            <h2 id="detTitle" class="text-lg font-bold text-slate-900 mt-1">OL Number</h2>
+            <p id="detSubtitle" class="text-xs text-slate-500">Customer • SOW • Area • WO Date</p>
           </div>
-          <h2 id="detTitle" class="text-lg font-bold text-slate-900 mt-1">OL Number</h2>
-          <p id="detSubtitle" class="text-xs text-slate-500">Customer • SOW • Area • WO Date</p>
+          <button onclick="openEstParamsModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium px-3.5 py-2 rounded-lg">
+            Atur Estimasi Biaya (CoF / Marketing / Saving)
+          </button>
         </div>
 
-        <!-- Ringkasan Live Proyek Ini (Sama seperti blok SUMMARY PROJECT di RH2025001) -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
-          <div class="p-2.5 rounded-lg bg-slate-50 border">
-            <span class="text-slate-500 block">RAB Revenue</span>
-            <strong id="detSumRev" class="text-slate-900 text-sm">Rp 0</strong>
+        <!-- Ringkasan Estimasi vs Realisasi (Actual) per Proyek -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <!-- Blok Estimasi -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-1.5">
+              <span class="font-bold text-slate-700 uppercase">Proyeksi / Estimasi (RAB)</span>
+              <span id="detEstProfitPct" class="font-bold text-blue-700">Net Margin: 0%</span>
+            </div>
+            <div class="grid grid-cols-2 gap-y-1.5">
+              <span class="text-slate-500">RAB Pendapatan:</span><span id="detEstRev" class="text-right font-semibold">Rp 0</span>
+              <span class="text-slate-500">RAB COGS:</span><span id="detEstCogs" class="text-right font-semibold">Rp 0</span>
+              <span class="text-slate-500">Marketing Fee (10%):</span><span id="detEstMkt" class="text-right">Rp 0</span>
+              <span class="text-slate-500">Saving Mitra (3,5%):</span><span id="detEstSav" class="text-right">Rp 0</span>
+              <span class="text-slate-500">Cost of Fund (1,5%/bln):</span><span id="detEstCof" class="text-right">Rp 0</span>
+              <span class="text-slate-700 font-bold border-t pt-1">Estimasi Net Profit:</span><span id="detEstNet" class="text-right font-bold text-blue-700 border-t pt-1">Rp 0</span>
+              <span class="text-emerald-700">Est. VAI (51%) / RH (49%):</span><span id="detEstShare" class="text-right font-medium text-emerald-700">Rp 0 / Rp 0</span>
+            </div>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-50 border">
-            <span class="text-slate-500 block">RAB COGS</span>
-            <strong id="detSumCogs" class="text-slate-900 text-sm">Rp 0</strong>
-          </div>
-          <div class="p-2.5 rounded-lg bg-blue-50 border border-blue-100">
-            <span class="text-blue-600 block">Est. GPM (%)</span>
-            <strong id="detSumGpm" class="text-blue-800 text-sm">Rp 0 (0%)</strong>
-          </div>
-          <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-100">
-            <span class="text-emerald-600 block">Total Cash-In</span>
-            <strong id="detSumCashIn" class="text-emerald-800 text-sm">Rp 0</strong>
-          </div>
-          <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-100">
-            <span class="text-amber-700 block">Total Cash-Out</span>
-            <strong id="detSumCashOut" class="text-amber-900 text-sm">Rp 0</strong>
+
+          <!-- Blok Realisasi / Actual -->
+          <div class="p-4 rounded-xl bg-emerald-50/40 border border-emerald-200 space-y-2">
+            <div class="flex justify-between items-center border-b border-emerald-200 pb-1.5">
+              <span class="font-bold text-emerald-900 uppercase">Realisasi / Actual (Cash Basis)</span>
+              <span id="detActProfitPct" class="font-bold text-emerald-700">Cash Margin: 0%</span>
+            </div>
+            <div class="grid grid-cols-2 gap-y-1.5">
+              <span class="text-slate-600">Actual Cash-In:</span><span id="detActCashIn" class="text-right font-semibold text-emerald-700">Rp 0</span>
+              <span class="text-slate-600">Actual COGS Out:</span><span id="detActCogs" class="text-right font-semibold text-amber-700">Rp 0</span>
+              <span class="text-slate-600">Actual Marketing Fee:</span><span id="detActMkt" class="text-right">Rp 0</span>
+              <span class="text-slate-600">Actual Saving Mitra:</span><span id="detActSav" class="text-right">Rp 0</span>
+              <span class="text-slate-600">Actual CoF & OPEX Lain:</span><span id="detActCofOpex" class="text-right">Rp 0</span>
+              <span class="text-slate-800 font-bold border-t border-emerald-200 pt-1">Actual Net Profit:</span><span id="detActNet" class="text-right font-bold border-t border-emerald-200 pt-1">Rp 0</span>
+              <span class="text-emerald-800 font-semibold">Actual VAI (51%) / RH (49%):</span><span id="detActShare" class="text-right font-bold text-emerald-800">Rp 0 / Rp 0</span>
+            </div>
           </div>
         </div>
       </div>
@@ -181,7 +198,7 @@
           <button onclick="switchDetailSubTab('rabRevenue')" id="subtab-rabRevenue" class="subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">RAB Pendapatan</button>
           <button onclick="switchDetailSubTab('rabCogs')" id="subtab-rabCogs" class="subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">RAB COGS</button>
           <button onclick="switchDetailSubTab('cashIn')" id="subtab-cashIn" class="subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cash-In Monitoring</button>
-          <button onclick="switchDetailSubTab('cashOut')" id="subtab-cashOut" class="subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cash-Out Monitoring (COGS & OPEX)</button>
+          <button onclick="switchDetailSubTab('cashOut')" id="subtab-cashOut" class="subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cash-Out (COGS, CoF, Marketing, Saving)</button>
         </div>
 
         <button onclick="openDetailFormModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm">
@@ -189,7 +206,7 @@
         </button>
       </div>
 
-      <!-- Tabel Dinamis Sub-Tab Detail Proyek -->
+      <!-- Tabel Dinamis Sub-Tab -->
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="min-w-full divide-y divide-slate-200 text-xs">
@@ -251,7 +268,36 @@
     </div>
   </div>
 
-  <!-- MODAL: TAMBAH / EDIT ITEM DETAIL (RAB REV, RAB COGS, CASH-IN, CASH-OUT) -->
+  <!-- MODAL: ATUR ESTIMASI BIAYA LAIN (CoF, Marketing 10%, Saving Mitra 3.5%) -->
+  <div id="estParamsModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-base font-bold text-slate-900">Estimasi Komponen Biaya Proyek</h3>
+      <form id="estParamsForm" onsubmit="submitEstParams(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Marketing Fee (Default 10% RAB)</label>
+          <input type="number" name="estMarketingFee" id="inpEstMkt" required class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Saving Mitra (Default 3,5% RAB)</label>
+          <input type="number" name="estSavingMitra" id="inpEstSav" required class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Estimasi Cost of Fund (Rp)</label>
+          <input type="number" name="estCostOfFund" id="inpEstCof" required class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Estimasi OPEX Lainnya (Rp)</label>
+          <input type="number" name="estOpexLainnya" id="inpEstOpexLain" value="0" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeModal('estParamsModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+          <button type="submit" id="btnSaveEstParams" class="px-4 py-2 bg-slate-900 text-white font-medium rounded-lg">Simpan Estimasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH / EDIT ITEM DETAIL -->
   <div id="detailItemModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl">
       <h3 id="detailModalTitle" class="text-base font-bold text-slate-900">Tambah / Edit Item</h3>
@@ -269,7 +315,7 @@
   <!-- MODAL: TAMBAH PROYEK -->
   <div id="projectModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-xl max-w-xl w-full p-6 space-y-4 shadow-xl">
-      <h3 class="text-base font-bold text-slate-900">Tambah Proyek Baru ke Project Monitoring</h3>
+      <h3 class="text-base font-bold text-slate-900">Tambah Proyek Baru (Otomatis Hitung Marketing 10% & Saving 3.5%)</h3>
       <form id="projectForm" onsubmit="submitProject(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">VAI OL Number *</label>
@@ -298,6 +344,14 @@
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Estimasi COGS Awal</label>
           <input type="number" name="sphCogs" value="0" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Estimasi Durasi CoF (Bulan @ 1,5%)</label>
+          <input type="number" step="any" name="cofMonths" value="0" placeholder="Misal: 3" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Estimasi OPEX Lainnya (Rp)</label>
+          <input type="number" name="opexProject" value="0" class="w-full px-3 py-2 border rounded-lg" />
         </div>
         <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t">
           <button type="button" onclick="closeModal('projectModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
@@ -425,7 +479,11 @@
         renderChart();
         renderProjectTable();
         renderInvoiceTable();
-        showBanner('Data HARLA Dashboard tersinkronisasi.', 'info');
+
+        if (currentProject) {
+          currentProject = (appState.projects || []).find(p => p.olNumber === currentProject.olNumber) || currentProject;
+          updateDetailSummaryCards();
+        }
       } catch (err) {
         showBanner('Gagal memuat data: ' + err.message, 'error');
       }
@@ -434,19 +492,19 @@
     function renderSummary() {
       const s = appState.summary || {};
       document.getElementById('kpiFinalValue').textContent = formatIDR(s.totalFinalValue);
-      document.getElementById('kpiProjectCount').textContent = `${s.totalProjects || 0} Proyek tercatat`;
+      document.getElementById('kpiEstNetProfit').textContent = `Est. Net Profit: ${formatIDR(s.totalEstNetProfit)}`;
       document.getElementById('kpiCashIn').textContent = formatIDR(s.totalCashIn);
-      document.getElementById('kpiCogsOut').textContent = `COGS Out: ${formatIDR(s.totalCogsOut)}`;
+      document.getElementById('kpiCogsOpexOut').textContent = `COGS + Biaya Lain Out: ${formatIDR((s.totalCogsOut || 0) + (s.totalActualOpex || 0))}`;
 
       const netEl = document.getElementById('kpiNetProfit');
       netEl.textContent = formatIDR(s.totalActualNetProfit);
       netEl.className = 'text-xl font-bold mt-1 ' + ((s.totalActualNetProfit || 0) < 0 ? 'text-red-600' : 'text-emerald-600');
-      document.getElementById('kpiSharingSplit').textContent = `RH: ${formatIDR(s.totalRhSharing)} | VAI: ${formatIDR(s.totalVaiSharing)}`;
+      document.getElementById('kpiSharingSplit').textContent = `VAI (51%): ${formatIDR(s.totalVaiSharing)} | RH (49%): ${formatIDR(s.totalRhSharing)}`;
 
       document.getElementById('kpiOutstandingInv').textContent = formatIDR(s.totalOutstandingInvoice);
       document.getElementById('kpiTotalInv').textContent = `Total Tagihan: ${formatIDR(s.totalInvoiceAmount)}`;
-      document.getElementById('cardRhSharing').textContent = formatIDR(s.totalRhSharing);
       document.getElementById('cardVaiSharing').textContent = formatIDR(s.totalVaiSharing);
+      document.getElementById('cardRhSharing').textContent = formatIDR(s.totalRhSharing);
       document.getElementById('cardPaidInv').textContent = formatIDR(s.totalPaidInvoice);
       document.getElementById('cardPaidPct').textContent = s.totalInvoiceAmount > 0 ? ((s.totalPaidInvoice / s.totalInvoiceAmount) * 100).toFixed(1) + '%' : '0%';
     }
@@ -462,7 +520,7 @@
           datasets: [
             { label: 'Final Value (Juta)', data: top.map(p => p.finalValue / 1e6), backgroundColor: '#1e293b' },
             { label: 'Cash In (Juta)', data: top.map(p => p.actualCashIn / 1e6), backgroundColor: '#10b981' },
-            { label: 'COGS Out (Juta)', data: top.map(p => p.actualCogsOut / 1e6), backgroundColor: '#f59e0b' }
+            { label: 'Total Cash Out (Juta)', data: top.map(p => (p.actualCogsOut + p.actualOpexOut) / 1e6), backgroundColor: '#f59e0b' }
           ]
         },
         options: { responsive: true, maintainAspectRatio: false }
@@ -490,23 +548,24 @@
           <td class="px-3 py-2.5 font-bold text-slate-900 whitespace-nowrap">${p.olNumber}</td>
           <td class="px-3 py-2.5">
             <div class="font-semibold text-slate-800">${p.customer}</div>
-            <div class="text-slate-500">${p.sow} ${p.area ? '(' + p.area + ')' : ''}</div>
+            <div class="text-slate-500">${p.sow}</div>
           </td>
           <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatIDR(p.finalValue)}</td>
           <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatIDR(p.finalCogs)}</td>
+          <td class="px-3 py-2.5 text-right text-slate-600 whitespace-nowrap" title="Mkt: ${formatIDR(p.estMarketing)} | Saving: ${formatIDR(p.estSavingMitra)} | CoF: ${formatIDR(p.estCostOfFund)}">${formatIDR(p.estOpexTotal)}</td>
           <td class="px-3 py-2.5 text-right font-medium text-blue-700 whitespace-nowrap">${formatIDR(p.netProfitEst)}</td>
           <td class="px-3 py-2.5 text-right text-emerald-700 whitespace-nowrap">${formatIDR(p.actualCashIn)}</td>
           <td class="px-3 py-2.5 text-right text-amber-700 whitespace-nowrap">${formatIDR(p.actualCogsOut)}</td>
-          <td class="px-3 py-2.5 text-right text-slate-600 whitespace-nowrap">${formatIDR(p.actualOpexOut)}</td>
+          <td class="px-3 py-2.5 text-right text-purple-700 whitespace-nowrap" title="Mkt: ${formatIDR(p.actualMarketing)} | Saving: ${formatIDR(p.actualSavingMitra)} | CoF: ${formatIDR(p.actualCof)}">${formatIDR(p.actualOpexOut)}</td>
           <td class="px-3 py-2.5 text-right font-bold ${p.actualNetProfit < 0 ? 'text-red-600' : 'text-emerald-700'} whitespace-nowrap">${formatIDR(p.actualNetProfit)}</td>
-          <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatIDR(p.rhSharing)}</td>
-          <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatIDR(p.vaiSharing)}</td>
+          <td class="px-3 py-2.5 text-right font-semibold text-emerald-800 whitespace-nowrap">${formatIDR(p.vaiSharing)}</td>
+          <td class="px-3 py-2.5 text-right font-semibold text-blue-800 whitespace-nowrap">${formatIDR(p.rhSharing)}</td>
         </tr>
       `).join('');
     }
 
     // ==========================================
-    // MODUL DETAIL PROYEK (RAB, CASH-IN, CASH-OUT)
+    // MODUL DETAIL PROYEK (ESTIMASI VS ACTUAL)
     // ==========================================
 
     async function openProjectDetail(olNumber) {
@@ -518,6 +577,7 @@
       document.getElementById('detSubtitle').textContent = `${currentProject.customer} • ${currentProject.sow} • ${currentProject.area || '-'} • WO: ${currentProject.woDate}`;
 
       switchMainTab('projectDetail');
+      updateDetailSummaryCards();
       await loadProjectDetailData(olNumber);
     }
 
@@ -544,18 +604,88 @@
     }
 
     function updateDetailSummaryCards() {
-      const rev = currentDetailData.rabRevenue.reduce((s, r) => s + r.subtotal, 0);
-      const cogs = currentDetailData.rabCogs.reduce((s, r) => s + r.subtotal, 0);
-      const gpm = rev - cogs;
-      const pctGpm = rev > 0 ? ((gpm / rev) * 100).toFixed(2) + '%' : '0%';
-      const cashIn = currentDetailData.cashIn.reduce((s, r) => s + r.nilaiCashIn, 0);
-      const cashOut = currentDetailData.cashOut.reduce((s, r) => s + r.nilaiCashOut, 0);
+      if (!currentProject) return;
+      const p = currentProject;
 
-      document.getElementById('detSumRev').textContent = formatIDR(rev);
-      document.getElementById('detSumCogs').textContent = formatIDR(cogs);
-      document.getElementById('detSumGpm').textContent = `${formatIDR(gpm)} (${pctGpm})`;
-      document.getElementById('detSumCashIn').textContent = formatIDR(cashIn);
-      document.getElementById('detSumCashOut').textContent = formatIDR(cashOut);
+      // Sisi Estimasi
+      const estRev = currentDetailData.rabRevenue.length > 0
+        ? currentDetailData.rabRevenue.reduce((s, r) => s + r.subtotal, 0)
+        : p.finalValue;
+      const estCogs = currentDetailData.rabCogs.length > 0
+        ? currentDetailData.rabCogs.reduce((s, r) => s + r.subtotal, 0)
+        : p.finalCogs;
+      const estMkt = p.estMarketing || Math.round(estRev * 0.10);
+      const estSav = p.estSavingMitra || Math.round(estRev * 0.035);
+      const estCof = p.estCostOfFund || 0;
+      const estNet = estRev - estCogs - (estMkt + estSav + estCof);
+      const estPct = estRev > 0 ? ((estNet / estRev) * 100).toFixed(2) + '%' : '0%';
+
+      document.getElementById('detEstProfitPct').textContent = `Est. Margin: ${estPct}`;
+      document.getElementById('detEstRev').textContent = formatIDR(estRev);
+      document.getElementById('detEstCogs').textContent = formatIDR(estCogs);
+      document.getElementById('detEstMkt').textContent = formatIDR(estMkt);
+      document.getElementById('detEstSav').textContent = formatIDR(estSav);
+      document.getElementById('detEstCof').textContent = formatIDR(estCof);
+      document.getElementById('detEstNet').textContent = formatIDR(estNet);
+      document.getElementById('detEstShare').textContent = `${formatIDR(estNet * 0.51)} / ${formatIDR(estNet * 0.49)}`;
+
+      // Sisi Actual / Realisasi
+      const actCashIn = currentDetailData.cashIn.length > 0
+        ? currentDetailData.cashIn.reduce((s, r) => s + r.nilaiCashIn, 0)
+        : p.actualCashIn;
+      const actCogs = currentDetailData.cashOut.filter(r => r.kategori === 'COGS').reduce((s, r) => s + r.nilaiCashOut, 0) || p.actualCogsOut;
+      const actMkt = currentDetailData.cashOut.filter(r => r.kategori === 'MARKETING').reduce((s, r) => s + r.nilaiCashOut, 0) || p.actualMarketing;
+      const actSav = currentDetailData.cashOut.filter(r => r.kategori === 'SAVING_MITRA').reduce((s, r) => s + r.nilaiCashOut, 0) || p.actualSavingMitra;
+      const actCof = currentDetailData.cashOut.filter(r => r.kategori === 'COF').reduce((s, r) => s + r.nilaiCashOut, 0) || p.actualCof;
+      const actOpexOther = currentDetailData.cashOut.filter(r => r.kategori === 'OPEX_LAINNYA' || r.kategori === 'OPEX').reduce((s, r) => s + r.nilaiCashOut, 0) || p.actualOpexLain;
+      const actNet = actCashIn - actCogs - (actMkt + actSav + actCof + actOpexOther);
+      const actPct = actCashIn > 0 ? ((actNet / actCashIn) * 100).toFixed(2) + '%' : '0%';
+
+      document.getElementById('detActProfitPct').textContent = `Actual Margin: ${actPct}`;
+      document.getElementById('detActCashIn').textContent = formatIDR(actCashIn);
+      document.getElementById('detActCogs').textContent = formatIDR(actCogs);
+      document.getElementById('detActMkt').textContent = formatIDR(actMkt);
+      document.getElementById('detActSav').textContent = formatIDR(actSav);
+      document.getElementById('detActCofOpex').textContent = formatIDR(actCof + actOpexOther);
+      document.getElementById('detActNet').textContent = formatIDR(actNet);
+      document.getElementById('detActShare').textContent = `${formatIDR(actNet * 0.51)} / ${formatIDR(actNet * 0.49)}`;
+    }
+
+    function openEstParamsModal() {
+      if (!currentProject) return;
+      document.getElementById('inpEstMkt').value = currentProject.estMarketing || Math.round(currentProject.finalValue * 0.10);
+      document.getElementById('inpEstSav').value = currentProject.estSavingMitra || Math.round(currentProject.finalValue * 0.035);
+      document.getElementById('inpEstCof').value = currentProject.estCostOfFund || 0;
+      const sisaOpex = Math.max(0, (currentProject.estOpexTotal || 0) - (currentProject.estMarketing || 0) - (currentProject.estSavingMitra || 0) - (currentProject.estCostOfFund || 0));
+      document.getElementById('inpEstOpexLain').value = sisaOpex;
+      openModal('estParamsModal');
+    }
+
+    async function submitEstParams(e) {
+      e.preventDefault();
+      const apiUrl = localStorage.getItem(STORAGE_KEY);
+      if (!apiUrl || !currentProject) return;
+      const btn = document.getElementById('btnSaveEstParams');
+      btn.disabled = true;
+
+      const payloadData = Object.fromEntries(new FormData(e.target).entries());
+      payloadData.olNumber = currentProject.olNumber;
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'updateProjectEstParams', data: payloadData })
+        });
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message);
+        closeModal('estParamsModal');
+        await fetchDashboardData();
+        showBanner(json.message, 'info');
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function switchDetailSubTab(subTab) {
@@ -604,8 +734,8 @@
             <td class="px-3 py-2.5 text-right">${formatIDR(r.unitPrice)}</td>
             <td class="px-3 py-2.5 text-right font-semibold">${formatIDR(r.subtotal)}</td>
             <td class="px-3 py-2.5 text-center whitespace-nowrap space-x-1">
-              <button onclick='openDetailFormModal(${JSON.stringify(r)})' class="px-2 py-1 bg-amber-100 text-amber-800 rounded hover:bg-amber-200">Edit</button>
-              <button onclick="deleteDetailItem('${r.id}')" class="px-2 py-1 bg-red-100 text-red-700 rounded hover:bg-red-200">Hapus</button>
+              <button onclick='openDetailFormModal(${JSON.stringify(r)})' class="px-2 py-1 bg-amber-100 text-amber-800 rounded">Edit</button>
+              <button onclick="deleteDetailItem('${r.id}')" class="px-2 py-1 bg-red-100 text-red-700 rounded">Hapus</button>
             </td>
           </tr>`).join('');
 
@@ -657,11 +787,19 @@
           </tr>`;
 
       } else if (currentSubTab === 'cashOut') {
+        const badgeColors = {
+          COGS: 'bg-amber-100 text-amber-800',
+          MARKETING: 'bg-blue-100 text-blue-800',
+          SAVING_MITRA: 'bg-emerald-100 text-emerald-800',
+          COF: 'bg-rose-100 text-rose-800',
+          OPEX_LAINNYA: 'bg-purple-100 text-purple-800'
+        };
+
         thead.innerHTML = `
           <tr>
-            <th class="px-3 py-3 text-left">Kategori</th>
+            <th class="px-3 py-3 text-left">Kategori Biaya</th>
             <th class="px-3 py-3 text-left">Tanggal</th>
-            <th class="px-3 py-3 text-left">Vendor / Subcon</th>
+            <th class="px-3 py-3 text-left">Penerima / Vendor</th>
             <th class="px-3 py-3 text-left">Keterangan</th>
             <th class="px-3 py-3 text-right">Nilai Tagihan</th>
             <th class="px-3 py-3 text-right">Actual Cash-Out</th>
@@ -678,7 +816,7 @@
         const sumOut = rows.reduce((s, r) => s + r.nilaiCashOut, 0);
         tbody.innerHTML = rows.map(r => `
           <tr class="hover:bg-slate-50">
-            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${r.kategori === 'OPEX' ? 'bg-purple-100 text-purple-700' : 'bg-amber-100 text-amber-800'}">${r.kategori}</span></td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeColors[r.kategori] || 'bg-slate-100 text-slate-700'}">${r.kategori}</span></td>
             <td class="px-3 py-2.5">${r.tanggal}</td>
             <td class="px-3 py-2.5 font-semibold">${r.vendor}</td>
             <td class="px-3 py-2.5">${r.keterangan}</td>
@@ -707,7 +845,7 @@
         rabRevenue: 'Item RAB Pendapatan',
         rabCogs: 'Item RAB COGS',
         cashIn: 'Transaksi Cash-In',
-        cashOut: 'Transaksi Cash-Out (COGS / OPEX)'
+        cashOut: 'Transaksi Cash-Out'
       };
       document.getElementById('detailModalTitle').textContent = (editItem ? 'Edit ' : 'Tambah ') + titles[currentSubTab];
 
@@ -753,12 +891,17 @@
             <input type="number" name="nilaiCashIn" required value="${editItem ? editItem.nilaiCashIn : 0}" class="w-full px-3 py-2 border rounded-lg" />
           </div>`;
       } else if (currentSubTab === 'cashOut') {
+        const defaultMkt = Math.round((currentProject.finalValue || 0) * 0.10);
+        const defaultSav = Math.round((currentProject.finalValue || 0) * 0.035);
         container.innerHTML = `
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Kategori Biaya *</label>
-            <select name="kategori" class="w-full px-3 py-2 border rounded-lg bg-white">
-              <option value="COGS" ${editItem && editItem.kategori === 'COGS' ? 'selected' : ''}>COGS (Masuk Actual COGS Out)</option>
-              <option value="OPEX" ${editItem && editItem.kategori === 'OPEX' ? 'selected' : ''}>OPEX (Masuk Actual OPEX Out)</option>
+            <select name="kategori" id="selCashOutCat" onchange="autoFillCashOutPreset()" class="w-full px-3 py-2 border rounded-lg bg-white">
+              <option value="COGS" ${editItem && editItem.kategori === 'COGS' ? 'selected' : ''}>COGS (Subcon / Material)</option>
+              <option value="MARKETING" ${editItem && editItem.kategori === 'MARKETING' ? 'selected' : ''}>Marketing Fee (10%)</option>
+              <option value="SAVING_MITRA" ${editItem && editItem.kategori === 'SAVING_MITRA' ? 'selected' : ''}>Saving Mitra (3,5%)</option>
+              <option value="COF" ${editItem && editItem.kategori === 'COF' ? 'selected' : ''}>Cost of Fund (1,5%/bln)</option>
+              <option value="OPEX_LAINNYA" ${editItem && editItem.kategori === 'OPEX_LAINNYA' ? 'selected' : ''}>OPEX Lainnya</option>
             </select>
           </div>
           <div>
@@ -766,24 +909,41 @@
             <input type="text" name="tanggal" required placeholder="23-Dec-2026" value="${editItem ? editItem.tanggal : ''}" class="w-full px-3 py-2 border rounded-lg" />
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-600 mb-1">Vendor / Subcon *</label>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Penerima / Vendor / Subcon *</label>
             <input type="text" name="vendor" required value="${editItem ? editItem.vendor : ''}" class="w-full px-3 py-2 border rounded-lg" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-medium text-slate-600 mb-1">Keterangan</label>
-            <input type="text" name="keterangan" value="${editItem ? editItem.keterangan : ''}" class="w-full px-3 py-2 border rounded-lg" />
+            <input type="text" name="keterangan" id="inpCashOutDesc" value="${editItem ? editItem.keterangan : ''}" class="w-full px-3 py-2 border rounded-lg" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Nilai Tagihan (Rp)</label>
-            <input type="number" name="nilaiTagihan" value="${editItem ? editItem.nilaiTagihan : 0}" class="w-full px-3 py-2 border rounded-lg" />
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nilai Tagihan / Dasar (Rp)</label>
+            <input type="number" name="nilaiTagihan" id="inpCashOutTagihan" value="${editItem ? editItem.nilaiTagihan : 0}" class="w-full px-3 py-2 border rounded-lg" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Actual Cash-Out (Rp) *</label>
-            <input type="number" name="nilaiCashOut" required value="${editItem ? editItem.nilaiCashOut : 0}" class="w-full px-3 py-2 border rounded-lg" />
+            <input type="number" name="nilaiCashOut" id="inpCashOutVal" required value="${editItem ? editItem.nilaiCashOut : 0}" class="w-full px-3 py-2 border rounded-lg" />
           </div>`;
       }
 
       openModal('detailItemModal');
+    }
+
+    function autoFillCashOutPreset() {
+      if (!currentProject) return;
+      const cat = document.getElementById('selCashOutCat').value;
+      const baseRev = currentProject.actualCashIn > 0 ? currentProject.actualCashIn : currentProject.finalValue;
+      if (cat === 'MARKETING') {
+        const val = Math.round(baseRev * 0.10);
+        document.getElementById('inpCashOutTagihan').value = val;
+        document.getElementById('inpCashOutVal').value = val;
+        document.getElementById('inpCashOutDesc').value = 'Marketing Fee 10%';
+      } else if (cat === 'SAVING_MITRA') {
+        const val = Math.round(baseRev * 0.035);
+        document.getElementById('inpCashOutTagihan').value = val;
+        document.getElementById('inpCashOutVal').value = val;
+        document.getElementById('inpCashOutDesc').value = 'Saving Mitra 3,5%';
+      }
     }
 
     async function submitDetailItem(e) {
@@ -801,19 +961,15 @@
       try {
         const res = await fetch(apiUrl, {
           method: 'POST',
-          body: JSON.stringify({
-            action: 'saveDetailItem',
-            module: currentSubTab,
-            data: formData
-          })
+          body: JSON.stringify({ action: 'saveDetailItem', module: currentSubTab, data: formData })
         });
         const json = await res.json();
         if (json.status !== 'success') throw new Error(json.message);
 
         closeModal('detailItemModal');
         await loadProjectDetailData(currentProject.olNumber);
-        await fetchDashboardData(); // Refresh total di Project Monitoring
-        showBanner(json.message + ' Total pada Project Monitoring telah diperbarui.', 'info');
+        await fetchDashboardData();
+        showBanner(json.message + ' Total Estimasi, Actual & Sharing VAI 51% : RH 49% diperbarui.', 'info');
       } catch (err) {
         alert('Error: ' + err.message);
       } finally {
@@ -847,10 +1003,6 @@
         alert('Error: ' + err.message);
       }
     }
-
-    // ==========================================
-    // RENDER & SUBMIT INVOICE / PROYEK MASTER
-    // ==========================================
 
     function renderInvoiceTable() {
       const tbody = document.getElementById('invoiceTableBody');
