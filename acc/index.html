@@ -217,7 +217,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Transaksi</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Transaksi <span id="jTanggalDisplay" class="font-normal text-slate-400"></span></label>
             <input type="date" id="jTanggal" onchange="syncJournalFormLockState()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
           </div>
           <div>
@@ -281,7 +281,7 @@
             <p class="text-xs text-slate-500">Diurutkan dari nomor jurnal terkecil ke terbesar. Gunakan tombol download untuk unduh Excel per periode atau tahun berjalan.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
-            <input type="text" id="journalSearchInput" oninput="renderJournalList()" placeholder="Cari ID, No. Bukti, Akun, Keterangan..." class="border border-slate-300 rounded-lg px-3 py-2 text-xs min-w-[230px]" />
+            <input type="text" id="journalSearchInput" oninput="renderJournalList()" placeholder="Cari Tanggal, ID, No. Bukti, Akun..." class="border border-slate-300 rounded-lg px-3 py-2 text-xs min-w-[230px]" />
             <button type="button" onclick="quickDownloadSingleReport('journal', 'period')" class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">
               ⬇ Excel (Periode)
             </button>
@@ -813,7 +813,8 @@ document.addEventListener("DOMContentLoaded", () => {
   renderCompanySwitcher();
   applyCompanyBranding();
 
-  document.getElementById("jTanggal").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("jTanggal").value = getTodayLocalISO();
+  syncJournalFormLockState();
   initDefaultJournalRows();
 
   document.addEventListener("click", (e) => {
@@ -1096,6 +1097,7 @@ async function fetchAllData() {
     DB.pembantu.forEach(p => { p.Kode_Pembantu = normalizeCode(p.Kode_Pembantu); });
     DB.jurnal.forEach(j => {
       const matched = findCoaByCode(j.Kode_Akun);
+      j.Tanggal = normalizeDateStr(j.Tanggal);
       j.Kode_Akun = matched ? matched.Kode_Akun : normalizeCode(j.Kode_Akun);
       j.Kode_Pembantu = normalizeCode(j.Kode_Pembantu);
     });
@@ -1119,7 +1121,49 @@ async function fetchAllData() {
   }
 }
 
-/* ==================== AUTOCOMPLETE & PERIOD HELPERS ==================== */
+/* ==================== DATE & PERIOD HELPERS ==================== */
+function normalizeDateStr(val) {
+  if (!val) return "";
+  if (val instanceof Date && !isNaN(val)) {
+    const y = val.getFullYear();
+    const m = String(val.getMonth() + 1).padStart(2, "0");
+    const d = String(val.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+  const s = String(val).trim();
+  const isoMatch = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+  if (isoMatch) {
+    return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
+  }
+  const dmyMatch = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+  if (dmyMatch) {
+    return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, "0")}-${dmyMatch[1].padStart(2, "0")}`;
+  }
+  const parsed = new Date(s);
+  if (!isNaN(parsed)) {
+    const y = parsed.getFullYear();
+    const m = String(parsed.getMonth() + 1).padStart(2, "0");
+    const d = String(parsed.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+  return s;
+}
+
+function formatDateID(val) {
+  const iso = normalizeDateStr(val);
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return String(val || "-");
+  return `${m[3]}/${m[2]}/${m[1]}`;
+}
+
+function getTodayLocalISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 function extractCode(inputVal) {
   if (!inputVal) return "";
   return String(inputVal).split(" — ")[0].trim();
@@ -1170,8 +1214,21 @@ function isCurrentAssetAccount(acc) {
 }
 
 function syncJournalFormLockState() {
-  const tgl = document.getElementById("jTanggal").value;
+  const tgl = normalizeDateStr(document.getElementById("jTanggal").value);
+  const displayEl = document.getElementById("jTanggalDisplay");
+  if (displayEl) {
+    displayEl.textContent = /^\d{4}-\d{2}-\d{2}$/.test(tgl) ? `(${formatDateID(tgl)})` : "";
+  }
+
   const formPeriode = normalizePeriodKey(tgl || CALC.periode);
+  if (!EDITING_JOURNAL_ID && /^\d{4}-\d{2}-\d{2}$/.test(tgl)) {
+    const currentId = document.getElementById("jId").value.trim();
+    const expectedPrefix = `JU-${formPeriode.replace("-", "")}-`;
+    if (!currentId || (currentId.startsWith("JU-") && !currentId.startsWith(expectedPrefix))) {
+      generateNextJournalId();
+    }
+  }
+
   const closed = isPeriodClosed(formPeriode);
 
   const badge = document.getElementById("periodLockBadge");
@@ -1205,7 +1262,7 @@ function populateSelectors() {
   DB.saldoAwal.forEach(r => addIfValid(r.Periode));
   DB.jurnal.forEach(r => addIfValid(r.Tanggal));
   DB.logTutupBuku.forEach(r => addIfValid(r.Periode));
-  if (periods.size === 0) periods.add(new Date().toISOString().slice(0, 7));
+  if (periods.size === 0) periods.add(getTodayLocalISO().slice(0, 7));
 
   const sortedPeriods = Array.from(periods).sort().reverse();
   const pSelect = document.getElementById("periodSelect");
@@ -1238,12 +1295,21 @@ function populateSelectors() {
     document.getElementById("slEntityInput").value = `${DB.pembantu[0].Kode_Pembantu} — ${DB.pembantu[0].Nama_Entitas} (${DB.pembantu[0].Tipe})`;
   }
 
-  if (!EDITING_JOURNAL_ID) generateNextJournalId();
+  if (!EDITING_JOURNAL_ID) {
+    const activePeriod = pSelect.value || getTodayLocalISO().slice(0, 7);
+    const todayIso = getTodayLocalISO();
+    document.getElementById("jTanggal").value = todayIso.startsWith(activePeriod) ? todayIso : `${activePeriod}-01`;
+    generateNextJournalId();
+    syncJournalFormLockState();
+  }
   renderCoaMaster();
 }
 
 function generateNextJournalId() {
-  const periode = document.getElementById("periodSelect").value || new Date().toISOString().slice(0, 7);
+  const tglVal = normalizeDateStr(document.getElementById("jTanggal")?.value);
+  const periode = /^\d{4}-\d{2}/.test(tglVal)
+    ? tglVal.slice(0, 7)
+    : (document.getElementById("periodSelect").value || getTodayLocalISO().slice(0, 7));
   const existingIds = new Set(DB.jurnal.filter(j => String(j.Tanggal).startsWith(periode)).map(j => String(j.ID_Jurnal)));
   let seq = existingIds.size + 1;
   let candidate = `JU-${periode.replace("-", "")}-${String(seq).padStart(4, "0")}`;
@@ -1541,7 +1607,7 @@ function renderDashboard(periodJurnal) {
     const namaAkun = accObj ? accObj.Nama_Akun : "";
     return `
       <tr class="hover:bg-slate-50">
-        <td class="px-3 py-2 whitespace-nowrap">${r.Tanggal}</td>
+        <td class="px-3 py-2 whitespace-nowrap">${formatDateID(r.Tanggal)}</td>
         <td class="px-3 py-2 font-mono text-xs">${r.ID_Jurnal}</td>
         <td class="px-3 py-2">${displayCode} - ${namaAkun}</td>
         <td class="px-3 py-2 text-xs text-slate-500">${r.Kode_Pembantu || "-"}</td>
@@ -1566,6 +1632,8 @@ function renderJournalList() {
         const accObj = findCoaByCode(r.Kode_Akun);
         const namaAkun = (accObj ? accObj.Nama_Akun : "").toLowerCase();
         return (
+          formatDateID(r.Tanggal).toLowerCase().includes(keyword) ||
+          String(r.Tanggal || "").toLowerCase().includes(keyword) ||
           String(r.ID_Jurnal || "").toLowerCase().includes(keyword) ||
           String(r.No_Bukti || "").toLowerCase().includes(keyword) ||
           normalizeCode(r.Kode_Akun).toLowerCase().includes(keyword) ||
@@ -1623,7 +1691,7 @@ function renderJournalList() {
 
       if (idx === 0) {
         html += `
-          <td rowspan="${rowSpan}" class="px-3 py-2 align-top whitespace-nowrap font-medium">${grp.tanggal}</td>
+          <td rowspan="${rowSpan}" class="px-3 py-2 align-top whitespace-nowrap font-medium">${formatDateID(grp.tanggal)}</td>
           <td rowspan="${rowSpan}" class="px-3 py-2 align-top font-mono font-semibold text-slate-800 whitespace-nowrap">
             ${grp.id}
             ${isClosingJournal ? `<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-amber-200 text-amber-900 font-bold">CLOSING</span>` : ""}
@@ -1696,7 +1764,7 @@ function renderGeneralLedger() {
 
   let html = `
     <tr class="bg-slate-50 font-semibold">
-      <td class="px-3 py-2">${periode}-01</td>
+      <td class="px-3 py-2">${formatDateID(`${periode}-01`)}</td>
       <td class="px-3 py-2">-</td>
       <td class="px-3 py-2">-</td>
       <td class="px-3 py-2">Saldo Awal Periode</td>
@@ -1712,7 +1780,7 @@ function renderGeneralLedger() {
     balance += normal === "D" ? (d - k) : (k - d);
     html += `
       <tr class="hover:bg-slate-50">
-        <td class="px-3 py-2 whitespace-nowrap">${r.Tanggal}</td>
+        <td class="px-3 py-2 whitespace-nowrap">${formatDateID(r.Tanggal)}</td>
         <td class="px-3 py-2 font-mono text-xs">${r.ID_Jurnal}</td>
         <td class="px-3 py-2 text-xs">${r.No_Bukti || "-"}</td>
         <td class="px-3 py-2">${r.Keterangan} ${r.Kode_Pembantu ? `<span class="text-xs text-blue-600">[${r.Kode_Pembantu}]</span>` : ""}</td>
@@ -1840,7 +1908,7 @@ function renderSubsidiaryLedger() {
 
   let html = `
     <tr class="bg-slate-50 font-semibold">
-      <td class="px-3 py-2">${periode}-01</td>
+      <td class="px-3 py-2">${formatDateID(`${periode}-01`)}</td>
       <td class="px-3 py-2">-</td>
       <td class="px-3 py-2">-</td>
       <td class="px-3 py-2">Saldo Awal Periode (Akumulasi s.d. Sebelum ${periode})</td>
@@ -1858,7 +1926,7 @@ function renderSubsidiaryLedger() {
     const accName = accObj ? accObj.Nama_Akun : "";
     html += `
       <tr class="hover:bg-slate-50">
-        <td class="px-3 py-2 whitespace-nowrap">${r.Tanggal}</td>
+        <td class="px-3 py-2 whitespace-nowrap">${formatDateID(r.Tanggal)}</td>
         <td class="px-3 py-2 font-mono text-xs">${r.ID_Jurnal}</td>
         <td class="px-3 py-2 text-xs">${r.Kode_Akun} - ${accName}</td>
         <td class="px-3 py-2">${r.Keterangan}</td>
@@ -1961,7 +2029,6 @@ function renderBalanceSheet() {
   if (mode === "single") {
     titleEl.textContent = "LAPORAN POSISI KEUANGAN (NERACA)";
     labelEl.textContent = `Per Akhir Periode: ${periode}`;
-    /* tambahan */
     const wsCurr = computeWorksheetForPeriod(periode, memo);
     const lbC = wsCurr.labaYtdBerjalan;
 
@@ -3089,7 +3156,7 @@ function buildJournalListAoa(companyName, periode, scope = "period") {
     totKredit += k;
 
     aoa.push([
-      r.Tanggal || "",
+      formatDateID(r.Tanggal),
       r.ID_Jurnal || "",
       r.No_Bukti || "",
       code,
@@ -3140,7 +3207,7 @@ function buildGeneralLedgerAoa(companyName, periode, scope = "period", memo = {}
     let mutK = 0;
 
     aoa.push([code, `${acc.Nama_Akun} (${acc.Kategori} — Normal: ${normal === "D" ? "Debit" : "Kredit"})`, "", "", "", "", "", "", "", ""]);
-    aoa.push([code, acc.Nama_Akun, `${startPeriode}-01`, "-", "-", "", isYear ? `Saldo Awal Tahun ${year}` : `Saldo Awal Periode ${periode}`, saD, saK, balance]);
+    aoa.push([code, acc.Nama_Akun, formatDateID(`${startPeriode}-01`), "-", "-", "", isYear ? `Saldo Awal Tahun ${year}` : `Saldo Awal Periode ${periode}`, saD, saK, balance]);
 
     txRows.forEach(r => {
       const d = Number(r.Debit) || 0;
@@ -3149,7 +3216,7 @@ function buildGeneralLedgerAoa(companyName, periode, scope = "period", memo = {}
       mutK += k;
       balance += normal === "D" ? (d - k) : (k - d);
 
-      aoa.push([code, acc.Nama_Akun, r.Tanggal || "", r.ID_Jurnal || "", r.No_Bukti || "", r.Kode_Pembantu || "", r.Keterangan || "", d, k, balance]);
+      aoa.push([code, acc.Nama_Akun, formatDateID(r.Tanggal), r.ID_Jurnal || "", r.No_Bukti || "", r.Kode_Pembantu || "", r.Keterangan || "", d, k, balance]);
     });
 
     aoa.push([code, acc.Nama_Akun, "", "", "", "", `Total Mutasi & Saldo Akhir (${code})`, mutD, mutK, balance]);
@@ -3885,7 +3952,7 @@ function startEditJournal(idJurnal) {
   document.getElementById("journalEditModeBadge").classList.remove("hidden");
   document.getElementById("btnCancelEditJournal").classList.remove("hidden");
 
-  document.getElementById("jTanggal").value = lines[0].Tanggal;
+  document.getElementById("jTanggal").value = normalizeDateStr(lines[0].Tanggal);
   const jIdInput = document.getElementById("jId");
   jIdInput.value = idJurnal;
   jIdInput.readOnly = true;
@@ -3906,6 +3973,10 @@ function resetJournalFormToNew() {
   document.getElementById("journalFormTitle").textContent = "Entri Jurnal Umum (Double-Entry)";
   document.getElementById("journalEditModeBadge").classList.add("hidden");
   document.getElementById("btnCancelEditJournal").classList.add("hidden");
+
+  const activePeriod = document.getElementById("periodSelect")?.value || getTodayLocalISO().slice(0, 7);
+  const todayIso = getTodayLocalISO();
+  document.getElementById("jTanggal").value = todayIso.startsWith(activePeriod) ? todayIso : `${activePeriod}-01`;
 
   const jIdInput = document.getElementById("jId");
   jIdInput.readOnly = false;
@@ -3986,7 +4057,10 @@ async function submitJournal() {
   const activeCompany = getActiveCompanyProfile();
   if (!activeCompany) return openConfigModal();
 
-  const tanggal = document.getElementById("jTanggal").value;
+  const tanggal = normalizeDateStr(document.getElementById("jTanggal").value);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) {
+    return alert("Tanggal transaksi tidak valid. Silakan pilih tanggal yang benar.");
+  }
   const targetPeriode = normalizePeriodKey(tanggal);
 
   if (isPeriodClosed(targetPeriode)) {
@@ -4038,14 +4112,15 @@ async function submitJournal() {
   btn.textContent = isEdit ? "Memperbarui..." : "Menyimpan...";
 
   try {
-    const payload = isEdit
-      ? { token: activeCompany.token, action: "updateJournal", idJurnal: EDITING_JOURNAL_ID, lines }
-      : { token: activeCompany.token, action: "addJournal", lines };
-
     const res = await fetch(activeCompany.url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({
+        token: activeCompany.token,
+        action: isEdit ? "updateJournal" : "addJournal",
+        idJurnal,
+        lines
+      })
     });
     const json = await res.json();
     if (json.status !== "ok") throw new Error(json.message);
@@ -4055,174 +4130,147 @@ async function submitJournal() {
     await fetchAllData();
     if (isEdit) switchTab("daftarjurnal");
   } catch (err) {
-    alert("Gagal menyimpan jurnal: " + err.message);
+    showBanner("Gagal menyimpan jurnal: " + err.message, "error");
+    alert("Error: " + err.message);
   } finally {
     btn.disabled = false;
     syncJournalFormLockState();
   }
 }
 
-/* ==================== PERIOD CLOSING (JURNAL PENUTUP CLO-YYYYMM) ==================== */
+/* ==================== TUTUP BUKU (MONTHLY LOCK & YEAR-END CLOSING) ==================== */
 async function executeClosePeriod() {
   if (CURRENT_USER_ROLE === "viewer") return alert("Mode Viewer: Anda tidak memiliki izin melakukan tutup buku.");
   const activeCompany = getActiveCompanyProfile();
   if (!activeCompany) return openConfigModal();
-
   const periode = CALC.periode;
-  const [y, m] = periode.split("-").map(Number);
-  const isDecember = m === 12;
 
-  const reAccount = DB.coa.find(c => c.Kategori === "Ekuitas" && c.Nama_Akun.toLowerCase().includes("ditahan"))
-                 || DB.coa.filter(c => c.Kategori === "Ekuitas").slice(-1)[0];
-
-  if (!reAccount) {
-    return alert("Akun Ekuitas / Laba Ditahan tidak ditemukan di COA. Tambahkan akun Laba Ditahan terlebih dahulu.");
+  if (isPeriodClosed(periode)) {
+    return alert(`Periode ${periode} sudah dalam status Closed.`);
   }
 
-  const closingId = `CLO-${y}${String(m).padStart(2, "0")}`;
-  const alreadyHasClosing = DB.jurnal.some(r => String(r.ID_Jurnal) === closingId);
+  const isDecember = periode.endsWith("-12");
+  const wsOperational = computeWorksheetForPeriod(periode, {}, { excludeClosingForIS: true });
+  const labaPeriode = wsOperational.labaBersih;
+
+  const retainedAcc = DB.coa.find(c =>
+    c.Kategori === "Ekuitas" &&
+    (String(c.Nama_Akun).toLowerCase().includes("ditahan") || String(c.Nama_Akun).toLowerCase().includes("retained"))
+  );
+
+  if (isDecember && !retainedAcc) {
+    return alert("Akun Ekuitas 'Laba Ditahan' tidak ditemukan di COA untuk jurnal penutup akhir tahun.");
+  }
 
   const confirmMsg = isDecember
-    ? `Tutup Buku Akhir Tahun (${periode}) — ${activeCompany.name}:\n` +
-      `• Sistem akan membuat Jurnal Penutup (${closingId}) untuk menutup seluruh saldo Pendapatan, HPP, dan Beban tahun ${y} ke akun "${reAccount.Kode_Akun} - ${reAccount.Nama_Akun}".\n` +
-      `• Periode ${periode} akan dikunci (Closed).\n\nLanjutkan?`
-    : `Tutup Buku Bulanan (${periode}) — ${activeCompany.name}:\n` +
-      `• Sistem akan mengunci periode ${periode} (Closed) agar jurnal tidak berubah.\n` +
-      `• Saldo akhir otomatis diteruskan ke bulan berikutnya tanpa membuat jurnal penutup (agar akumulasi Laba Rugi tahun ${y} tetap utuh).\n\nLanjutkan?`;
+    ? `TUTUP BUKU AKHIR TAHUN (${periode}):\n1. Membuat Jurnal Penutup (CLO-${periode.replace("-", "")}) untuk menutup Pendapatan, HPP, dan Beban ke "${retainedAcc.Kode_Akun} - ${retainedAcc.Nama_Akun}".\n2. Mengunci periode ${periode} (Closed).\n\nLanjutkan?`
+    : `TUTUP BUKU BULANAN (${periode}):\nMengunci periode ${periode} (Closed) agar transaksi tidak berubah. Saldo akhir otomatis diteruskan ke bulan berikutnya.\n(Jurnal Penutup hanya dibuat pada tutup buku Desember).\n\nLanjutkan?`;
 
   if (!confirm(confirmMsg)) return;
 
   const closingLines = [];
-  if (isDecember && !alreadyHasClosing) {
-    const yearPrefix = String(y);
-    const lastDay = new Date(y, m, 0).getDate();
-    const closingDate = `${periode}-${String(lastDay).padStart(2, "0")}`;
+  if (isDecember) {
+    const tglAkhir = `${periode}-31`;
+    const idClo = `CLO-${periode.replace("-", "")}`;
 
-    let totalPendapatanNet = 0;
-    let totalBebanHppNet = 0;
-
-    DB.coa.forEach(acc => {
-      const cat = String(acc.Kategori || "");
-      if (!["Pendapatan", "HPP", "Beban"].includes(cat)) return;
-
-      const code = normalizeCode(acc.Kode_Akun);
-      const saYear = DB.saldoAwal.filter(r => normalizePeriodKey(r.Periode).startsWith(yearPrefix) && normalizeCode(r.Kode_Akun) === code);
-      const jYear = DB.jurnal.filter(r => String(r.Tanggal).startsWith(yearPrefix) && normalizeCode(r.Kode_Akun) === code && !String(r.ID_Jurnal).startsWith("CLO-"));
-
-      const totD = sumBy(saYear, "Debit") + sumBy(jYear, "Debit");
-      const totK = sumBy(saYear, "Kredit") + sumBy(jYear, "Kredit");
-      const net = totD - totK;
-
-      if (Math.abs(net) < 0.01) return;
-
-      if (net < 0) {
-        const amt = Math.abs(net);
-        totalPendapatanNet += amt;
+    wsOperational.rows.forEach(w => {
+      if (["Pendapatan", "HPP", "Beban"].includes(w.Kategori) && w.saldoAkhirNet !== 0) {
+        const isDebitNormal = ["HPP", "Beban"].includes(w.Kategori);
         closingLines.push({
-          ID_Jurnal: closingId,
-          Tanggal: closingDate,
-          No_Bukti: `CLOSING-${y}`,
-          Kode_Akun: code,
+          ID_Jurnal: idClo,
+          Tanggal: tglAkhir,
+          No_Bukti: "CLOSING-YEAR",
+          Kode_Akun: w.Kode_Akun,
           Kode_Pembantu: "",
-          Keterangan: `Jurnal Penutup ${periode} — ${acc.Nama_Akun}`,
-          Debit: amt,
-          Kredit: 0,
-          Kategori_Arus_Kas: ""
-        });
-      } else {
-        totalBebanHppNet += net;
-        closingLines.push({
-          ID_Jurnal: closingId,
-          Tanggal: closingDate,
-          No_Bukti: `CLOSING-${y}`,
-          Kode_Akun: code,
-          Kode_Pembantu: "",
-          Keterangan: `Jurnal Penutup ${periode} — ${acc.Nama_Akun}`,
-          Debit: 0,
-          Kredit: net,
+          Keterangan: `Jurnal Penutup Akhir Tahun ${periode}`,
+          Debit: isDebitNormal ? 0 : w.saldoAkhirNet,
+          Kredit: isDebitNormal ? w.saldoAkhirNet : 0,
           Kategori_Arus_Kas: ""
         });
       }
     });
 
-    const netIncomeYear = totalPendapatanNet - totalBebanHppNet;
-    if (Math.abs(netIncomeYear) >= 0.01) {
+    if (closingLines.length > 0 && Math.abs(labaPeriode) > 0.001) {
       closingLines.push({
-        ID_Jurnal: closingId,
-        Tanggal: closingDate,
-        No_Bukti: `CLOSING-${y}`,
-        Kode_Akun: normalizeCode(reAccount.Kode_Akun),
+        ID_Jurnal: idClo,
+        Tanggal: tglAkhir,
+        No_Bukti: "CLOSING-YEAR",
+        Kode_Akun: retainedAcc.Kode_Akun,
         Kode_Pembantu: "",
-        Keterangan: netIncomeYear >= 0
-          ? `Pemindahan Laba Bersih Tahun ${y} ke Laba Ditahan`
-          : `Pemindahan Rugi Bersih Tahun ${y} ke Laba Ditahan`,
-        Debit: netIncomeYear < 0 ? Math.abs(netIncomeYear) : 0,
-        Kredit: netIncomeYear > 0 ? netIncomeYear : 0,
+        Keterangan: `Penutupan Laba/Rugi Tahun ${periode.slice(0, 4)} ke Laba Ditahan`,
+        Debit: labaPeriode < 0 ? Math.abs(labaPeriode) : 0,
+        Kredit: labaPeriode > 0 ? labaPeriode : 0,
         Kategori_Arus_Kas: ""
       });
     }
   }
 
-  const btn = document.getElementById("btnClosePeriod");
-  btn.disabled = true;
-  btn.textContent = "Memproses Tutup Buku...";
+  const nextMonth = getNextMonthPeriod(periode);
 
   try {
-    if (closingLines.length >= 2) {
-      const resJurnal = await fetch(activeCompany.url, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ token: activeCompany.token, action: "addJournal", lines: closingLines })
-      });
-      const jsonJurnal = await resJurnal.json();
-      if (jsonJurnal.status !== "ok") throw new Error(jsonJurnal.message);
-    }
-
-    const resClose = await fetch(activeCompany.url, {
+    const res = await fetch(activeCompany.url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
         token: activeCompany.token,
         action: "closePeriod",
         periode,
-        labaDitahanKode: reAccount.Kode_Akun,
-        labaBersih: CALC.labaBersih,
-        nextBalances: []
+        nextPeriode: nextMonth,
+        closingLines,
+        endingBalances: []
       })
     });
-    const jsonClose = await resClose.json();
-    if (jsonClose.status !== "ok") throw new Error(jsonClose.message);
+    const json = await res.json();
+    if (json.status !== "ok") throw new Error(json.message);
 
-    showBanner(
-      closingLines.length >= 2
-        ? `Periode ${periode} berhasil ditutup & Jurnal Penutup ${closingId} berhasil dicatat.`
-        : `Periode ${periode} berhasil dikunci (Closed).`,
-      "success"
-    );
+    showBanner(json.message, "success");
     await fetchAllData();
   } catch (err) {
     alert("Gagal tutup buku: " + err.message);
-  } finally {
-    btn.disabled = false;
-    recalculateAll();
   }
 }
 
-/* ==================== UTILITIES ==================== */
+/* ==================== UTILITIES & CODE NORMALIZATION ==================== */
 function normalizeCode(val) {
-  return String(val === null || val === undefined ? "" : val).trim();
+  let s = String(val ?? "").trim();
+  if (/^\d+\.0$/.test(s)) s = s.slice(0, -2);
+  return s;
 }
 
 function findCoaByCode(rawCode) {
   const target = normalizeCode(rawCode);
   if (!target) return null;
   let found = DB.coa.find(c => normalizeCode(c.Kode_Akun) === target);
-  if (found) return found;
-  if (/^\d+$/.test(target)) {
-    const targetNum = String(Number(target));
-    found = DB.coa.find(c => /^\d+$/.test(normalizeCode(c.Kode_Akun)) && String(Number(c.Kode_Akun)) === targetNum);
+  if (!found && /^\d+$/.test(target)) {
+    const targetNum = Number(target);
+    found = DB.coa.find(c => /^\d+$/.test(normalizeCode(c.Kode_Akun)) && Number(normalizeCode(c.Kode_Akun)) === targetNum);
   }
   return found || null;
+}
+
+function sumBy(arr, key) {
+  return arr.reduce((sum, item) => sum + (Number(item[key]) || 0), 0);
+}
+
+function formatNum(n) {
+  const val = Number(n) || 0;
+  return new Intl.NumberFormat("id-ID", { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(val);
+}
+
+function formatRp(n) {
+  const val = Number(n) || 0;
+  return val < 0 ? `(Rp ${formatNum(Math.abs(val))})` : `Rp ${formatNum(val)}`;
+}
+
+function formatPct(diff, base) {
+  if (!base || Math.abs(base) < 0.01) return diff === 0 ? "0%" : "Baru";
+  const pct = (diff / Math.abs(base)) * 100;
+  return `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`;
+}
+
+function getNextMonthPeriod(periode) {
+  const [y, m] = periode.split("-").map(Number);
+  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
 }
 
 function drillDownAccount(kodeAkun) {
@@ -4239,27 +4287,6 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-}
-
-function sumBy(arr, key) {
-  return arr.reduce((sum, item) => sum + (Number(item[key]) || 0), 0);
-}
-
-function formatNum(n) {
-  return new Intl.NumberFormat("id-ID", { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(Number(n) || 0);
-}
-
-function formatRp(n) {
-  const val = Number(n) || 0;
-  return val < 0 ? `(Rp ${formatNum(Math.abs(val))})` : `Rp ${formatNum(val)}`;
-}
-
-function formatPct(diff, base) {
-  const b = Number(base) || 0;
-  if (b === 0) return diff === 0 ? "0,0%" : "Baru";
-  const pct = (diff / Math.abs(b)) * 100;
-  const sign = pct > 0 ? "+" : "";
-  return `${sign}${pct.toFixed(1).replace(".", ",")}%`;
 }
 </script>
 </body>
