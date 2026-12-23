@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HARLA Dashboard — PT Vendor Anak Indonesia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navbar -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-slate-900">
+          VAI
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">HARLA Dashboard</h1>
+          <p class="text-xs text-slate-400">PT Vendor Anak Indonesia • Project & Profit Sharing</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="exportToExcel()" class="bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm px-3 py-2 rounded-lg border border-slate-700 transition">
+          Export Excel
+        </button>
+        <button onclick="openApiModal()" class="bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg transition">
+          Koneksi API
+        </button>
+        <button onclick="fetchDashboardData()" title="Refresh Data" class="bg-slate-800 hover:bg-slate-700 p-2 rounded-lg border border-slate-700 transition">
+          ↻
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Status Banner -->
+    <div id="statusBanner" class="hidden rounded-lg p-3 text-sm flex items-center justify-between"></div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3">
+      <nav class="flex gap-2">
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-white">
+          1. Ringkasan Eksekutif
+        </button>
+        <button onclick="switchTab('projects')" id="tab-projects" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+          2. Project Monitoring
+        </button>
+        <button onclick="switchTab('invoices')" id="tab-invoices" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+          3. Rekapitulasi Invoice
+        </button>
+      </nav>
+
+      <div class="flex gap-2">
+        <button onclick="openModal('projectModal')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg shadow-sm transition">
+          + Tambah Proyek
+        </button>
+        <button onclick="openModal('invoiceModal')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg shadow-sm transition">
+          + Tambah Invoice
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SECTION 1: DASHBOARD RINGKASAN             -->
+    <!-- ========================================== -->
+    <section id="view-dashboard" class="space-y-6">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">Total Nilai Proyek (Final)</p>
+          <p id="kpiFinalValue" class="text-xl font-bold text-slate-900 mt-1">Rp 0</p>
+          <p id="kpiProjectCount" class="text-xs text-slate-500 mt-2">0 Proyek tercatat</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">Actual Cash In vs COGS Out</p>
+          <p id="kpiCashIn" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</p>
+          <p id="kpiCogsOut" class="text-xs text-slate-500 mt-2">COGS Out: Rp 0</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">Actual Net Profit</p>
+          <p id="kpiNetProfit" class="text-xl font-bold text-slate-900 mt-1">Rp 0</p>
+          <p id="kpiSharingSplit" class="text-xs text-slate-500 mt-2">RH: Rp 0 | VAI: Rp 0</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500 uppercase">Outstanding Invoice</p>
+          <p id="kpiOutstandingInv" class="text-xl font-bold text-amber-600 mt-1">Rp 0</p>
+          <p id="kpiTotalInv" class="text-xs text-slate-500 mt-2">Total Tagihan: Rp 0</p>
+        </div>
+      </div>
+
+      <!-- Charts & Profit Sharing Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <h2 class="text-sm font-bold text-slate-800 mb-4">Perbandingan Nilai Proyek vs Cash In & COGS Out per OL</h2>
+          <div class="h-72">
+            <canvas id="projectChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800 mb-1">Ringkasan Profit Sharing</h2>
+            <p class="text-xs text-slate-500 mb-4">Akumulasi porsi RH Capital & PT VAI</p>
+
+            <div class="space-y-3">
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="flex justify-between text-xs text-slate-500">
+                  <span>Porsi RH Sharing</span>
+                  <span>55%</span>
+                </div>
+                <p id="cardRhSharing" class="text-lg font-bold text-blue-700 mt-1">Rp 0</p>
+              </div>
+
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="flex justify-between text-xs text-slate-500">
+                  <span>Porsi VAI Sharing</span>
+                  <span>45%</span>
+                </div>
+                <p id="cardVaiSharing" class="text-lg font-bold text-emerald-700 mt-1">Rp 0</p>
+              </div>
+
+              <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div class="flex justify-between text-xs text-slate-500">
+                  <span>Invoice Terbayar</span>
+                  <span id="cardPaidPct">0%</span>
+                </div>
+                <p id="cardPaidInv" class="text-lg font-bold text-slate-800 mt-1">Rp 0</p>
+              </div>
+            </div>
+          </div>
+
+          <p id="lastUpdatedText" class="text-[11px] text-slate-400 mt-4">Belum tersinkronisasi</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SECTION 2: PROJECT MONITORING              -->
+    <!-- ========================================== -->
+    <section id="view-projects" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3 justify-between">
+        <input type="text" id="searchProject" oninput="renderProjectTable()" placeholder="Cari OL Number, Customer, SOW, atau Area..." class="w-full sm:w-80 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <select id="filterProjectStatus" onchange="renderProjectTable()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+          <option value="">Semua Status Proyek</option>
+          <option value="Delivery Executed">Delivery Executed</option>
+          <option value="On Progress">On Progress</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs">
+            <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+              <tr>
+                <th class="px-3 py-3 text-left">VAI OL</th>
+                <th class="px-3 py-3 text-left">WO Date</th>
+                <th class="px-3 py-3 text-left">Customer & SOW</th>
+                <th class="px-3 py-3 text-right">Final Value</th>
+                <th class="px-3 py-3 text-right">Final COGS</th>
+                <th class="px-3 py-3 text-right">Est. Net Profit</th>
+                <th class="px-3 py-3 text-center">%NPM</th>
+                <th class="px-3 py-3 text-right">Actual Cash In</th>
+                <th class="px-3 py-3 text-right">Actual COGS Out</th>
+                <th class="px-3 py-3 text-right">Actual Net Profit</th>
+                <th class="px-3 py-3 text-right">RH Sharing</th>
+                <th class="px-3 py-3 text-right">VAI Sharing</th>
+                <th class="px-3 py-3 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="projectTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SECTION 3: REKAPITULASI INVOICE            -->
+    <!-- ========================================== -->
+    <section id="view-invoices" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3 justify-between">
+        <input type="text" id="searchInvoice" oninput="renderInvoiceTable()" placeholder="Cari Nomor Invoice, OL, Customer, atau Faktur..." class="w-full sm:w-80 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="filterInvoiceStatus" onchange="renderInvoiceTable()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+          <option value="">Semua Status Pembayaran</option>
+          <option value="OPEN">Belum Lunas (Outstanding > 0)</option>
+          <option value="PAID">Lunas (Outstanding = 0)</option>
+        </select>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs">
+            <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+              <tr>
+                <th class="px-3 py-3 text-left">Tgl Invoice</th>
+                <th class="px-3 py-3 text-left">No. Invoice</th>
+                <th class="px-3 py-3 text-left">No. OL</th>
+                <th class="px-3 py-3 text-left">Customer & SOW</th>
+                <th class="px-3 py-3 text-right">DPP</th>
+                <th class="px-3 py-3 text-right">PPN</th>
+                <th class="px-3 py-3 text-right">Total Tagihan</th>
+                <th class="px-3 py-3 text-left">No. Faktur</th>
+                <th class="px-3 py-3 text-right">PPh</th>
+                <th class="px-3 py-3 text-right">Total Payment</th>
+                <th class="px-3 py-3 text-right">Outstanding</th>
+              </tr>
+            </thead>
+            <tbody id="invoiceTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL: SETTING API URL                     -->
+  <!-- ========================================== -->
+  <div id="apiModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-base font-bold text-slate-900">Konfigurasi Google Apps Script Web App URL</h3>
+      <p class="text-xs text-slate-600">
+        Tempel URL hasil deploy Web App dari Google Apps Script (`https://script.google.com/macros/s/.../exec`). Kosongkan jika ingin melihat mode simulasi data contoh.
+      </p>
+      <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/XXXXX/exec" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('apiModal')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+        <button onclick="saveApiUrl()" class="px-4 py-2 text-sm bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg">Simpan & Muat Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: TAMBAH PROYEK                       -->
+  <!-- ========================================== -->
+  <div id="projectModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl max-w-xl w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+      <h3 class="text-base font-bold text-slate-900">Tambah Proyek Baru ke Sheet</h3>
+      <form id="projectForm" onsubmit="submitProject(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">VAI OL Number *</label>
+          <input type="text" name="olNumber" required placeholder="RH2026019" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">WO Date *</label>
+          <input type="text" name="woDate" required placeholder="23-Dec-2026" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Customer *</label>
+          <input type="text" name="customer" required placeholder="BP2TL / Indosat" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Area</label>
+          <input type="text" name="area" placeholder="Jakarta Selatan" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-medium text-slate-600 mb-1">Scope of Work (SOW) *</label>
+          <input type="text" name="sow" required placeholder="Renovasi Gedung..." class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nilai Proyek (SPH / Final)</label>
+          <input type="number" name="sphValue" required value="0" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">COGS Value</label>
+          <input type="number" name="sphCogs" required value="0" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Operasional Project</label>
+          <input type="number" name="opexProject" value="0" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">% Profit Sharing (RH)</label>
+          <input type="number" name="pctSharing" value="55" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeModal('projectModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+          <button type="submit" id="btnSaveProject" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg">Simpan Proyek</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: TAMBAH INVOICE                      -->
+  <!-- ========================================== -->
+  <div id="invoiceModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl max-w-xl w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+      <h3 class="text-base font-bold text-slate-900">Catat Rekapitulasi Invoice Baru</h3>
+      <form id="invoiceForm" onsubmit="submitInvoice(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nomor Invoice *</label>
+          <input type="text" name="nomorInvoice" required placeholder="INV/VAI/2026/001" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Invoice Date *</label>
+          <input type="text" name="invoiceDate" required placeholder="23-Dec-2026" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nomor OL *</label>
+          <input type="text" name="nomorOl" required placeholder="RH2025001" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Customer Name *</label>
+          <input type="text" name="customerName" required placeholder="BP2TL" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-medium text-slate-600 mb-1">SOW / Deskripsi</label>
+          <input type="text" name="sow" placeholder="Termin 1 Renovasi Asrama" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">DPP (Rp) *</label>
+          <input type="number" name="dpp" required value="0" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">PPN (Kosongkan = 11%)</label>
+          <input type="number" name="ppn" placeholder="Otomatis 11%" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nomor Faktur Pajak</label>
+          <input type="text" name="fakturNumber" placeholder="010.000-26.00000001" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">PPh Dipotong (Rp)</label>
+          <input type="number" name="pph" value="0" class="w-full px-3 py-2 border rounded-lg" />
+        </div>
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeModal('invoiceModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+          <button type="submit" id="btnSaveInvoice" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg">Simpan Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC               -->
+  <!-- ========================================== -->
+  <script>
+    const STORAGE_KEY = 'harla_dashboard_api_url';
+    let appState = {
+      summary: {},
+      projects: [],
+      invoices: []
+    };
+    let chartInstance = null;
+
+    // Sample data bawaan sesuai HARLA Dashboard saat API URL belum diisi
+    const SAMPLE_DATA = {
+      summary: {
+        totalProjects: 1,
+        totalFinalValue: 2221802415,
+        totalFinalCogs: 1062898847,
+        totalCashIn: 0,
+        totalCogsOut: 835195357,
+        totalActualNetProfit: -835195357,
+        totalRhSharing: -459357446,
+        totalVaiSharing: -375837911,
+        totalInvoices: 0,
+        totalInvoiceAmount: 0,
+        totalPaidInvoice: 0,
+        totalOutstandingInvoice: 0
+      },
+      projects: [
+        {
+          olNumber: 'RH2025001',
+          woDate: '20-Jul-2025',
+          customer: 'BP2TL',
+          sow: 'Renovasi Asrama Atlas',
+          area: 'Jagakarsa, Jakarta',
+          finalValue: 2221802415,
+          finalCogs: 1062898847,
+          netProfitEst: 503656568,
+          npm: '22.7%',
+          actualCashIn: 0,
+          actualCogsOut: 835195357,
+          actualNetProfit: -835195357,
+          rhSharing: -459357446,
+          vaiSharing: -375837911,
+          projectStatus: 'Delivery Executed'
+        }
+      ],
+      invoices: []
+    };
+
+    function formatIDR(num) {
+      const n = Number(num) || 0;
+      const prefix = n < 0 ? '-Rp ' : 'Rp ';
+      return prefix + Math.abs(Math.round(n)).toLocaleString('id-ID');
+    }
+
+    function showBanner(msg, type = 'info') {
+      const banner = document.getElementById('statusBanner');
+      banner.className = 'rounded-lg p-3 text-sm flex items-center justify-between ' +
+        (type === 'error' ? 'bg-red-50 text-red-700 border border-red-200' :
+         type === 'warn' ? 'bg-amber-50 text-amber-800 border border-amber-200' :
+         'bg-emerald-50 text-emerald-800 border border-emerald-200');
+      banner.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.classList.add('hidden')" class="font-bold ml-4">✕</button>`;
+      banner.classList.remove('hidden');
+    }
+
+    function switchTab(tabName) {
+      ['dashboard', 'projects', 'invoices'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById('tab-' + t);
+        if (t === tabName) {
+          btn.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-white';
+        } else {
+          btn.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200';
+        }
+      });
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      document.getElementById(id).classList.add('flex');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      document.getElementById(id).classList.remove('flex');
+    }
+
+    function openApiModal() {
+      document.getElementById('apiUrlInput').value = localStorage.getItem(STORAGE_KEY) || '';
+      openModal('apiModal');
+    }
+
+    function saveApiUrl() {
+      const url = document.getElementById('apiUrlInput').value.trim();
+      if (url) {
+        localStorage.setItem(STORAGE_KEY, url);
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+      closeModal('apiModal');
+      fetchDashboardData();
+    }
+
+    async function fetchDashboardData() {
+      const apiUrl = localStorage.getItem(STORAGE_KEY);
+      if (!apiUrl) {
+        appState = SAMPLE_DATA;
+        renderAll();
+        showBanner('Mode Pratinjau: Klik "Koneksi API" di kanan atas untuk menghubungkan Google Apps Script URL Anda.', 'warn');
+        return;
+      }
+
+      showBanner('Memuat data terbaru dari Google Sheets...', 'info');
+      try {
+        const res = await fetch(`${apiUrl}?action=getAll`);
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message || 'Gagal mengambil data');
+
+        appState = json;
+        renderAll();
+        document.getElementById('lastUpdatedText').textContent = 'Sinkron terakhir: ' + new Date().toLocaleTimeString('id-ID');
+        showBanner('Data HARLA Dashboard berhasil disinkronkan.', 'info');
+      } catch (err) {
+        showBanner('Gagal terhubung ke Apps Script: ' + err.message, 'error');
+      }
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderChart();
+      renderProjectTable();
+      renderInvoiceTable();
+    }
+
+    function renderSummary() {
+      const s = appState.summary || {};
+      document.getElementById('kpiFinalValue').textContent = formatIDR(s.totalFinalValue);
+      document.getElementById('kpiProjectCount').textContent = `${s.totalProjects || 0} Proyek aktif/tercatat`;
+
+      document.getElementById('kpiCashIn').textContent = formatIDR(s.totalCashIn);
+      document.getElementById('kpiCogsOut').textContent = `COGS Out: ${formatIDR(s.totalCogsOut)}`;
+
+      const netEl = document.getElementById('kpiNetProfit');
+      netEl.textContent = formatIDR(s.totalActualNetProfit);
+      netEl.className = 'text-xl font-bold mt-1 ' + ((s.totalActualNetProfit || 0) < 0 ? 'text-red-600' : 'text-emerald-600');
+      document.getElementById('kpiSharingSplit').textContent = `RH: ${formatIDR(s.totalRhSharing)} | VAI: ${formatIDR(s.totalVaiSharing)}`;
+
+      document.getElementById('kpiOutstandingInv').textContent = formatIDR(s.totalOutstandingInvoice);
+      document.getElementById('kpiTotalInv').textContent = `Total Tagihan: ${formatIDR(s.totalInvoiceAmount)}`;
+
+      document.getElementById('cardRhSharing').textContent = formatIDR(s.totalRhSharing);
+      document.getElementById('cardVaiSharing').textContent = formatIDR(s.totalVaiSharing);
+      document.getElementById('cardPaidInv').textContent = formatIDR(s.totalPaidInvoice);
+
+      const paidPct = s.totalInvoiceAmount > 0 ? ((s.totalPaidInvoice / s.totalInvoiceAmount) * 100).toFixed(1) + '%' : '0%';
+      document.getElementById('cardPaidPct').textContent = paidPct;
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById('projectChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+
+      const topProjects = (appState.projects || []).slice(0, 10);
+      const labels = topProjects.map(p => p.olNumber);
+      const finalVals = topProjects.map(p => p.finalValue / 1e6);
+      const cashIns = topProjects.map(p => p.actualCashIn / 1e6);
+      const cogsOuts = topProjects.map(p => p.actualCogsOut / 1e6);
+
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: 'Final Value (Juta Rp)', data: finalVals, backgroundColor: '#1e293b', borderRadius: 4 },
+            { label: 'Actual Cash In (Juta Rp)', data: cashIns, backgroundColor: '#10b981', borderRadius: 4 },
+            { label: 'Actual COGS Out (Juta Rp)', data: cogsOuts, backgroundColor: '#f59e0b', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    function renderProjectTable() {
+      const tbody = document.getElementById('projectTableBody');
+      const query = document.getElementById('searchProject').value.toLowerCase();
+      const statusFilter = document.getElementById('filterProjectStatus').value;
+
+      const filtered = (appState.projects || []).filter(p => {
+        const matchText = [p.olNumber, p.customer, p.sow, p.area].join(' ').toLowerCase().includes(query);
+        const matchStatus = !statusFilter || p.projectStatus === statusFilter;
+        return matchText && matchStatus;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="13" class="px-4 py-8 text-center text-slate-400">Tidak ada data proyek yang cocok.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2.5 font-bold text-slate-900 whitespace-nowrap">${p.olNumber}</td>
+          <td class="px-3 py-2.5 text-slate-600 whitespace-nowrap">${p.woDate}</td>
+          <td class="px-3 py-2.5">
+            <div class="font-semibold text-slate-800">${p.customer}</div>
+            <div class="text-slate-500">${p.sow} ${p.area ? '(' + p.area + ')' : ''}</div>
+          </td>
+          <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatIDR(p.finalValue)}</td>
+          <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatIDR(p.finalCogs)}</td>
+          <td class="px-3 py-2.5 text-right font-medium text-blue-700 whitespace-nowrap">${formatIDR(p.netProfitEst)}</td>
+          <td class="px-3 py-2.5 text-center">${p.npm}</td>
+          <td class="px-3 py-2.5 text-right text-emerald-700 whitespace-nowrap">${formatIDR(p.actualCashIn)}</td>
+          <td class="px-3 py-2.5 text-right text-amber-700 whitespace-nowrap">${formatIDR(p.actualCogsOut)}</td>
+          <td class="px-3 py-2.5 text-right font-bold ${p.actualNetProfit < 0 ? 'text-red-600' : 'text-emerald-700'} whitespace-nowrap">${formatIDR(p.actualNetProfit)}</td>
+          <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatIDR(p.rhSharing)}</td>
+          <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatIDR(p.vaiSharing)}</td>
+          <td class="px-3 py-2.5 text-center whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">${p.projectStatus}</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderInvoiceTable() {
+      const tbody = document.getElementById('invoiceTableBody');
+      const query = document.getElementById('searchInvoice').value.toLowerCase();
+      const statusFilter = document.getElementById('filterInvoiceStatus').value;
+
+      const filtered = (appState.invoices || []).filter(inv => {
+        const matchText = [inv.nomorInvoice, inv.nomorOl, inv.customerName, inv.fakturNumber, inv.sow].join(' ').toLowerCase().includes(query);
+        const matchStatus = !statusFilter ||
+          (statusFilter === 'OPEN' && inv.outstandingPayment > 0) ||
+          (statusFilter === 'PAID' && inv.outstandingPayment <= 0);
+        return matchText && matchStatus;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">Belum ada data invoice atau tidak ditemukan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(inv => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2.5 whitespace-nowrap">${inv.invoiceDate}</td>
+          <td class="px-3 py-2.5 font-bold text-slate-900 whitespace-nowrap">${inv.nomorInvoice}</td>
+          <td class="px-3 py-2.5 text-slate-700 whitespace-nowrap">${inv.nomorOl}</td>
+          <td class="px-3 py-2.5">
+            <div class="font-semibold text-slate-800">${inv.customerName}</div>
+            <div class="text-slate-500">${inv.sow}</div>
+          </td>
+          <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatIDR(inv.dpp)}</td>
+          <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatIDR(inv.ppn)}</td>
+          <td class="px-3 py-2.5 text-right font-semibold whitespace-nowrap">${formatIDR(inv.total)}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap">${inv.fakturNumber || '-'}</td>
+          <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatIDR(inv.pph)}</td>
+          <td class="px-3 py-2.5 text-right text-emerald-700 whitespace-nowrap">${formatIDR(inv.totalPayment)}</td>
+          <td class="px-3 py-2.5 text-right font-bold ${inv.outstandingPayment > 0 ? 'text-amber-600' : 'text-slate-400'} whitespace-nowrap">${formatIDR(inv.outstandingPayment)}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function submitProject(e) {
+      e.preventDefault();
+      const apiUrl = localStorage.getItem(STORAGE_KEY);
+      if (!apiUrl) {
+        alert('Hubungkan Google Apps Script URL terlebih dahulu lewat tombol Koneksi API.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSaveProject');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const formData = Object.fromEntries(new FormData(e.target).entries());
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'addProject', data: formData })
+        });
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message);
+
+        closeModal('projectModal');
+        e.target.reset();
+        await fetchDashboardData();
+        showBanner(json.message, 'info');
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Proyek';
+      }
+    }
+
+    async function submitInvoice(e) {
+      e.preventDefault();
+      const apiUrl = localStorage.getItem(STORAGE_KEY);
+      if (!apiUrl) {
+        alert('Hubungkan Google Apps Script URL terlebih dahulu lewat tombol Koneksi API.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSaveInvoice');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const formData = Object.fromEntries(new FormData(e.target).entries());
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'addInvoice', data: formData })
+        });
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message);
+
+        closeModal('invoiceModal');
+        e.target.reset();
+        await fetchDashboardData();
+        showBanner(json.message, 'info');
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Invoice';
+      }
+    }
+
+    function exportToExcel() {
+      const wb = XLSX.utils.book_new();
+      const wsProjects = XLSX.utils.json_to_sheet(appState.projects || []);
+      const wsInvoices = XLSX.utils.json_to_sheet(appState.invoices || []);
+      XLSX.utils.book_append_sheet(wb, wsProjects, 'Project Monitoring');
+      XLSX.utils.book_append_sheet(wb, wsInvoices, 'Rekapitulasi Invoice');
+      XLSX.writeFile(wb, 'HARLA_Dashboard_Export.xlsx');
+    }
+
+    // Inisialisasi saat halaman dibuka
+    fetchDashboardData();
+  </script>
+</body>
+</html>
