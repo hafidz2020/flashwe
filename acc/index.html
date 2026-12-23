@@ -47,15 +47,25 @@
         <button onclick="fetchAllData()" id="btnRefresh" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg border border-slate-700 transition">
           ↻ Sinkronkan
         </button>
-        <button onclick="openExportExcelModal()" class="bg-teal-700 hover:bg-teal-600 text-xs font-semibold px-3 py-2 rounded-lg border border-teal-600 transition">
-          📊 Export Excel
-        </button>
-        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-lg border border-slate-700 transition">
-          🖨 Cetak / PDF
-        </button>
-        <button onclick="openConfigModal()" class="bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold px-3 py-2 rounded-lg transition">
-          ⚙ Perusahaan & API
-        </button>
+
+        <!-- DROPDOWN MENU AKSI & PENGATURAN -->
+        <div class="relative nav-dropdown">
+          <button type="button" onclick="toggleNavDropdown('menu-top-actions', event)" class="bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold px-3.5 py-2 rounded-lg transition inline-flex items-center gap-1.5">
+            ⚙ Menu <span class="text-[10px]">▾</span>
+          </button>
+          <div id="menu-top-actions" class="nav-dropdown-panel hidden absolute right-0 mt-1.5 w-52 bg-slate-800 border border-slate-700 rounded-lg shadow-xl py-1.5 z-50 text-xs">
+            <button type="button" onclick="closeAllNavDropdowns(); openExportExcelModal();" class="w-full text-left px-4 py-2 text-slate-200 hover:bg-slate-700 hover:text-emerald-400 flex items-center gap-2.5">
+              <span>📊</span> <span>Export Excel</span>
+            </button>
+            <button type="button" onclick="closeAllNavDropdowns(); window.print();" class="w-full text-left px-4 py-2 text-slate-200 hover:bg-slate-700 hover:text-emerald-400 flex items-center gap-2.5">
+              <span>🖨</span> <span>Cetak / PDF</span>
+            </button>
+            <div class="border-t border-slate-700 my-1"></div>
+            <button type="button" onclick="closeAllNavDropdowns(); openConfigModal();" class="w-full text-left px-4 py-2 text-emerald-400 font-semibold hover:bg-slate-700 flex items-center gap-2.5">
+              <span>⚙</span> <span>Perusahaan & API</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -531,10 +541,13 @@
     <!-- 5. MASTER COA & TUTUP BUKU -->
     <section id="tab-master" class="tab-section hidden space-y-6">
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
+        <div class="max-w-2xl">
           <h2 class="text-base font-bold text-slate-800">Tutup Buku Periode (<span id="closePeriodTitle"></span>)</h2>
-          <p class="text-xs text-slate-500">Mengunci jurnal periode ini (Closed) dan memindahkan saldo akhir Neraca + Laba Bersih menjadi Saldo Awal bulan berikutnya. Untuk membuka kembali, ubah status menjadi Open di tab Log_Tutup_Buku Google Sheets lalu klik Sinkronkan.</p>
-          <p id="closePeriodStatusNote" class="text-xs font-semibold mt-1.5 text-slate-600"></p>
+          <p class="text-xs text-slate-500 mt-1">
+            <strong>Bulanan (Jan–Nov):</strong> Mengunci periode (Closed) agar jurnal tidak berubah; saldo akhir otomatis diteruskan ke bulan berikutnya.<br/>
+            <strong>Akhir Tahun (Desember):</strong> Membuat <strong>Jurnal Penutup (CLO-YYYY12)</strong> untuk menutup akun Pendapatan, HPP, dan Beban ke <em>Laba Ditahan</em> lalu mengunci periode.
+          </p>
+          <p id="closePeriodStatusNote" class="text-xs font-semibold mt-2 text-slate-600"></p>
         </div>
         <button onclick="executeClosePeriod()" id="btnClosePeriod" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-4 py-2.5 rounded-lg">
           🔒 Tutup Buku Periode Ini
@@ -834,7 +847,6 @@ async function switchCompany(companyId) {
 
   localStorage.setItem(STORAGE_ACTIVE_ID_KEY, target.id);
 
-  // Reset state & filter akun/entitas milik perusahaan sebelumnya
   DB = { coa: [], saldoAwal: [], jurnal: [], pembantu: [], logTutupBuku: [] };
   EDITING_JOURNAL_ID = null;
   document.getElementById("glAccountInput").value = "";
@@ -1211,21 +1223,35 @@ function generateNextJournalId() {
 }
 
 /* ==================== CORE ACCOUNTING ENGINE ==================== */
-function computeWorksheetForPeriod(targetPeriode, memo = {}) {
-  if (memo[targetPeriode]) return memo[targetPeriode];
+function computeWorksheetForPeriod(targetPeriode, memo = {}, options = {}) {
+  const { excludeClosingForIS = false } = options;
+  const cacheKey = `${targetPeriode}_${excludeClosingForIS ? "noCLO" : "withCLO"}`;
+  if (memo[cacheKey]) return memo[cacheKey];
 
   const [yStr, mStr] = targetPeriode.split("-");
   const mNum = Number(mStr);
   const hasExplicitSa = DB.saldoAwal.some(r => normalizePeriodKey(r.Periode) === targetPeriode);
   let prevWs = null;
 
-  if (!hasExplicitSa && mNum > 1) {
-    const prevP = `${yStr}-${String(mNum - 1).padStart(2, "0")}`;
-    prevWs = computeWorksheetForPeriod(prevP, memo);
+  if (!hasExplicitSa) {
+    const prevP = mNum > 1
+      ? `${yStr}-${String(mNum - 1).padStart(2, "0")}`
+      : `${Number(yStr) - 1}-12`;
+    const prevYear = prevP.slice(0, 4);
+    const hasPrevData = DB.jurnal.some(r => String(r.Tanggal).startsWith(prevYear)) ||
+                        DB.saldoAwal.some(r => normalizePeriodKey(r.Periode).startsWith(prevYear));
+    if (hasPrevData) {
+      // Periode sebelumnya selalu menggunakan saldo akhir riil (termasuk jurnal CLO- jika akhir tahun)
+      prevWs = computeWorksheetForPeriod(prevP, memo, { excludeClosingForIS: false });
+    }
   }
 
   const periodSa = DB.saldoAwal.filter(r => normalizePeriodKey(r.Periode) === targetPeriode);
-  const periodJurnal = DB.jurnal.filter(r => String(r.Tanggal).startsWith(targetPeriode));
+  const periodJurnal = DB.jurnal.filter(r => {
+    if (!String(r.Tanggal).startsWith(targetPeriode)) return false;
+    if (excludeClosingForIS && String(r.ID_Jurnal || "").startsWith("CLO-")) return false;
+    return true;
+  });
 
   const rows = DB.coa.map(acc => {
     const code = normalizeCode(acc.Kode_Akun);
@@ -1276,19 +1302,22 @@ function computeWorksheetForPeriod(targetPeriode, memo = {}) {
   };
 
   const labaBersihBulan = totals.lrK - totals.lrD;
-  const labaYtdBerjalan = (!hasExplicitSa && prevWs)
+  const labaYtdBerjalan = (!hasExplicitSa && prevWs && mNum > 1)
     ? (prevWs.labaYtdBerjalan + labaBersihBulan)
     : labaBersihBulan;
 
   const byCode = Object.fromEntries(rows.map(r => [r.Kode_Akun, r]));
   const result = { rows, byCode, totals, labaBersih: labaBersihBulan, labaYtdBerjalan };
-  memo[targetPeriode] = result;
+  memo[cacheKey] = result;
   return result;
 }
 
 function computeDirectCashFlowForPeriod(targetPeriode, memo = {}) {
   const ws = computeWorksheetForPeriod(targetPeriode, memo);
-  const periodJurnal = DB.jurnal.filter(r => String(r.Tanggal).startsWith(targetPeriode));
+  const periodJurnal = DB.jurnal.filter(r =>
+    String(r.Tanggal).startsWith(targetPeriode) &&
+    !String(r.ID_Jurnal || "").startsWith("CLO-")
+  );
   const kasAccounts = ws.rows.filter(w => String(w.Sub_Kategori).toLowerCase().includes("kas"));
   const kasCodes = new Set(kasAccounts.map(k => normalizeCode(k.Kode_Akun)));
   const kasAwal = sumBy(kasAccounts, "saldoAwalNet");
@@ -1355,7 +1384,7 @@ function computeDirectCashFlowForPeriod(targetPeriode, memo = {}) {
 }
 
 function computeIndirectCashFlowForPeriod(targetPeriode, memo = {}) {
-  const ws = computeWorksheetForPeriod(targetPeriode, memo);
+  const ws = computeWorksheetForPeriod(targetPeriode, memo, { excludeClosingForIS: true });
   const kasAccounts = ws.rows.filter(w => String(w.Sub_Kategori).toLowerCase().includes("kas"));
   const kasCodes = new Set(kasAccounts.map(k => normalizeCode(k.Kode_Akun)));
   const kasAwal = sumBy(kasAccounts, "saldoAwalNet");
@@ -1462,13 +1491,17 @@ function recalculateAll() {
 function renderDashboard(periodJurnal) {
   const kas = CALC.worksheet.filter(w => String(w.Sub_Kategori).toLowerCase().includes("kas")).reduce((s, w) => s + w.saldoAkhirNet, 0);
   const aset = CALC.worksheet.filter(w => w.Kategori === "Aset").reduce((s, w) => s + (w.bsD - w.bsK), 0);
-  const pendapatan = CALC.worksheet.filter(w => w.Kategori === "Pendapatan").reduce((s, w) => s + w.saldoAkhirNet, 0);
+
+  // Untuk KPI Pendapatan & Laba periode ini, gunakan worksheet tanpa jurnal CLO- agar tetap mencerminkan aktivitas bulan berjalan
+  const wsOperational = computeWorksheetForPeriod(CALC.periode, {}, { excludeClosingForIS: true });
+  const pendapatan = wsOperational.rows.filter(w => w.Kategori === "Pendapatan").reduce((s, w) => s + w.saldoAkhirNet, 0);
+  const labaPeriode = wsOperational.labaBersih;
 
   document.getElementById("kpi-kas").textContent = formatRp(kas);
   document.getElementById("kpi-aset").textContent = formatRp(aset);
   document.getElementById("kpi-pendapatan").textContent = formatRp(pendapatan);
-  document.getElementById("kpi-laba").textContent = formatRp(CALC.labaBersih);
-  document.getElementById("kpi-laba").className = `text-2xl font-bold mt-1 num text-left ${CALC.labaBersih >= 0 ? "text-emerald-600" : "text-rose-600"}`;
+  document.getElementById("kpi-laba").textContent = formatRp(labaPeriode);
+  document.getElementById("kpi-laba").className = `text-2xl font-bold mt-1 num text-left ${labaPeriode >= 0 ? "text-emerald-600" : "text-rose-600"}`;
 
   const latest = [...periodJurnal].reverse().slice(0, 15);
   document.getElementById("recentJournalBody").innerHTML = latest.length ? latest.map(r => {
@@ -1544,7 +1577,10 @@ function renderJournalList() {
 
   let html = "";
   groups.forEach((grp, gIdx) => {
-    const bgClass = gIdx % 2 === 0 ? "bg-white" : "bg-slate-50/60";
+    const isClosingJournal = String(grp.id).startsWith("CLO-");
+    const bgClass = isClosingJournal
+      ? "bg-amber-50/70"
+      : (gIdx % 2 === 0 ? "bg-white" : "bg-slate-50/60");
     const rowSpan = grp.lines.length;
 
     grp.lines.forEach((line, idx) => {
@@ -1558,7 +1594,10 @@ function renderJournalList() {
       if (idx === 0) {
         html += `
           <td rowspan="${rowSpan}" class="px-3 py-2 align-top whitespace-nowrap font-medium">${grp.tanggal}</td>
-          <td rowspan="${rowSpan}" class="px-3 py-2 align-top font-mono font-semibold text-slate-800 whitespace-nowrap">${grp.id}</td>
+          <td rowspan="${rowSpan}" class="px-3 py-2 align-top font-mono font-semibold text-slate-800 whitespace-nowrap">
+            ${grp.id}
+            ${isClosingJournal ? `<span class="ml-1 px-1.5 py-0.5 text-[10px] rounded bg-amber-200 text-amber-900 font-bold">CLOSING</span>` : ""}
+          </td>
           <td rowspan="${rowSpan}" class="px-3 py-2 align-top text-slate-600 whitespace-nowrap">${grp.noBukti || "-"}</td>
         `;
       }
@@ -1575,6 +1614,8 @@ function renderJournalList() {
       if (idx === 0) {
         if (isClosed) {
           html += `<td rowspan="${rowSpan}" class="px-3 py-2 align-top text-center text-rose-500 font-semibold italic no-print">🔒 Terkunci</td>`;
+        } else if (isClosingJournal) {
+          html += `<td rowspan="${rowSpan}" class="px-3 py-2 align-top text-center text-amber-700 font-semibold italic no-print">Jurnal Penutup</td>`;
         } else {
           html += `
             <td rowspan="${rowSpan}" class="px-3 py-2 align-top text-center whitespace-nowrap no-print">
@@ -1664,7 +1705,7 @@ function computeSubsidiaryStats(entityCode, accFilter, periode, normal) {
 
   const validSaPeriods = Array.from(new Set(
     DB.saldoAwal
-      .filter(r => normalizePeriodKey(r.Periode).startsWith(year) && normalizePeriodKey(r.Periode) <= periode && matchEntityAndAcc(r))
+      .filter(r => normalizePeriodKey(r.Periode) <= periode && matchEntityAndAcc(r))
       .map(r => normalizePeriodKey(r.Periode))
   )).sort();
 
@@ -2191,14 +2232,16 @@ function renderIncomeStatement() {
     : "bg-white rounded-xl shadow-sm border border-slate-200 p-6 max-w-4xl mx-auto";
 
   const memo = {};
+  const isOpts = { excludeClosingForIS: true };
 
   if (mode === "single") {
     titleEl.textContent = "LAPORAN LABA RUGI";
     labelEl.textContent = `Periode: ${periode}`;
 
-    const pendapatan = CALC.worksheet.filter(w => w.Kategori === "Pendapatan" && w.saldoAkhirNet !== 0);
-    const hpp = CALC.worksheet.filter(w => w.Kategori === "HPP" && w.saldoAkhirNet !== 0);
-    const beban = CALC.worksheet.filter(w => w.Kategori === "Beban" && w.saldoAkhirNet !== 0);
+    const wsSingle = computeWorksheetForPeriod(periode, memo, isOpts);
+    const pendapatan = wsSingle.rows.filter(w => w.Kategori === "Pendapatan" && w.saldoAkhirNet !== 0);
+    const hpp = wsSingle.rows.filter(w => w.Kategori === "HPP" && w.saldoAkhirNet !== 0);
+    const beban = wsSingle.rows.filter(w => w.Kategori === "Beban" && w.saldoAkhirNet !== 0);
 
     const totPendapatan = sumBy(pendapatan, "saldoAkhirNet");
     const totHpp = sumBy(hpp, "saldoAkhirNet");
@@ -2245,8 +2288,8 @@ function renderIncomeStatement() {
     titleEl.textContent = "LAPORAN LABA RUGI KOMPARATIF (MoM)";
     labelEl.textContent = `Perbandingan Bulan Sebelumnya: ${periode} vs ${compPeriode}`;
 
-    const wsCurr = computeWorksheetForPeriod(periode, memo);
-    const wsPrev = computeWorksheetForPeriod(compPeriode, memo);
+    const wsCurr = computeWorksheetForPeriod(periode, memo, isOpts);
+    const wsPrev = computeWorksheetForPeriod(compPeriode, memo, isOpts);
 
     const buildTwoColRows = (kategori, sectionTitle, totalTitle) => {
       const accs = DB.coa.filter(c => c.Kategori === kategori);
@@ -2341,7 +2384,7 @@ function renderIncomeStatement() {
   labelEl.textContent = `Periode Januari – Desember ${year} (dalam Rupiah)`;
 
   const months = Array.from({ length: 12 }, (_, idx) => `${year}-${String(idx + 1).padStart(2, "0")}`);
-  const wsMonths = months.map(m => computeWorksheetForPeriod(m, memo));
+  const wsMonths = months.map(m => computeWorksheetForPeriod(m, memo, isOpts));
 
   const buildYearGroup = (kategori, title, totalLabel) => {
     const accs = DB.coa.filter(c => c.Kategori === kategori);
@@ -3292,8 +3335,10 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
 
 function buildIncomeStatementAoa(companyName, periode, memo) {
   const mode = document.getElementById("lrCompareMode").value;
+  const isOpts = { excludeClosingForIS: true };
 
   if (mode === "single") {
+    const wsSingle = computeWorksheetForPeriod(periode, memo, isOpts);
     const aoa = [
       [companyName],
       ["LAPORAN LABA RUGI"],
@@ -3302,9 +3347,9 @@ function buildIncomeStatementAoa(companyName, periode, memo) {
       ["Kode Akun", "Nama Akun", "Jumlah (Rp)"]
     ];
 
-    const pendapatan = CALC.worksheet.filter(w => w.Kategori === "Pendapatan" && w.saldoAkhirNet !== 0);
-    const hpp = CALC.worksheet.filter(w => w.Kategori === "HPP" && w.saldoAkhirNet !== 0);
-    const beban = CALC.worksheet.filter(w => w.Kategori === "Beban" && w.saldoAkhirNet !== 0);
+    const pendapatan = wsSingle.rows.filter(w => w.Kategori === "Pendapatan" && w.saldoAkhirNet !== 0);
+    const hpp = wsSingle.rows.filter(w => w.Kategori === "HPP" && w.saldoAkhirNet !== 0);
+    const beban = wsSingle.rows.filter(w => w.Kategori === "Beban" && w.saldoAkhirNet !== 0);
 
     const totPendapatan = sumBy(pendapatan, "saldoAkhirNet");
     const totHpp = sumBy(hpp, "saldoAkhirNet");
@@ -3333,8 +3378,8 @@ function buildIncomeStatementAoa(companyName, periode, memo) {
 
   if (mode === "prev_month") {
     const compPeriode = getPreviousMonthPeriod(periode);
-    const wsCurr = computeWorksheetForPeriod(periode, memo);
-    const wsPrev = computeWorksheetForPeriod(compPeriode, memo);
+    const wsCurr = computeWorksheetForPeriod(periode, memo, isOpts);
+    const wsPrev = computeWorksheetForPeriod(compPeriode, memo, isOpts);
 
     const aoa = [
       [companyName],
@@ -3373,7 +3418,7 @@ function buildIncomeStatementAoa(companyName, periode, memo) {
 
   const year = periode.split("-")[0];
   const months = Array.from({ length: 12 }, (_, idx) => `${year}-${String(idx + 1).padStart(2, "0")}`);
-  const wsMonths = months.map(m => computeWorksheetForPeriod(m, memo));
+  const wsMonths = months.map(m => computeWorksheetForPeriod(m, memo, isOpts));
 
   const aoa = [
     [companyName],
@@ -3789,6 +3834,10 @@ function autoDetectCashChecklist(preserveExisting = false) {
 }
 
 function startEditJournal(idJurnal) {
+  if (String(idJurnal).startsWith("CLO-")) {
+    return alert("Jurnal Penutup (CLO-) tidak dapat diubah dari form jurnal biasa.");
+  }
+
   const lines = DB.jurnal.filter(r => String(r.ID_Jurnal) === String(idJurnal));
   if (!lines.length) return alert("Data jurnal tidak ditemukan.");
 
@@ -3839,6 +3888,10 @@ function cancelEditJournal() {
 }
 
 async function deleteJournalById(idJurnal) {
+  if (String(idJurnal).startsWith("CLO-")) {
+    return alert("Jurnal Penutup (CLO-) tidak dapat dihapus langsung.");
+  }
+
   const targetLine = DB.jurnal.find(r => String(r.ID_Jurnal) === String(idJurnal));
   if (targetLine && isPeriodClosed(normalizePeriodKey(targetLine.Tanggal))) {
     return alert(`Jurnal ${idJurnal} berada pada periode yang sudah Closed (terkunci) dan tidak dapat dihapus.`);
@@ -3973,112 +4026,203 @@ async function submitJournal() {
   }
 }
 
-/* ==================== PERIOD CLOSING ==================== */
+/* ==================== PERIOD CLOSING (JURNAL PENUTUP CLO-YYYYMM) ==================== */
 async function executeClosePeriod() {
   const activeCompany = getActiveCompanyProfile();
   if (!activeCompany) return openConfigModal();
 
   const periode = CALC.periode;
   const [y, m] = periode.split("-").map(Number);
-  const nextDate = new Date(y, m, 1);
-  const nextPeriode = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`;
+  const isDecember = m === 12;
 
-  if (!confirm(`Tutup buku periode ${periode} untuk ${activeCompany.name} dan pindahkan saldo akhir ke Saldo Awal ${nextPeriode}?`)) return;
-
-  const nextBalances = [];
-  let retainedEarningsApplied = false;
   const reAccount = DB.coa.find(c => c.Kategori === "Ekuitas" && c.Nama_Akun.toLowerCase().includes("ditahan"))
                  || DB.coa.filter(c => c.Kategori === "Ekuitas").slice(-1)[0];
 
-  CALC.worksheet.forEach(w => {
-    if (!["Aset", "Liabilitas", "Ekuitas"].includes(w.Kategori)) return;
-    let d = w.bsD;
-    let k = w.bsK;
-
-    if (reAccount && normalizeCode(w.Kode_Akun) === normalizeCode(reAccount.Kode_Akun)) {
-      const net = (d - k) - CALC.labaBersih;
-      d = net > 0 ? net : 0;
-      k = net < 0 ? Math.abs(net) : 0;
-      retainedEarningsApplied = true;
-    }
-
-    if (d > 0 || k > 0) {
-      nextBalances.push({ Kode_Akun: w.Kode_Akun, Kode_Pembantu: "", Debit: d, Kredit: k });
-    }
-  });
-
-  if (!retainedEarningsApplied && reAccount && CALC.labaBersih !== 0) {
-    nextBalances.push({
-      Kode_Akun: reAccount.Kode_Akun,
-      Kode_Pembantu: "",
-      Debit: CALC.labaBersih < 0 ? Math.abs(CALC.labaBersih) : 0,
-      Kredit: CALC.labaBersih > 0 ? CALC.labaBersih : 0
-    });
+  if (!reAccount) {
+    return alert("Akun Ekuitas / Laba Ditahan tidak ditemukan di COA. Tambahkan akun Laba Ditahan terlebih dahulu.");
   }
 
+  const closingId = `CLO-${y}${String(m).padStart(2, "0")}`;
+  const alreadyHasClosing = DB.jurnal.some(r => String(r.ID_Jurnal) === closingId);
+
+  const confirmMsg = isDecember
+    ? `Tutup Buku Akhir Tahun (${periode}) — ${activeCompany.name}:\n` +
+      `• Sistem akan membuat Jurnal Penutup (${closingId}) untuk menutup seluruh saldo Pendapatan, HPP, dan Beban tahun ${y} ke akun "${reAccount.Kode_Akun} - ${reAccount.Nama_Akun}".\n` +
+      `• Periode ${periode} akan dikunci (Closed).\n\nLanjutkan?`
+    : `Tutup Buku Bulanan (${periode}) — ${activeCompany.name}:\n` +
+      `• Sistem akan mengunci periode ${periode} (Closed) agar jurnal tidak berubah.\n` +
+      `• Saldo akhir otomatis diteruskan ke bulan berikutnya tanpa membuat jurnal penutup (agar akumulasi Laba Rugi tahun ${y} tetap utuh).\n\nLanjutkan?`;
+
+  if (!confirm(confirmMsg)) return;
+
+  const closingLines = [];
+  if (isDecember && !alreadyHasClosing) {
+    const yearPrefix = String(y);
+    const lastDay = new Date(y, m, 0).getDate();
+    const closingDate = `${periode}-${String(lastDay).padStart(2, "0")}`;
+
+    let totalPendapatanNet = 0; // Saldo Kredit bersih
+    let totalBebanHppNet = 0;   // Saldo Debit bersih
+
+    DB.coa.forEach(acc => {
+      const cat = String(acc.Kategori || "");
+      if (!["Pendapatan", "HPP", "Beban"].includes(cat)) return;
+
+      const code = normalizeCode(acc.Kode_Akun);
+      const saYear = DB.saldoAwal.filter(r => normalizePeriodKey(r.Periode).startsWith(yearPrefix) && normalizeCode(r.Kode_Akun) === code);
+      const jYear = DB.jurnal.filter(r => String(r.Tanggal).startsWith(yearPrefix) && normalizeCode(r.Kode_Akun) === code && !String(r.ID_Jurnal).startsWith("CLO-"));
+
+      const totD = sumBy(saYear, "Debit") + sumBy(jYear, "Debit");
+      const totK = sumBy(saYear, "Kredit") + sumBy(jYear, "Kredit");
+      const net = totD - totK; // Positif = Saldo Debit, Negatif = Saldo Kredit
+
+      if (Math.abs(net) < 0.01) return;
+
+      if (net < 0) {
+        const amt = Math.abs(net);
+        totalPendapatanNet += amt;
+        closingLines.push({
+          ID_Jurnal: closingId,
+          Tanggal: closingDate,
+          No_Bukti: `CLOSING-${y}`,
+          Kode_Akun: code,
+          Kode_Pembantu: "",
+          Keterangan: `Jurnal Penutup ${periode} — ${acc.Nama_Akun}`,
+          Debit: amt,
+          Kredit: 0,
+          Kategori_Arus_Kas: ""
+        });
+      } else {
+        totalBebanHppNet += net;
+        closingLines.push({
+          ID_Jurnal: closingId,
+          Tanggal: closingDate,
+          No_Bukti: `CLOSING-${y}`,
+          Kode_Akun: code,
+          Kode_Pembantu: "",
+          Keterangan: `Jurnal Penutup ${periode} — ${acc.Nama_Akun}`,
+          Debit: 0,
+          Kredit: net,
+          Kategori_Arus_Kas: ""
+        });
+      }
+    });
+
+    const netIncomeYear = totalPendapatanNet - totalBebanHppNet;
+    if (Math.abs(netIncomeYear) >= 0.01) {
+      closingLines.push({
+        ID_Jurnal: closingId,
+        Tanggal: closingDate,
+        No_Bukti: `CLOSING-${y}`,
+        Kode_Akun: normalizeCode(reAccount.Kode_Akun),
+        Kode_Pembantu: "",
+        Keterangan: netIncomeYear >= 0
+          ? `Pemindahan Laba Bersih Tahun ${y} ke Laba Ditahan`
+          : `Pemindahan Rugi Bersih Tahun ${y} ke Laba Ditahan`,
+        Debit: netIncomeYear < 0 ? Math.abs(netIncomeYear) : 0,
+        Kredit: netIncomeYear > 0 ? netIncomeYear : 0,
+        Kategori_Arus_Kas: ""
+      });
+    }
+  }
+
+  const btn = document.getElementById("btnClosePeriod");
+  btn.disabled = true;
+  btn.textContent = "Memproses Tutup Buku...";
+
   try {
-    const res = await fetch(activeCompany.url, {
+    if (closingLines.length >= 2) {
+      const resJurnal = await fetch(activeCompany.url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ token: activeCompany.token, action: "addJournal", lines: closingLines })
+      });
+      const jsonJurnal = await resJurnal.json();
+      if (jsonJurnal.status !== "ok") throw new Error(jsonJurnal.message);
+    }
+
+    const nextDate = new Date(y, m, 1);
+    const nextPeriode = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`;
+
+    const resClose = await fetch(activeCompany.url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ token: activeCompany.token, action: "closePeriod", periode, nextPeriode, labaBersih: CALC.labaBersih, nextBalances })
+      body: JSON.stringify({
+        token: activeCompany.token,
+        action: "closePeriod",
+        periode,
+        nextPeriode,
+        labaBersih: CALC.labaBersih,
+        nextBalances: []
+      })
     });
-    const json = await res.json();
-    if (json.status !== "ok") throw new Error(json.message);
-    showBanner(json.message, "success");
+    const jsonClose = await resClose.json();
+    if (jsonClose.status !== "ok") throw new Error(jsonClose.message);
+
+    showBanner(
+      closingLines.length
+        ? `Tutup buku akhir tahun ${periode} selesai. Jurnal penutup (${closingId}) berhasil dicatat ke ${reAccount.Nama_Akun}.`
+        : `Periode ${periode} berhasil dikunci (Closed).`,
+      "success"
+    );
     await fetchAllData();
   } catch (err) {
     alert("Gagal tutup buku: " + err.message);
+  } finally {
+    btn.disabled = false;
+    recalculateAll();
   }
 }
 
-/* ==================== UI UTILITIES ==================== */
+/* ==================== UTILITIES ==================== */
+function normalizeCode(val) {
+  return String(val ?? "").trim().replace(/\.0+$/, "");
+}
+
+function findCoaByCode(rawCode) {
+  const target = normalizeCode(rawCode);
+  if (!target) return null;
+  let found = DB.coa.find(c => normalizeCode(c.Kode_Akun) === target);
+  if (found) return found;
+  if (/^\d+$/.test(target)) {
+    const numTarget = Number(target);
+    found = DB.coa.find(c => /^\d+$/.test(normalizeCode(c.Kode_Akun)) && Number(normalizeCode(c.Kode_Akun)) === numTarget);
+  }
+  return found || null;
+}
+
 function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return String(str ?? "")
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/"/g, """);
 }
 
 function drillDownAccount(kodeAkun) {
   const acc = findCoaByCode(kodeAkun);
-  document.getElementById("glAccountInput").value = acc ? `${acc.Kode_Akun} — ${acc.Nama_Akun}` : kodeAkun;
-  renderGeneralLedger();
+  document.getElementById("glAccountInput").value = acc ? `${acc.Kode_Akun} — ${acc.Nama_Akun}` : normalizeCode(kodeAkun);
   switchTab("bukubesar");
-}
-
-function normalizeCode(val) {
-  if (val === null || val === undefined) return "";
-  return String(val).trim();
-}
-
-function findCoaByCode(rawCode) {
-  const code = normalizeCode(rawCode);
-  if (!code) return null;
-  return DB.coa.find(c => normalizeCode(c.Kode_Akun) === code)
-      || DB.coa.find(c => normalizeCode(c.Kode_Akun).replace(/\.0+$/, "") === code.replace(/\.0+$/, ""))
-      || null;
+  renderGeneralLedger();
 }
 
 function sumBy(arr, key) {
-  return arr.reduce((sum, item) => sum + (Number(item[key]) || 0), 0);
+  return arr.reduce((s, item) => s + (Number(item[key]) || 0), 0);
 }
 
 function formatNum(n) {
-  return new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Number(n) || 0);
+  return new Intl.NumberFormat("id-ID", { minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(Number(n) || 0);
 }
 
 function formatRp(n) {
   const val = Number(n) || 0;
-  const formatted = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.abs(val));
-  return val < 0 ? `(Rp ${formatted})` : `Rp ${formatted}`;
+  return val < 0 ? `(Rp ${formatNum(Math.abs(val))})` : `Rp ${formatNum(val)}`;
 }
 
 function formatPct(diff, base) {
-  if (!base || base === 0) return diff === 0 ? "0%" : "N/A";
+  if (!base || Math.abs(base) < 0.01) return "-";
   const pct = (diff / Math.abs(base)) * 100;
-  const sign = pct > 0 ? "+" : "";
-  return `${sign}${pct.toFixed(1)}%`;
+  return `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`;
 }
 </script>
 </body>
