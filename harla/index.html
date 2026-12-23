@@ -60,7 +60,7 @@
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500 uppercase">Actual Cash In vs Total Out</p>
           <p id="kpiCashIn" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</p>
-          <p id="kpiCogsOpexOut" class="text-xs text-slate-500 mt-2">COGS + OPEX Out: Rp 0</p>
+          <p id="kpiCogsOpexOut" class="text-xs text-slate-500 mt-2">COGS + Biaya Lain Out: Rp 0</p>
         </div>
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs font-medium text-slate-500 uppercase">Actual Net Profit</p>
@@ -154,19 +154,19 @@
           </button>
         </div>
 
-        <!-- Ringkasan Estimasi vs Realisasi (Actual) per Proyek -->
+        <!-- Ringkasan Estimasi vs Realisasi (Actual) -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <!-- Blok Estimasi -->
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <div class="flex justify-between items-center border-b border-slate-200 pb-1.5">
               <span class="font-bold text-slate-700 uppercase">Proyeksi / Estimasi (RAB)</span>
-              <span id="detEstProfitPct" class="font-bold text-blue-700">Net Margin: 0%</span>
+              <span id="detEstProfitPct" class="font-bold text-blue-700">Est. Margin: 0%</span>
             </div>
             <div class="grid grid-cols-2 gap-y-1.5">
               <span class="text-slate-500">RAB Pendapatan:</span><span id="detEstRev" class="text-right font-semibold">Rp 0</span>
               <span class="text-slate-500">RAB COGS:</span><span id="detEstCogs" class="text-right font-semibold">Rp 0</span>
-              <span class="text-slate-500">Marketing Fee (10%):</span><span id="detEstMkt" class="text-right">Rp 0</span>
-              <span class="text-slate-500">Saving Mitra (3,5%):</span><span id="detEstSav" class="text-right">Rp 0</span>
+              <span class="text-slate-500">Marketing Fee (10% GP):</span><span id="detEstMkt" class="text-right">Rp 0</span>
+              <span class="text-slate-500">Saving Mitra (3,5% Rev):</span><span id="detEstSav" class="text-right">Rp 0</span>
               <span class="text-slate-500">Cost of Fund (1,5%/bln):</span><span id="detEstCof" class="text-right">Rp 0</span>
               <span class="text-slate-700 font-bold border-t pt-1">Estimasi Net Profit:</span><span id="detEstNet" class="text-right font-bold text-blue-700 border-t pt-1">Rp 0</span>
               <span class="text-emerald-700">Est. VAI (51%) / RH (49%):</span><span id="detEstShare" class="text-right font-medium text-emerald-700">Rp 0 / Rp 0</span>
@@ -177,14 +177,15 @@
           <div class="p-4 rounded-xl bg-emerald-50/40 border border-emerald-200 space-y-2">
             <div class="flex justify-between items-center border-b border-emerald-200 pb-1.5">
               <span class="font-bold text-emerald-900 uppercase">Realisasi / Actual (Cash Basis)</span>
-              <span id="detActProfitPct" class="font-bold text-emerald-700">Cash Margin: 0%</span>
+              <span id="detActProfitPct" class="font-bold text-emerald-700">Actual Margin: 0%</span>
             </div>
             <div class="grid grid-cols-2 gap-y-1.5">
               <span class="text-slate-600">Actual Cash-In:</span><span id="detActCashIn" class="text-right font-semibold text-emerald-700">Rp 0</span>
               <span class="text-slate-600">Actual COGS Out:</span><span id="detActCogs" class="text-right font-semibold text-amber-700">Rp 0</span>
               <span class="text-slate-600">Actual Marketing Fee:</span><span id="detActMkt" class="text-right">Rp 0</span>
               <span class="text-slate-600">Actual Saving Mitra:</span><span id="detActSav" class="text-right">Rp 0</span>
-              <span class="text-slate-600">Actual CoF & OPEX Lain:</span><span id="detActCofOpex" class="text-right">Rp 0</span>
+              <span class="text-slate-600">Actual Cost of Fund (CoF):</span><span id="detActCof" class="text-right font-semibold text-rose-700">Rp 0</span>
+              <span class="text-slate-600">Actual OPEX Lainnya:</span><span id="detActOpexOther" class="text-right">Rp 0</span>
               <span class="text-slate-800 font-bold border-t border-emerald-200 pt-1">Actual Net Profit:</span><span id="detActNet" class="text-right font-bold border-t border-emerald-200 pt-1">Rp 0</span>
               <span class="text-emerald-800 font-semibold">Actual VAI (51%) / RH (49%):</span><span id="detActShare" class="text-right font-bold text-emerald-800">Rp 0 / Rp 0</span>
             </div>
@@ -198,10 +199,11 @@
           <button onclick="switchDetailSubTab('rabRevenue')" id="subtab-rabRevenue" class="subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">RAB Pendapatan</button>
           <button onclick="switchDetailSubTab('rabCogs')" id="subtab-rabCogs" class="subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">RAB COGS</button>
           <button onclick="switchDetailSubTab('cashIn')" id="subtab-cashIn" class="subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cash-In Monitoring</button>
-          <button onclick="switchDetailSubTab('cashOut')" id="subtab-cashOut" class="subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Cash-Out (COGS, CoF, Marketing, Saving)</button>
+          <button onclick="switchDetailSubTab('cashOut')" id="subtab-cashOut" class="subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Actual Cash-Out</button>
+          <button onclick="switchDetailSubTab('cofLogs')" id="subtab-cofLogs" class="subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100">Hitung Cost of Fund (CoF)</button>
         </div>
 
-        <button onclick="openDetailFormModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm">
+        <button onclick="openDetailFormModal()" id="btnAddDetailRow" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm">
           + Tambah Baris Item
         </button>
       </div>
@@ -268,17 +270,17 @@
     </div>
   </div>
 
-  <!-- MODAL: ATUR ESTIMASI BIAYA LAIN (CoF, Marketing 10%, Saving Mitra 3.5%) -->
+  <!-- MODAL: ATUR ESTIMASI BIAYA -->
   <div id="estParamsModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl">
       <h3 class="text-base font-bold text-slate-900">Estimasi Komponen Biaya Proyek</h3>
       <form id="estParamsForm" onsubmit="submitEstParams(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Marketing Fee (Default 10% RAB)</label>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Marketing Fee (10% GP)</label>
           <input type="number" name="estMarketingFee" id="inpEstMkt" required class="w-full px-3 py-2 border rounded-lg" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Saving Mitra (Default 3,5% RAB)</label>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Saving Mitra (3,5% Rev)</label>
           <input type="number" name="estSavingMitra" id="inpEstSav" required class="w-full px-3 py-2 border rounded-lg" />
         </div>
         <div>
@@ -299,7 +301,7 @@
 
   <!-- MODAL: TAMBAH / EDIT ITEM DETAIL -->
   <div id="detailItemModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
       <h3 id="detailModalTitle" class="text-base font-bold text-slate-900">Tambah / Edit Item</h3>
       <form id="detailItemForm" onsubmit="submitDetailItem(event)" class="space-y-3 text-sm">
         <input type="hidden" name="id" id="detFieldId" />
@@ -315,7 +317,7 @@
   <!-- MODAL: TAMBAH PROYEK -->
   <div id="projectModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-xl max-w-xl w-full p-6 space-y-4 shadow-xl">
-      <h3 class="text-base font-bold text-slate-900">Tambah Proyek Baru (Otomatis Hitung Marketing 10% & Saving 3.5%)</h3>
+      <h3 class="text-base font-bold text-slate-900">Tambah Proyek Baru</h3>
       <form id="projectForm" onsubmit="submitProject(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">VAI OL Number *</label>
@@ -347,7 +349,7 @@
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Estimasi Durasi CoF (Bulan @ 1,5%)</label>
-          <input type="number" step="any" name="cofMonths" value="0" placeholder="Misal: 3" class="w-full px-3 py-2 border rounded-lg" />
+          <input type="number" step="any" name="cofMonths" value="0" class="w-full px-3 py-2 border rounded-lg" />
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-600 mb-1">Estimasi OPEX Lainnya (Rp)</label>
@@ -407,7 +409,7 @@
     let appState = { summary: {}, projects: [], invoices: [] };
     let currentProject = null;
     let currentSubTab = 'rabRevenue';
-    let currentDetailData = { rabRevenue: [], rabCogs: [], cashIn: [], cashOut: [] };
+    let currentDetailData = { rabRevenue: [], rabCogs: [], cashIn: [], cashOut: [], cofLogs: [] };
     let chartInstance = null;
 
     function formatIDR(num) {
@@ -552,11 +554,11 @@
           </td>
           <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatIDR(p.finalValue)}</td>
           <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatIDR(p.finalCogs)}</td>
-          <td class="px-3 py-2.5 text-right text-slate-600 whitespace-nowrap" title="Mkt: ${formatIDR(p.estMarketing)} | Saving: ${formatIDR(p.estSavingMitra)} | CoF: ${formatIDR(p.estCostOfFund)}">${formatIDR(p.estOpexTotal)}</td>
+          <td class="px-3 py-2.5 text-right text-slate-600 whitespace-nowrap">${formatIDR(p.estOpexTotal)}</td>
           <td class="px-3 py-2.5 text-right font-medium text-blue-700 whitespace-nowrap">${formatIDR(p.netProfitEst)}</td>
           <td class="px-3 py-2.5 text-right text-emerald-700 whitespace-nowrap">${formatIDR(p.actualCashIn)}</td>
           <td class="px-3 py-2.5 text-right text-amber-700 whitespace-nowrap">${formatIDR(p.actualCogsOut)}</td>
-          <td class="px-3 py-2.5 text-right text-purple-700 whitespace-nowrap" title="Mkt: ${formatIDR(p.actualMarketing)} | Saving: ${formatIDR(p.actualSavingMitra)} | CoF: ${formatIDR(p.actualCof)}">${formatIDR(p.actualOpexOut)}</td>
+          <td class="px-3 py-2.5 text-right text-purple-700 whitespace-nowrap">${formatIDR(p.actualOpexOut)}</td>
           <td class="px-3 py-2.5 text-right font-bold ${p.actualNetProfit < 0 ? 'text-red-600' : 'text-emerald-700'} whitespace-nowrap">${formatIDR(p.actualNetProfit)}</td>
           <td class="px-3 py-2.5 text-right font-semibold text-emerald-800 whitespace-nowrap">${formatIDR(p.vaiSharing)}</td>
           <td class="px-3 py-2.5 text-right font-semibold text-blue-800 whitespace-nowrap">${formatIDR(p.rhSharing)}</td>
@@ -594,7 +596,8 @@
           rabRevenue: json.rabRevenue || [],
           rabCogs: json.rabCogs || [],
           cashIn: json.cashIn || [],
-          cashOut: json.cashOut || []
+          cashOut: json.cashOut || [],
+          cofLogs: json.cofLogs || []
         };
         updateDetailSummaryCards();
         renderDetailSubTable();
@@ -614,10 +617,12 @@
       const estCogs = currentDetailData.rabCogs.length > 0
         ? currentDetailData.rabCogs.reduce((s, r) => s + r.subtotal, 0)
         : p.finalCogs;
-      const estMkt = p.estMarketing || Math.round(estRev * 0.10);
-      const estSav = p.estSavingMitra || Math.round(estRev * 0.035);
+      const estGp = estRev - estCogs;
+
+      const estMkt = p.estMarketing || Math.max(0, Math.round(estGp * 0.10));
+      const estSav = p.estSavingMitra || Math.max(0, Math.round(estRev * 0.035));
       const estCof = p.estCostOfFund || 0;
-      const estNet = estRev - estCogs - (estMkt + estSav + estCof);
+      const estNet = estGp - (estMkt + estSav + estCof);
       const estPct = estRev > 0 ? ((estNet / estRev) * 100).toFixed(2) + '%' : '0%';
 
       document.getElementById('detEstProfitPct').textContent = `Est. Margin: ${estPct}`;
@@ -636,7 +641,11 @@
       const actCogs = currentDetailData.cashOut.filter(r => r.kategori === 'COGS').reduce((s, r) => s + r.nilaiCashOut, 0) || p.actualCogsOut;
       const actMkt = currentDetailData.cashOut.filter(r => r.kategori === 'MARKETING').reduce((s, r) => s + r.nilaiCashOut, 0) || p.actualMarketing;
       const actSav = currentDetailData.cashOut.filter(r => r.kategori === 'SAVING_MITRA').reduce((s, r) => s + r.nilaiCashOut, 0) || p.actualSavingMitra;
-      const actCof = currentDetailData.cashOut.filter(r => r.kategori === 'COF').reduce((s, r) => s + r.nilaiCashOut, 0) || p.actualCof;
+
+      const cofCashOut = currentDetailData.cashOut.filter(r => r.kategori === 'COF').reduce((s, r) => s + r.nilaiCashOut, 0);
+      const cofLedger = currentDetailData.cofLogs.reduce((s, r) => s + r.nilaiCof, 0);
+      const actCof = (cofCashOut + cofLedger) || p.actualCof;
+
       const actOpexOther = currentDetailData.cashOut.filter(r => r.kategori === 'OPEX_LAINNYA' || r.kategori === 'OPEX').reduce((s, r) => s + r.nilaiCashOut, 0) || p.actualOpexLain;
       const actNet = actCashIn - actCogs - (actMkt + actSav + actCof + actOpexOther);
       const actPct = actCashIn > 0 ? ((actNet / actCashIn) * 100).toFixed(2) + '%' : '0%';
@@ -646,15 +655,17 @@
       document.getElementById('detActCogs').textContent = formatIDR(actCogs);
       document.getElementById('detActMkt').textContent = formatIDR(actMkt);
       document.getElementById('detActSav').textContent = formatIDR(actSav);
-      document.getElementById('detActCofOpex').textContent = formatIDR(actCof + actOpexOther);
+      document.getElementById('detActCof').textContent = formatIDR(actCof);
+      document.getElementById('detActOpexOther').textContent = formatIDR(actOpexOther);
       document.getElementById('detActNet').textContent = formatIDR(actNet);
       document.getElementById('detActShare').textContent = `${formatIDR(actNet * 0.51)} / ${formatIDR(actNet * 0.49)}`;
     }
 
     function openEstParamsModal() {
       if (!currentProject) return;
-      document.getElementById('inpEstMkt').value = currentProject.estMarketing || Math.round(currentProject.finalValue * 0.10);
-      document.getElementById('inpEstSav').value = currentProject.estSavingMitra || Math.round(currentProject.finalValue * 0.035);
+      const estGp = (currentProject.finalValue || 0) - (currentProject.finalCogs || 0);
+      document.getElementById('inpEstMkt').value = currentProject.estMarketing || Math.max(0, Math.round(estGp * 0.10));
+      document.getElementById('inpEstSav').value = currentProject.estSavingMitra || Math.max(0, Math.round((currentProject.finalValue || 0) * 0.035));
       document.getElementById('inpEstCof').value = currentProject.estCostOfFund || 0;
       const sisaOpex = Math.max(0, (currentProject.estOpexTotal || 0) - (currentProject.estMarketing || 0) - (currentProject.estSavingMitra || 0) - (currentProject.estCostOfFund || 0));
       document.getElementById('inpEstOpexLain').value = sisaOpex;
@@ -690,12 +701,25 @@
 
     function switchDetailSubTab(subTab) {
       currentSubTab = subTab;
-      ['rabRevenue', 'rabCogs', 'cashIn', 'cashOut'].forEach(st => {
+      ['rabRevenue', 'rabCogs', 'cashIn', 'cashOut', 'cofLogs'].forEach(st => {
         const btn = document.getElementById('subtab-' + st);
-        btn.className = (st === subTab)
-          ? 'subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white'
-          : 'subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        if (st === subTab) {
+          btn.className = 'subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white';
+        } else if (st === 'cofLogs') {
+          btn.className = 'subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100';
+        } else {
+          btn.className = 'subtab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
       });
+
+      const addLabels = {
+        rabRevenue: '+ Tambah RAB Pendapatan',
+        rabCogs: '+ Tambah RAB COGS',
+        cashIn: '+ Catat Cash-In',
+        cashOut: '+ Catat Actual Cash-Out',
+        cofLogs: '+ Tambah Perhitungan CoF'
+      };
+      document.getElementById('btnAddDetailRow').textContent = addLabels[subTab] || '+ Tambah Baris';
       renderDetailSubTable();
     }
 
@@ -719,7 +743,7 @@
           </tr>`;
 
         if (rows.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Belum ada rincian item. Klik "+ Tambah Baris Item".</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Belum ada rincian item.</td></tr>`;
           tfoot.innerHTML = '';
           return;
         }
@@ -797,31 +821,32 @@
 
         thead.innerHTML = `
           <tr>
-            <th class="px-3 py-3 text-left">Kategori Biaya</th>
+            <th class="px-3 py-3 text-left">Kategori</th>
             <th class="px-3 py-3 text-left">Tanggal</th>
-            <th class="px-3 py-3 text-left">Penerima / Vendor</th>
+            <th class="px-3 py-3 text-left">Sumber Dana</th>
+            <th class="px-3 py-3 text-left">Tujuan Dana</th>
+            <th class="px-3 py-3 text-left">Vendor / Penerima</th>
             <th class="px-3 py-3 text-left">Keterangan</th>
-            <th class="px-3 py-3 text-right">Nilai Tagihan</th>
             <th class="px-3 py-3 text-right">Actual Cash-Out</th>
             <th class="px-3 py-3 text-center">Aksi</th>
           </tr>`;
 
         if (rows.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Belum ada catatan Cash-Out.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Belum ada catatan Actual Cash-Out.</td></tr>`;
           tfoot.innerHTML = '';
           return;
         }
 
-        const sumTagihan = rows.reduce((s, r) => s + r.nilaiTagihan, 0);
         const sumOut = rows.reduce((s, r) => s + r.nilaiCashOut, 0);
         tbody.innerHTML = rows.map(r => `
           <tr class="hover:bg-slate-50">
             <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeColors[r.kategori] || 'bg-slate-100 text-slate-700'}">${r.kategori}</span></td>
-            <td class="px-3 py-2.5">${r.tanggal}</td>
-            <td class="px-3 py-2.5 font-semibold">${r.vendor}</td>
-            <td class="px-3 py-2.5">${r.keterangan}</td>
-            <td class="px-3 py-2.5 text-right">${formatIDR(r.nilaiTagihan)}</td>
-            <td class="px-3 py-2.5 text-right font-semibold text-amber-700">${formatIDR(r.nilaiCashOut)}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap">${r.tanggal}</td>
+            <td class="px-3 py-2.5 font-semibold text-slate-800">${r.sumberDana || '-'}</td>
+            <td class="px-3 py-2.5 text-slate-600">${r.tujuanDana || '-'}</td>
+            <td class="px-3 py-2.5 font-medium">${r.vendor}</td>
+            <td class="px-3 py-2.5 text-slate-600">${r.keterangan}</td>
+            <td class="px-3 py-2.5 text-right font-semibold text-amber-700 whitespace-nowrap">${formatIDR(r.nilaiCashOut)}</td>
             <td class="px-3 py-2.5 text-center whitespace-nowrap space-x-1">
               <button onclick='openDetailFormModal(${JSON.stringify(r)})' class="px-2 py-1 bg-amber-100 text-amber-800 rounded">Edit</button>
               <button onclick="deleteDetailItem('${r.id}')" class="px-2 py-1 bg-red-100 text-red-700 rounded">Hapus</button>
@@ -830,9 +855,55 @@
 
         tfoot.innerHTML = `
           <tr>
-            <td colspan="4" class="px-3 py-3 text-right">TOTAL CASH-OUT MONITORING</td>
-            <td class="px-3 py-3 text-right">${formatIDR(sumTagihan)}</td>
+            <td colspan="6" class="px-3 py-3 text-right">TOTAL ACTUAL CASH-OUT</td>
             <td class="px-3 py-3 text-right text-amber-700">${formatIDR(sumOut)}</td>
+            <td></td>
+          </tr>`;
+
+      } else if (currentSubTab === 'cofLogs') {
+        thead.innerHTML = `
+          <tr>
+            <th class="px-3 py-3 text-left">Sumber Dana / Pendanaan</th>
+            <th class="px-3 py-3 text-left">Keterangan</th>
+            <th class="px-3 py-3 text-left">Tgl Mulai</th>
+            <th class="px-3 py-3 text-left">Tgl Selesai / Cut-Off</th>
+            <th class="px-3 py-3 text-right">Nominal Pokok</th>
+            <th class="px-3 py-3 text-center">Rate / Bln</th>
+            <th class="px-3 py-3 text-center">Durasi</th>
+            <th class="px-3 py-3 text-right text-rose-700">Nilai Cost of Fund</th>
+            <th class="px-3 py-3 text-center">Aksi</th>
+          </tr>`;
+
+        if (rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Belum ada pencatatan pencairan dana untuk Cost of Fund.</td></tr>`;
+          tfoot.innerHTML = '';
+          return;
+        }
+
+        const sumPokok = rows.reduce((s, r) => s + r.nominalPokok, 0);
+        const sumCof = rows.reduce((s, r) => s + r.nilaiCof, 0);
+        tbody.innerHTML = rows.map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 font-semibold text-slate-900">${r.sumberDana}</td>
+            <td class="px-3 py-2.5 text-slate-600">${r.keterangan || '-'}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap">${r.tglMulai}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap">${r.tglSelesai || 'Berjalan (Hari Ini)'}</td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap">${formatIDR(r.nominalPokok)}</td>
+            <td class="px-3 py-2.5 text-center">${r.rateBulan}%</td>
+            <td class="px-3 py-2.5 text-center font-medium">${r.durasiHari} hari</td>
+            <td class="px-3 py-2.5 text-right font-bold text-rose-700 whitespace-nowrap">${formatIDR(r.nilaiCof)}</td>
+            <td class="px-3 py-2.5 text-center whitespace-nowrap space-x-1">
+              <button onclick='openDetailFormModal(${JSON.stringify(r)})' class="px-2 py-1 bg-amber-100 text-amber-800 rounded">Edit</button>
+              <button onclick="deleteDetailItem('${r.id}')" class="px-2 py-1 bg-red-100 text-red-700 rounded">Hapus</button>
+            </td>
+          </tr>`).join('');
+
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="4" class="px-3 py-3 text-right">TOTAL PENDANAAN & COST OF FUND</td>
+            <td class="px-3 py-3 text-right">${formatIDR(sumPokok)}</td>
+            <td colspan="2"></td>
+            <td class="px-3 py-3 text-right text-rose-700">${formatIDR(sumCof)}</td>
             <td></td>
           </tr>`;
       }
@@ -845,7 +916,8 @@
         rabRevenue: 'Item RAB Pendapatan',
         rabCogs: 'Item RAB COGS',
         cashIn: 'Transaksi Cash-In',
-        cashOut: 'Transaksi Cash-Out'
+        cashOut: 'Transaksi Actual Cash-Out',
+        cofLogs: 'Perhitungan Cost of Fund (CoF)'
       };
       document.getElementById('detailModalTitle').textContent = (editItem ? 'Edit ' : 'Tambah ') + titles[currentSubTab];
 
@@ -872,7 +944,7 @@
         container.innerHTML = `
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal *</label>
-            <input type="text" name="tanggal" required placeholder="23-Dec-2026" value="${editItem ? editItem.tanggal : ''}" class="w-full px-3 py-2 border rounded-lg" />
+            <input type="date" name="tanggal" required value="${editItem ? editItem.tanggal : ''}" class="w-full px-3 py-2 border rounded-lg" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">No. Invoice *</label>
@@ -891,22 +963,28 @@
             <input type="number" name="nilaiCashIn" required value="${editItem ? editItem.nilaiCashIn : 0}" class="w-full px-3 py-2 border rounded-lg" />
           </div>`;
       } else if (currentSubTab === 'cashOut') {
-        const defaultMkt = Math.round((currentProject.finalValue || 0) * 0.10);
-        const defaultSav = Math.round((currentProject.finalValue || 0) * 0.035);
         container.innerHTML = `
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Kategori Biaya *</label>
             <select name="kategori" id="selCashOutCat" onchange="autoFillCashOutPreset()" class="w-full px-3 py-2 border rounded-lg bg-white">
               <option value="COGS" ${editItem && editItem.kategori === 'COGS' ? 'selected' : ''}>COGS (Subcon / Material)</option>
-              <option value="MARKETING" ${editItem && editItem.kategori === 'MARKETING' ? 'selected' : ''}>Marketing Fee (10%)</option>
-              <option value="SAVING_MITRA" ${editItem && editItem.kategori === 'SAVING_MITRA' ? 'selected' : ''}>Saving Mitra (3,5%)</option>
-              <option value="COF" ${editItem && editItem.kategori === 'COF' ? 'selected' : ''}>Cost of Fund (1,5%/bln)</option>
+              <option value="MARKETING" ${editItem && editItem.kategori === 'MARKETING' ? 'selected' : ''}>Marketing Fee (10% Gross Profit)</option>
+              <option value="SAVING_MITRA" ${editItem && editItem.kategori === 'SAVING_MITRA' ? 'selected' : ''}>Saving Mitra (3,5% Pendapatan)</option>
+              <option value="COF" ${editItem && editItem.kategori === 'COF' ? 'selected' : ''}>Cost of Fund (Manual)</option>
               <option value="OPEX_LAINNYA" ${editItem && editItem.kategori === 'OPEX_LAINNYA' ? 'selected' : ''}>OPEX Lainnya</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal *</label>
-            <input type="text" name="tanggal" required placeholder="23-Dec-2026" value="${editItem ? editItem.tanggal : ''}" class="w-full px-3 py-2 border rounded-lg" />
+            <input type="date" name="tanggal" required value="${editItem ? editItem.tanggal : ''}" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Sumber Dana <span class="text-red-600">*</span></label>
+            <input type="text" name="sumberDana" required placeholder="Misal: Giro VAI / Pinjaman RH / Kas" value="${editItem ? editItem.sumberDana : ''}" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tujuan Dana (Opsional)</label>
+            <input type="text" name="tujuanDana" placeholder="Misal: Rek Subcon / Beli Material" value="${editItem ? editItem.tujuanDana : ''}" class="w-full px-3 py-2 border rounded-lg" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-medium text-slate-600 mb-1">Penerima / Vendor / Subcon *</label>
@@ -924,25 +1002,80 @@
             <label class="block text-xs font-medium text-slate-600 mb-1">Actual Cash-Out (Rp) *</label>
             <input type="number" name="nilaiCashOut" id="inpCashOutVal" required value="${editItem ? editItem.nilaiCashOut : 0}" class="w-full px-3 py-2 border rounded-lg" />
           </div>`;
+      } else if (currentSubTab === 'cofLogs') {
+        container.innerHTML = `
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-700 mb-1">Sumber Dana / Pendanaan <span class="text-red-600">*</span></label>
+            <input type="text" name="sumberDana" required placeholder="Misal: Talangan RH Capital / Fasilitas Kredit" value="${editItem ? editItem.sumberDana : ''}" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Keterangan Penggunaan Dana</label>
+            <input type="text" name="keterangan" placeholder="Misal: DP Material & Upah Termin 1" value="${editItem ? editItem.keterangan : ''}" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal Dana Keluar / Mulai *</label>
+            <input type="date" name="tglMulai" id="cofTglMulai" oninput="previewCofCalc()" required value="${editItem ? editItem.tglMulai : ''}" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Tanggal Kembali / Cut-Off (Kosong = Hari Ini)</label>
+            <input type="date" name="tglSelesai" id="cofTglSelesai" oninput="previewCofCalc()" value="${editItem ? editItem.tglSelesai : ''}" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nominal Pokok Dana (Rp) *</label>
+            <input type="number" name="nominalPokok" id="cofPokok" oninput="previewCofCalc()" required value="${editItem ? editItem.nominalPokok : 0}" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Rate CoF (% per Bulan)</label>
+            <input type="number" step="any" name="rateBulan" id="cofRate" oninput="previewCofCalc()" value="${editItem ? editItem.rateBulan : 1.5}" class="w-full px-3 py-2 border rounded-lg" />
+          </div>
+          <div class="sm:col-span-2 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs flex justify-between items-center">
+            <span class="text-rose-800 font-medium">Simulasi Cost of Fund (<span id="cofPreviewDays">0</span> hari):</span>
+            <strong id="cofPreviewAmount" class="text-sm text-rose-900">Rp 0</strong>
+          </div>`;
+        setTimeout(previewCofCalc, 10);
       }
 
       openModal('detailItemModal');
     }
 
+    function previewCofCalc() {
+      const startEl = document.getElementById('cofTglMulai');
+      if (!startEl) return;
+      const startVal = startEl.value;
+      const endVal = document.getElementById('cofTglSelesai').value;
+      const pokok = Number(document.getElementById('cofPokok').value) || 0;
+      const rate = Number(document.getElementById('cofRate').value) || 0;
+
+      let days = 0;
+      if (startVal) {
+        const d1 = new Date(startVal);
+        const d2 = endVal ? new Date(endVal) : new Date();
+        if (!isNaN(d1.getTime()) && !isNaN(d2.getTime())) {
+          days = Math.max(0, Math.round((d2.getTime() - d1.getTime()) / (1000 * 60 * 60 * 24)));
+        }
+      }
+      const cofVal = Math.round(pokok * (rate / 100) * (days / 30));
+      document.getElementById('cofPreviewDays').textContent = days;
+      document.getElementById('cofPreviewAmount').textContent = formatIDR(cofVal);
+    }
+
     function autoFillCashOutPreset() {
       if (!currentProject) return;
       const cat = document.getElementById('selCashOutCat').value;
-      const baseRev = currentProject.actualCashIn > 0 ? currentProject.actualCashIn : currentProject.finalValue;
+      const baseRev = currentProject.actualCashIn > 0 ? currentProject.actualCashIn : (currentProject.finalValue || 0);
+      const baseCogs = currentProject.actualCogsOut > 0 ? currentProject.actualCogsOut : (currentProject.finalCogs || 0);
+      const baseGp = Math.max(0, baseRev - baseCogs);
+
       if (cat === 'MARKETING') {
-        const val = Math.round(baseRev * 0.10);
-        document.getElementById('inpCashOutTagihan').value = val;
+        const val = Math.round(baseGp * 0.10);
+        document.getElementById('inpCashOutTagihan').value = baseGp;
         document.getElementById('inpCashOutVal').value = val;
-        document.getElementById('inpCashOutDesc').value = 'Marketing Fee 10%';
+        document.getElementById('inpCashOutDesc').value = 'Marketing Fee (10% Gross Profit)';
       } else if (cat === 'SAVING_MITRA') {
         const val = Math.round(baseRev * 0.035);
-        document.getElementById('inpCashOutTagihan').value = val;
+        document.getElementById('inpCashOutTagihan').value = baseRev;
         document.getElementById('inpCashOutVal').value = val;
-        document.getElementById('inpCashOutDesc').value = 'Saving Mitra 3,5%';
+        document.getElementById('inpCashOutDesc').value = 'Saving Mitra (3,5% Pendapatan)';
       }
     }
 
@@ -969,7 +1102,7 @@
         closeModal('detailItemModal');
         await loadProjectDetailData(currentProject.olNumber);
         await fetchDashboardData();
-        showBanner(json.message + ' Total Estimasi, Actual & Sharing VAI 51% : RH 49% diperbarui.', 'info');
+        showBanner(json.message + ' Total pada Project Monitoring telah diperbarui.', 'info');
       } catch (err) {
         alert('Error: ' + err.message);
       } finally {
@@ -1091,6 +1224,7 @@
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(currentDetailData.rabCogs), `RAB_COGS_${currentProject.olNumber}`);
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(currentDetailData.cashIn), `CashIn_${currentProject.olNumber}`);
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(currentDetailData.cashOut), `CashOut_${currentProject.olNumber}`);
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(currentDetailData.cofLogs), `CoF_${currentProject.olNumber}`);
       }
       XLSX.writeFile(wb, 'HARLA_Dashboard_Report.xlsx');
     }
