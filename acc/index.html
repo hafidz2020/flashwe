@@ -442,6 +442,8 @@
           </label>
         </div>
 
+        <div id="nlDiagnosticAlert" class="hidden mb-4 p-3.5 rounded-lg border text-xs"></div>
+
         <div class="overflow-x-auto border border-slate-300 rounded-lg">
           <table class="w-full text-xs border-collapse">
             <thead>
@@ -749,7 +751,7 @@ function applyUserRole(role) {
     }
   }
 }
-let CALC = { worksheet: [], totals: {}, labaBersih: 0, periode: "" };
+let CALC = { worksheet: [], totals: {}, labaBersih: 0, labaYtdBerjalan: 0, labaPriorYtd: 0, unmappedCodes: [], periode: "" };
 let EDITING_JOURNAL_ID = null;
 
 const STORAGE_PROFILES_KEY = "sa_company_profiles_v1";
@@ -1351,7 +1353,32 @@ function computeWorksheetForPeriod(targetPeriode, memo = {}, options = {}) {
     return true;
   });
 
-  const rows = DB.coa.map(acc => {
+  // Pastikan akun yang ada di Saldo_Awal atau Jurnal namun belum terdaftar di COA tetap terhitung agar Neraca Lajur tidak selisih
+  const knownCodes = new Set(DB.coa.map(c => normalizeCode(c.Kode_Akun)));
+  const unmappedCodes = [];
+  const effectiveCoa = [...DB.coa];
+
+  const checkUnknownCode = (rawCode) => {
+    const code = normalizeCode(rawCode);
+    if (code && !knownCodes.has(code)) {
+      knownCodes.add(code);
+      unmappedCodes.push(code);
+      effectiveCoa.push({
+        Kode_Akun: code,
+        Nama_Akun: "[Akun Belum Terdaftar di COA]",
+        Kategori: "Aset",
+        Sub_Kategori: "Tidak Terklasifikasi",
+        Saldo_Normal: "D",
+        Pos_Arus_Kas: "Operasi",
+        Status: "Aktif",
+        _unmapped: true
+      });
+    }
+  };
+  periodSa.forEach(r => checkUnknownCode(r.Kode_Akun));
+  periodJurnal.forEach(r => checkUnknownCode(r.Kode_Akun));
+
+  const rows = effectiveCoa.map(acc => {
     const code = normalizeCode(acc.Kode_Akun);
     const normal = String(acc.Saldo_Normal || "D").toUpperCase();
     const cat = String(acc.Kategori || "");
@@ -1400,12 +1427,12 @@ function computeWorksheetForPeriod(targetPeriode, memo = {}, options = {}) {
   };
 
   const labaBersihBulan = totals.lrK - totals.lrD;
-  const labaYtdBerjalan = (!hasExplicitSa && prevWs && mNum > 1)
-    ? (prevWs.labaYtdBerjalan + labaBersihBulan)
-    : labaBersihBulan;
+  // Laba/(Rugi) Tahun Berjalan s.d. bulan sebelumnya yang belum ditutup ke Laba Ditahan
+  const labaPriorYtd = (!hasExplicitSa && prevWs && mNum > 1) ? prevWs.labaYtdBerjalan : 0;
+  const labaYtdBerjalan = labaPriorYtd + labaBersihBulan;
 
   const byCode = Object.fromEntries(rows.map(r => [r.Kode_Akun, r]));
-  const result = { rows, byCode, totals, labaBersih: labaBersihBulan, labaYtdBerjalan };
+  const result = { rows, byCode, totals, labaBersih: labaBersihBulan, labaPriorYtd, labaYtdBerjalan, unmappedCodes };
   memo[cacheKey] = result;
   return result;
 }
@@ -1571,6 +1598,9 @@ function recalculateAll() {
   CALC.worksheet = wsData.rows;
   CALC.totals = wsData.totals;
   CALC.labaBersih = wsData.labaBersih;
+  CALC.labaPriorYtd = wsData.labaPriorYtd;
+  CALC.labaYtdBerjalan = wsData.labaYtdBerjalan;
+  CALC.unmappedCodes = wsData.unmappedCodes || [];
 
   const periodJurnal = DB.jurnal.filter(r => String(r.Tanggal).startsWith(periode));
 
@@ -1950,10 +1980,15 @@ function renderWorksheetReport() {
 
   const fmtCell = (val) => (val && Math.abs(val) > 0.001) ? formatNum(val) : "-";
 
-  document.getElementById("nlTableBody").innerHTML = rows.length ? rows.map(r => `
-    <tr class="hover:bg-slate-50 cursor-pointer" onclick="drillDownAccount('${r.Kode_Akun}')">
-      <td class="px-2.5 py-1.5 font-mono border-r border-slate-200 sticky left-0 bg-white">${r.Kode_Akun}</td>
-      <td class="px-2.5 py-1.5 font-medium border-r border-slate-200 sticky left-[75px] bg-white whitespace-nowrap">${r.Nama_Akun}</td>
+  // Saldo Laba/(Rugi) Tahun Berjalan s.d. bulan sebelumnya yang dibawa ke kolom Saldo Awal, NSD, dan Neraca
+  const priorYtd = CALC.labaPriorYtd || 0;
+  const priorD = priorYtd < 0 ? Math.abs(priorYtd) : 0;
+  const priorK = priorYtd > 0 ? priorYtd : 0;
+
+  let bodyHtml = rows.map(r => `
+    <tr class="${r._unmapped ? "bg-rose-50 text-rose-800" : "hover:bg-slate-50"} cursor-pointer" onclick="drillDownAccount('${r.Kode_Akun}')">
+      <td class="px-2.5 py-1.5 font-mono border-r border-slate-200 sticky left-0 ${r._unmapped ? "bg-rose-50" : "bg-white"}">${escapeHtml(r.Kode_Akun)}</td>
+      <td class="px-2.5 py-1.5 font-medium border-r border-slate-200 sticky left-[75px] ${r._unmapped ? "bg-rose-50" : "bg-white"} whitespace-nowrap">${escapeHtml(r.Nama_Akun)}</td>
       <td class="px-2 py-1.5 num border-r border-slate-200">${fmtCell(r.saD)}</td>
       <td class="px-2 py-1.5 num border-r border-slate-200">${fmtCell(r.saK)}</td>
       <td class="px-2 py-1.5 num border-r border-slate-200">${fmtCell(r.mutD)}</td>
@@ -1965,28 +2000,97 @@ function renderWorksheetReport() {
       <td class="px-2 py-1.5 num border-r border-slate-200 bg-blue-50/40">${fmtCell(r.bsD)}</td>
       <td class="px-2 py-1.5 num bg-blue-50/40">${fmtCell(r.bsK)}</td>
     </tr>
-  `).join("") : `<tr><td colspan="12" class="px-3 py-6 text-center text-slate-400">Belum ada saldo atau mutasi pada periode ini.</td></tr>`;
+  `).join("");
+
+  if (Math.abs(priorYtd) > 0.001) {
+    bodyHtml += `
+      <tr class="bg-emerald-50/50 text-emerald-900 font-medium">
+        <td class="px-2.5 py-1.5 font-mono border-r border-slate-200 sticky left-0 bg-emerald-50">3-YTD</td>
+        <td class="px-2.5 py-1.5 border-r border-slate-200 sticky left-[75px] bg-emerald-50 whitespace-nowrap">${priorYtd >= 0 ? "Laba Tahun Berjalan (s.d. Bulan Lalu)" : "Rugi Tahun Berjalan (s.d. Bulan Lalu)"}</td>
+        <td class="px-2 py-1.5 num border-r border-slate-200">${fmtCell(priorD)}</td>
+        <td class="px-2 py-1.5 num border-r border-slate-200">${fmtCell(priorK)}</td>
+        <td class="px-2 py-1.5 num border-r border-slate-200">-</td>
+        <td class="px-2 py-1.5 num border-r border-slate-200">-</td>
+        <td class="px-2 py-1.5 num border-r border-slate-200">${fmtCell(priorD)}</td>
+        <td class="px-2 py-1.5 num border-r border-slate-200">${fmtCell(priorK)}</td>
+        <td class="px-2 py-1.5 num border-r border-slate-200 bg-emerald-50/40">-</td>
+        <td class="px-2 py-1.5 num border-r border-slate-200 bg-emerald-50/40">-</td>
+        <td class="px-2 py-1.5 num border-r border-slate-200 bg-blue-50/40">${fmtCell(priorD)}</td>
+        <td class="px-2 py-1.5 num bg-blue-50/40">${fmtCell(priorK)}</td>
+      </tr>
+    `;
+  }
+
+  document.getElementById("nlTableBody").innerHTML = bodyHtml || `<tr><td colspan="12" class="px-3 py-6 text-center text-slate-400">Belum ada saldo atau mutasi pada periode ini.</td></tr>`;
 
   const t = CALC.totals;
+  const totSaD = (t.saD || 0) + priorD;
+  const totSaK = (t.saK || 0) + priorK;
+  const totMutD = t.mutD || 0;
+  const totMutK = t.mutK || 0;
+  const totNsdD = (t.nsdD || 0) + priorD;
+  const totNsdK = (t.nsdK || 0) + priorK;
+  const totLrD = t.lrD || 0;
+  const totLrK = t.lrK || 0;
+  const totBsD = (t.bsD || 0) + priorD;
+  const totBsK = (t.bsK || 0) + priorK;
+
   const lb = CALC.labaBersih;
   const lrBalD = lb > 0 ? lb : 0;
   const lrBalK = lb < 0 ? Math.abs(lb) : 0;
   const bsBalD = lb < 0 ? Math.abs(lb) : 0;
   const bsBalK = lb > 0 ? lb : 0;
 
+  const finalLrD = totLrD + lrBalD;
+  const finalLrK = totLrK + lrBalK;
+  const finalBsD = totBsD + bsBalD;
+  const finalBsK = totBsK + bsBalK;
+
+  // Diagnostik otomatis untuk mendeteksi selisih dari data mentah Google Sheets
+  const diagEl = document.getElementById("nlDiagnosticAlert");
+  const issues = [];
+  if (CALC.unmappedCodes && CALC.unmappedCodes.length > 0) {
+    issues.push(`Ditemukan kode akun di Jurnal/Saldo Awal yang belum terdaftar di sheet COA: <strong>${CALC.unmappedCodes.join(", ")}</strong>.`);
+  }
+  if (Math.abs(totSaD - totSaK) > 0.01) {
+    issues.push(`Kolom <strong>Saldo Awal</strong> selisih <strong>${formatRp(Math.abs(totSaD - totSaK))}</strong> (Periksa total Debit vs Kredit pada tab <em>Saldo_Awal</em> di Google Sheets).`);
+  }
+  if (Math.abs(totMutD - totMutK) > 0.01) {
+    const periodTx = DB.jurnal.filter(r => String(r.Tanggal || "").startsWith(CALC.periode));
+    const byId = {};
+    periodTx.forEach(r => {
+      const id = String(r.ID_Jurnal || "(Tanpa ID)");
+      if (!byId[id]) byId[id] = { d: 0, k: 0 };
+      byId[id].d += Number(r.Debit) || 0;
+      byId[id].k += Number(r.Kredit) || 0;
+    });
+    const badIds = Object.entries(byId)
+      .filter(([, v]) => Math.abs(v.d - v.k) > 0.01)
+      .map(([id, v]) => `${id} (selisih ${formatRp(Math.abs(v.d - v.k))})`);
+    issues.push(`Kolom <strong>Mutasi</strong> selisih <strong>${formatRp(Math.abs(totMutD - totMutK))}</strong>${badIds.length ? ` pada jurnal: <strong>${badIds.join(", ")}</strong>` : ""}.`);
+  }
+
+  if (issues.length > 0) {
+    diagEl.className = "mb-4 p-3.5 rounded-lg border border-rose-300 bg-rose-50 text-rose-800 text-xs space-y-1 no-print";
+    diagEl.innerHTML = `<p class="font-bold">⚠️ Peringatan Keseimbangan Neraca Lajur:</p><ul class="list-disc pl-5 space-y-0.5">${issues.map(i => `<li>${i}</li>`).join("")}</ul>`;
+    diagEl.classList.remove("hidden");
+  } else {
+    diagEl.classList.add("hidden");
+  }
+
   document.getElementById("nlTableFoot").innerHTML = `
     <tr class="bg-slate-200 text-slate-900 border-t-2 border-slate-400">
       <td colspan="2" class="px-2.5 py-2 border-r border-slate-300 sticky left-0 bg-slate-200">JUMLAH</td>
-      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(t.saD)}</td>
-      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(t.saK)}</td>
-      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(t.mutD)}</td>
-      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(t.mutK)}</td>
-      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(t.nsdD)}</td>
-      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(t.nsdK)}</td>
-      <td class="px-2 py-2 num border-r border-slate-300 bg-emerald-100">${formatNum(t.lrD)}</td>
-      <td class="px-2 py-2 num border-r border-slate-300 bg-emerald-100">${formatNum(t.lrK)}</td>
-      <td class="px-2 py-2 num border-r border-slate-300 bg-blue-100">${formatNum(t.bsD)}</td>
-      <td class="px-2 py-2 num bg-blue-100">${formatNum(t.bsK)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(totSaD)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(totSaK)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(totMutD)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(totMutK)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(totNsdD)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300">${formatNum(totNsdK)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300 bg-emerald-100">${formatNum(totLrD)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300 bg-emerald-100">${formatNum(totLrK)}</td>
+      <td class="px-2 py-2 num border-r border-slate-300 bg-blue-100">${formatNum(totBsD)}</td>
+      <td class="px-2 py-2 num bg-blue-100">${formatNum(totBsK)}</td>
     </tr>
     <tr class="bg-amber-50 text-amber-900 border-t border-slate-300">
       <td colspan="2" class="px-2.5 py-2 border-r border-slate-300 sticky left-0 bg-amber-50">${lb >= 0 ? "LABA BERSIH PERIODE INI" : "RUGI BERSIH PERIODE INI"}</td>
@@ -1998,16 +2102,16 @@ function renderWorksheetReport() {
     </tr>
     <tr class="bg-slate-900 text-white">
       <td colspan="2" class="px-2.5 py-2.5 border-r border-slate-700 sticky left-0 bg-slate-900">TOTAL SEIMBANG</td>
-      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(t.saD)}</td>
-      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(t.saK)}</td>
-      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(t.mutD)}</td>
-      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(t.mutK)}</td>
-      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(t.nsdD)}</td>
-      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(t.nsdK)}</td>
-      <td class="px-2 py-2.5 num border-r border-slate-700 bg-emerald-800">${formatNum((t.lrD || 0) + lrBalD)}</td>
-      <td class="px-2 py-2.5 num border-r border-slate-700 bg-emerald-800">${formatNum((t.lrK || 0) + lrBalK)}</td>
-      <td class="px-2 py-2.5 num border-r border-slate-700 bg-blue-800">${formatNum((t.bsD || 0) + bsBalD)}</td>
-      <td class="px-2 py-2.5 num bg-blue-800">${formatNum((t.bsK || 0) + bsBalK)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(totSaD)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(totSaK)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(totMutD)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(totMutK)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(totNsdD)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700">${formatNum(totNsdK)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700 bg-emerald-800">${formatNum(finalLrD)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700 bg-emerald-800">${formatNum(finalLrK)}</td>
+      <td class="px-2 py-2.5 num border-r border-slate-700 bg-blue-800">${formatNum(finalBsD)}</td>
+      <td class="px-2 py-2.5 num bg-blue-800">${formatNum(finalBsK)}</td>
     </tr>
   `;
 }
@@ -3279,16 +3383,35 @@ function buildWorksheetAoa(companyName, periode) {
     ]);
   });
 
+  const priorYtd = CALC.labaPriorYtd || 0;
+  const priorD = priorYtd < 0 ? Math.abs(priorYtd) : 0;
+  const priorK = priorYtd > 0 ? priorYtd : 0;
+
+  if (Math.abs(priorYtd) > 0.001) {
+    aoa.push([
+      "3-YTD",
+      priorYtd >= 0 ? "Laba Tahun Berjalan (s.d. Bulan Lalu)" : "Rugi Tahun Berjalan (s.d. Bulan Lalu)",
+      priorD, priorK, 0, 0, priorD, priorK, 0, 0, priorD, priorK
+    ]);
+  }
+
   const t = CALC.totals;
+  const totSaD = (t.saD || 0) + priorD;
+  const totSaK = (t.saK || 0) + priorK;
+  const totNsdD = (t.nsdD || 0) + priorD;
+  const totNsdK = (t.nsdK || 0) + priorK;
+  const totBsD = (t.bsD || 0) + priorD;
+  const totBsK = (t.bsK || 0) + priorK;
+
   const lb = CALC.labaBersih;
   const lrBalD = lb > 0 ? lb : 0;
   const lrBalK = lb < 0 ? Math.abs(lb) : 0;
   const bsBalD = lb < 0 ? Math.abs(lb) : 0;
   const bsBalK = lb > 0 ? lb : 0;
 
-  aoa.push(["", "JUMLAH", t.saD || 0, t.saK || 0, t.mutD || 0, t.mutK || 0, t.nsdD || 0, t.nsdK || 0, t.lrD || 0, t.lrK || 0, t.bsD || 0, t.bsK || 0]);
+  aoa.push(["", "JUMLAH", totSaD, totSaK, t.mutD || 0, t.mutK || 0, totNsdD, totNsdK, t.lrD || 0, t.lrK || 0, totBsD, totBsK]);
   aoa.push(["", lb >= 0 ? "LABA BERSIH PERIODE INI" : "RUGI BERSIH PERIODE INI", "", "", "", "", "", "", lrBalD, lrBalK, bsBalD, bsBalK]);
-  aoa.push(["", "TOTAL SEIMBANG", t.saD || 0, t.saK || 0, t.mutD || 0, t.mutK || 0, t.nsdD || 0, t.nsdK || 0, (t.lrD || 0) + lrBalD, (t.lrK || 0) + lrBalK, (t.bsD || 0) + bsBalD, (t.bsK || 0) + bsBalK]);
+  aoa.push(["", "TOTAL SEIMBANG", totSaD, totSaK, t.mutD || 0, t.mutK || 0, totNsdD, totNsdK, (t.lrD || 0) + lrBalD, (t.lrK || 0) + lrBalK, totBsD + bsBalD, totBsK + bsBalK]);
 
   return createStyledSheetFromAoa(aoa, 2);
 }
@@ -3316,8 +3439,10 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
     const totAsetTetap = asetTetap.reduce((s, w) => s + (w.bsD - w.bsK), 0);
     const totAset = totAsetLancar + totAsetTetap;
 
+    const wsSingle = computeWorksheetForPeriod(periode, memo);
+    const lbYtd = wsSingle.labaYtdBerjalan;
     const totLiabilitas = liabilitas.reduce((s, w) => s + (w.bsK - w.bsD), 0);
-    const totEkuitas = ekuitas.reduce((s, w) => s + (w.bsK - w.bsD), 0) + CALC.labaBersih;
+    const totEkuitas = ekuitas.reduce((s, w) => s + (w.bsK - w.bsD), 0) + lbYtd;
 
     aoa.push(["", "ASET LANCAR", ""]);
     asetLancar.forEach(i => aoa.push([i.Kode_Akun, i.Nama_Akun, i.bsD - i.bsK]));
@@ -3339,7 +3464,7 @@ function buildBalanceSheetAoa(companyName, periode, memo) {
 
     aoa.push(["", "EKUITAS", ""]);
     ekuitas.forEach(i => aoa.push([i.Kode_Akun, i.Nama_Akun, i.bsK - i.bsD]));
-    aoa.push(["", "Laba / (Rugi) Periode Berjalan", CALC.labaBersih]);
+    aoa.push(["", "Laba / (Rugi) Periode Berjalan", lbYtd]);
     aoa.push(["", "Total Ekuitas", totEkuitas]);
     aoa.push([]);
     aoa.push(["", "TOTAL LIABILITAS & EKUITAS", totLiabilitas + totEkuitas]);
@@ -4153,8 +4278,10 @@ async function executeClosePeriod() {
   }
 
   const isDecember = periode.endsWith("-12");
-  const wsOperational = computeWorksheetForPeriod(periode, {}, { excludeClosingForIS: true });
-  const labaPeriode = wsOperational.labaBersih;
+  const year = periode.slice(0, 4);
+  const memoClose = {};
+  const wsDec = computeWorksheetForPeriod(periode, memoClose, { excludeClosingForIS: true });
+  const labaTahunBerjalan = wsDec.labaYtdBerjalan;
 
   const retainedAcc = DB.coa.find(c =>
     c.Kategori === "Ekuitas" &&
@@ -4166,7 +4293,7 @@ async function executeClosePeriod() {
   }
 
   const confirmMsg = isDecember
-    ? `TUTUP BUKU AKHIR TAHUN (${periode}):\n1. Membuat Jurnal Penutup (CLO-${periode.replace("-", "")}) untuk menutup Pendapatan, HPP, dan Beban ke "${retainedAcc.Kode_Akun} - ${retainedAcc.Nama_Akun}".\n2. Mengunci periode ${periode} (Closed).\n\nLanjutkan?`
+    ? `TUTUP BUKU AKHIR TAHUN (${periode}):\n1. Membuat Jurnal Penutup (CLO-${periode.replace("-", "")}) untuk menutup akumulasi Pendapatan, HPP, dan Beban Tahun ${year} (Laba/Rugi YTD: ${formatRp(labaTahunBerjalan)}) ke "${retainedAcc.Kode_Akun} - ${retainedAcc.Nama_Akun}".\n2. Mengunci periode ${periode} (Closed).\n\nLanjutkan?`
     : `TUTUP BUKU BULANAN (${periode}):\nMengunci periode ${periode} (Closed) agar transaksi tidak berubah. Saldo akhir otomatis diteruskan ke bulan berikutnya.\n(Jurnal Penutup hanya dibuat pada tutup buku Desember).\n\nLanjutkan?`;
 
   if (!confirm(confirmMsg)) return;
@@ -4175,34 +4302,39 @@ async function executeClosePeriod() {
   if (isDecember) {
     const tglAkhir = `${periode}-31`;
     const idClo = `CLO-${periode.replace("-", "")}`;
+    const monthsInYear = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
+    const wsAllMonths = monthsInYear.map(m => computeWorksheetForPeriod(m, memoClose, { excludeClosingForIS: true }));
 
-    wsOperational.rows.forEach(w => {
-      if (["Pendapatan", "HPP", "Beban"].includes(w.Kategori) && w.saldoAkhirNet !== 0) {
-        const isDebitNormal = ["HPP", "Beban"].includes(w.Kategori);
+    DB.coa.forEach(acc => {
+      if (!["Pendapatan", "HPP", "Beban"].includes(acc.Kategori)) return;
+      const code = normalizeCode(acc.Kode_Akun);
+      const ytdNet = wsAllMonths.reduce((sum, wsM) => sum + (wsM.byCode[code]?.saldoAkhirNet || 0), 0);
+      if (Math.abs(ytdNet) > 0.001) {
+        const isDebitNormal = ["HPP", "Beban"].includes(acc.Kategori);
         closingLines.push({
           ID_Jurnal: idClo,
           Tanggal: tglAkhir,
           No_Bukti: "CLOSING-YEAR",
-          Kode_Akun: w.Kode_Akun,
+          Kode_Akun: code,
           Kode_Pembantu: "",
-          Keterangan: `Jurnal Penutup Akhir Tahun ${periode}`,
-          Debit: isDebitNormal ? 0 : w.saldoAkhirNet,
-          Kredit: isDebitNormal ? w.saldoAkhirNet : 0,
+          Keterangan: `Jurnal Penutup Akhir Tahun ${year}`,
+          Debit: isDebitNormal ? (ytdNet < 0 ? Math.abs(ytdNet) : 0) : (ytdNet > 0 ? ytdNet : 0),
+          Kredit: isDebitNormal ? (ytdNet > 0 ? ytdNet : 0) : (ytdNet < 0 ? Math.abs(ytdNet) : 0),
           Kategori_Arus_Kas: ""
         });
       }
     });
 
-    if (closingLines.length > 0 && Math.abs(labaPeriode) > 0.001) {
+    if (closingLines.length > 0 && Math.abs(labaTahunBerjalan) > 0.001) {
       closingLines.push({
         ID_Jurnal: idClo,
         Tanggal: tglAkhir,
         No_Bukti: "CLOSING-YEAR",
         Kode_Akun: retainedAcc.Kode_Akun,
         Kode_Pembantu: "",
-        Keterangan: `Penutupan Laba/Rugi Tahun ${periode.slice(0, 4)} ke Laba Ditahan`,
-        Debit: labaPeriode < 0 ? Math.abs(labaPeriode) : 0,
-        Kredit: labaPeriode > 0 ? labaPeriode : 0,
+        Keterangan: `Penutupan Laba/Rugi Tahun ${year} ke Laba Ditahan`,
+        Debit: labaTahunBerjalan < 0 ? Math.abs(labaTahunBerjalan) : 0,
+        Kredit: labaTahunBerjalan > 0 ? labaTahunBerjalan : 0,
         Kategori_Arus_Kas: ""
       });
     }
