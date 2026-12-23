@@ -1935,6 +1935,10 @@ function renderBalanceSheet() {
   if (mode === "single") {
     titleEl.textContent = "LAPORAN POSISI KEUANGAN (NERACA)";
     labelEl.textContent = `Per Akhir Periode: ${periode}`;
+    /* tambahan */
+    const wsCurr = computeWorksheetForPeriod(periode, memo);
+    const wsCurr = computeWorksheetForPeriod(periode, memo);
+    const lbC = wsCurr.labaYtdBerjalan;
 
     const allAset = CALC.worksheet.filter(w => w.Kategori === "Aset" && (w.bsD - w.bsK) !== 0);
     const asetLancar = allAset.filter(w => isCurrentAssetAccount(w));
@@ -2001,7 +2005,7 @@ function renderBalanceSheet() {
             ${listItems(ekuitas, false)}
             <div class="flex justify-between py-1 px-2 text-emerald-700 font-medium">
               <span>Laba / (Rugi) Periode Berjalan</span>
-              <span class="num">${formatRp(CALC.labaBersih)}</span>
+              <span class="num">${formatRp(lbC)}</span>
             </div>
             <div class="flex justify-between font-semibold border-t border-slate-200 mt-1 pt-1 px-2">
               <span>Total Ekuitas</span>
