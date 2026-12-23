@@ -1937,7 +1937,6 @@ function renderBalanceSheet() {
     labelEl.textContent = `Per Akhir Periode: ${periode}`;
     /* tambahan */
     const wsCurr = computeWorksheetForPeriod(periode, memo);
-    const wsCurr = computeWorksheetForPeriod(periode, memo);
     const lbC = wsCurr.labaYtdBerjalan;
 
     const allAset = CALC.worksheet.filter(w => w.Kategori === "Aset" && (w.bsD - w.bsK) !== 0);
