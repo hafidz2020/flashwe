@@ -704,6 +704,19 @@
   </div>
 
 <script>
+/* ==================== NAVIGATION DROPDOWNS & TABS ==================== */
+function toggleNavDropdown(menuId, event) {
+  event.stopPropagation();
+  const target = document.getElementById(menuId);
+  const isHidden = target.classList.contains("hidden");
+  closeAllNavDropdowns();
+  if (isHidden) target.classList.remove("hidden");
+}
+
+function closeAllNavDropdowns() {
+  document.querySelectorAll(".nav-dropdown-panel").forEach(el => el.classList.add("hidden"));
+}
+
 /* ==================== STATE & MULTI-COMPANY STORAGE ==================== */
 let DB = { coa: [], saldoAwal: [], jurnal: [], pembantu: [], logTutupBuku: [] };
 let CALC = { worksheet: [], totals: {}, labaBersih: 0, periode: "" };
@@ -991,19 +1004,6 @@ async function deleteCompanyProfile(profileId) {
   }
   renderCompanyProfilesList();
   if (!remaining.length) prepareNewCompanyForm();
-}
-
-/* ==================== NAVIGATION DROPDOWNS & TABS ==================== */
-function toggleNavDropdown(menuId, event) {
-  event.stopPropagation();
-  const target = document.getElementById(menuId);
-  const isHidden = target.classList.contains("hidden");
-  closeAllNavDropdowns();
-  if (isHidden) target.classList.remove("hidden");
-}
-
-function closeAllNavDropdowns() {
-  document.querySelectorAll(".nav-dropdown-panel").forEach(el => el.classList.add("hidden"));
 }
 
 function switchTab(tabName) {
