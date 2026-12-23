@@ -1107,11 +1107,12 @@ async function fetchAllData() {
       s.Kode_Pembantu = normalizeCode(s.Kode_Pembantu);
       s.Periode = normalizePeriodKey(s.Periode);
     });
-    DB.logTutupBuku = (DB.logTutupBuku || []).map(l => ({
-      ...l,
-      Periode: normalizePeriodKey(l.Periode),
-      Status: String(l.Status || "").trim()
-    }));
+    const rawLog = DB.logTutupBuku || DB.tutupBuku || [];
+DB.logTutupBuku = rawLog.map(l => ({
+  ...l,
+  Periode: normalizePeriodKey(l.Periode),
+  Status: String(l.Status || "").trim()
+}));
 
     populateSelectors();
     recalculateAll();
@@ -4116,11 +4117,13 @@ async function submitJournal() {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
-        token: activeCompany.token,
-        action: isEdit ? "updateJournal" : "addJournal",
-        idJurnal,
-        lines
-      })
+  token: activeCompany.token,
+  action: isEdit ? "updateJournal" : "addJournal",
+  idJurnal,
+  tanggal,
+  noBukti,
+  lines
+})
     });
     const json = await res.json();
     if (json.status !== "ok") throw new Error(json.message);
@@ -4212,13 +4215,14 @@ async function executeClosePeriod() {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
-        token: activeCompany.token,
-        action: "closePeriod",
-        periode,
-        nextPeriode: nextMonth,
-        closingLines,
-        endingBalances: []
-      })
+  token: activeCompany.token,
+  action: "closePeriod",
+  periode,
+  nextPeriode: nextMonth,
+  retainedEarningsCode: retainedAcc ? retainedAcc.Kode_Akun : "",
+  closingLines,
+  endingBalances: []
+})
     });
     const json = await res.json();
     if (json.status !== "ok") throw new Error(json.message);
