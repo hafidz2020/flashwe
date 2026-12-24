@@ -1079,10 +1079,14 @@
       });
     }
 
+    // Pencocokan OL Number tahan spasi dan huruf besar/kecil
     function byOl(table) {
       const p = activeProj();
       if (!p) return [];
-      return (state.details[table] || []).filter(r => String(r['OL Number']).trim() === p.vaiOl);
+      const targetOl = String(p.vaiOl || '').trim().toUpperCase();
+      return (state.details[table] || []).filter(
+        r => String(r['OL Number'] || '').trim().toUpperCase() === targetOl
+      );
     }
 
     function renderProjectCalculations() {
@@ -1346,9 +1350,21 @@
     async function postApi(body) {
       const url = getWebAppUrl();
       if (!url) throw new Error('URL Web App belum diisi.');
-      const res = await fetch(url, { method: 'POST', body: JSON.stringify(body) });
-      const json = await res.json();
-      if (json.status !== 'success') throw new Error(json.message);
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(body)
+      });
+      const text = await res.text();
+      let json;
+      try {
+        json = JSON.parse(text);
+      } catch (e) {
+        throw new Error('Respons Apps Script bukan JSON valid. Pastikan Deploy Web App dengan akses "Anyone".');
+      }
+      if (json.status !== 'success') throw new Error(json.message || 'Gagal menyimpan data.');
       return json;
     }
 
