@@ -3,419 +3,713 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HARLA Project Monitoring & Cash Flow</title>
+  <title>HARLA Project Monitoring & Profit Sharing</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+<body class="bg-slate-100 text-slate-800 font-sans antialiased">
   <div class="max-w-7xl mx-auto px-4 py-6">
-    <!-- Header Bar -->
-    <header class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <!-- Header -->
+    <header class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <div>
         <div class="flex items-center gap-2">
-          <span class="px-2.5 py-0.5 text-xs font-bold bg-blue-100 text-blue-700 rounded-md">PT VENDOR ANAK INDONESIA</span>
-          <span class="text-xs text-slate-400">Source: Project Monitoring (Row 7+)</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">PT VENDOR ANAK INDONESIA</span>
+          <span id="connStatusBadge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-600">Belum Terhubung</span>
         </div>
-        <h1 class="text-xl font-bold text-slate-900 mt-1">HARLA Project Financial &amp; Monitoring</h1>
+        <h1 class="text-xl font-bold text-slate-900 mt-0.5">Project Monitoring &amp; Profit Sharing</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Sumber: <span class="font-semibold">Project Monitoring</span> (mulai Row 7) &amp; Database Detail</p>
       </div>
-      <div class="flex items-center gap-2">
-        <input id="searchProject" type="text" placeholder="Cari OL Number / Proyek..." class="px-3.5 py-2 text-sm border border-slate-300 rounded-xl w-64 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        <button onclick="fetchBootstrap()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-xl transition">
-          Sync Sheet
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="searchInput" type="text" placeholder="Cari OL, Customer, SOW..." class="px-3.5 py-2 text-sm border border-slate-300 rounded-xl w-56 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <select id="statusFilter" class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option value="ALL">Semua Status</option>
+          <option value="SHARED">Sudah Profit Sharing</option>
+          <option value="UNSHARED">Belum Profit Sharing</option>
+        </select>
+        <button onclick="toggleUrlBar()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl border border-slate-300 transition">
+          ⚙️ URL Web App
+        </button>
+        <button onclick="loadData()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-xl transition">
+          Refresh
         </button>
       </div>
     </header>
 
-    <!-- Notifikasi -->
-    <div id="toast" class="hidden mb-5 px-4 py-3 rounded-xl text-sm font-medium border"></div>
+    <!-- Panel Input URL Web App (Tersimpan di localStorage browser) -->
+    <section id="urlConfigPanel" class="bg-white border border-blue-200 rounded-2xl p-4 shadow-sm mb-6">
+      <div class="flex flex-col md:flex-row md:items-end gap-3">
+        <div class="flex-1">
+          <label for="webAppUrlInput" class="block text-xs font-bold text-slate-700 uppercase mb-1">
+            URL Web App Google Apps Script (<code class="text-blue-600 lowercase">.../exec</code>)
+          </label>
+          <input
+            id="webAppUrlInput"
+            type="url"
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+            class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
+          />
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="saveWebAppUrl()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition">
+            Simpan &amp; Muat Data
+          </button>
+          <button onclick="clearWebAppUrl()" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium rounded-xl transition">
+            Reset
+          </button>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-500 mt-2">
+        URL disimpan otomatis di browser ini (<span class="font-mono">localStorage</span>). Jika Anda melakukan <em>New deployment</em> di Apps Script, cukup tempelkan URL baru di sini tanpa mengubah file GitHub Pages.
+      </p>
+    </section>
 
-    <!-- KPI Ringkasan Global -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+    <!-- Notifikasi -->
+    <div id="alertBanner" class="hidden mb-5 px-4 py-3 rounded-xl text-sm font-medium border"></div>
+
+    <!-- KPI Ringkasan -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
         <p class="text-xs font-semibold text-slate-400 uppercase">Total Proyek (Row 7+)</p>
-        <p id="kpiProjects" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+        <p id="kpiCount" class="text-2xl font-bold text-slate-900 mt-1">0</p>
       </div>
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-semibold text-slate-400 uppercase">RAB Revenue</p>
-        <p id="kpiRev" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</p>
+        <p class="text-xs font-semibold text-slate-400 uppercase">Total Final / RAB Revenue</p>
+        <p id="kpiRevenue" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</p>
       </div>
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-semibold text-slate-400 uppercase">RAB COGS</p>
-        <p id="kpiCogs" class="text-xl font-bold text-amber-600 mt-1">Rp 0</p>
-      </div>
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-semibold text-slate-400 uppercase">Actual Cash-In</p>
+        <p class="text-xs font-semibold text-slate-400 uppercase">Total Actual Cash-In</p>
         <p id="kpiCashIn" class="text-xl font-bold text-blue-600 mt-1">Rp 0</p>
       </div>
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-semibold text-slate-400 uppercase">Cash-Out + CoF</p>
+        <p class="text-xs font-semibold text-slate-400 uppercase">Total Actual Cash-Out &amp; CoF</p>
         <p id="kpiCashOut" class="text-xl font-bold text-rose-600 mt-1">Rp 0</p>
       </div>
     </section>
 
-    <!-- Daftar Proyek Utama -->
-    <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden mb-6">
+    <!-- VIEW 1: Tabel Daftar Project Monitoring -->
+    <section id="listView" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h2 class="font-bold text-slate-800">Daftar Proyek Aktif</h2>
-        <span id="projectBadge" class="text-xs font-medium text-slate-500">Memuat data...</span>
+        <h2 class="font-bold text-slate-800">Daftar Project Monitoring</h2>
+        <span class="text-xs text-slate-500">Klik baris proyek untuk melihat &amp; mengedit detail</span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
             <tr>
               <th class="py-3 px-4">Row</th>
-              <th class="py-3 px-4">OL Number</th>
-              <th class="py-3 px-4">Keterangan Proyek</th>
-              <th class="py-3 px-4 text-right">RAB Revenue</th>
-              <th class="py-3 px-4 text-right">RAB COGS</th>
-              <th class="py-3 px-4 text-right">Cash-In</th>
-              <th class="py-3 px-4 text-right">Cash-Out + CoF</th>
-              <th class="py-3 px-4 text-right">Net Cash Flow</th>
-              <th class="py-3 px-4 text-center">Workspace</th>
+              <th class="py-3 px-4">VAI OL</th>
+              <th class="py-3 px-4">Customer &amp; SOW</th>
+              <th class="py-3 px-4 text-right">RAB / Final Rev</th>
+              <th class="py-3 px-4 text-right">RAB / Final COGS</th>
+              <th class="py-3 px-4 text-right">Actual Cash-In</th>
+              <th class="py-3 px-4 text-right">Actual Out + CoF</th>
+              <th class="py-3 px-4">Status Project</th>
+              <th class="py-3 px-4">Profit Sharing</th>
             </tr>
           </thead>
-          <tbody id="projectListBody" class="divide-y divide-slate-100">
-            <tr><td colspan="9" class="py-10 text-center text-slate-400">Menghubungkan ke Google Sheets...</td></tr>
+          <tbody id="projectsTableBody" class="divide-y divide-slate-100">
+            <tr><td colspan="9" class="py-10 text-center text-slate-400">Masukkan URL Web App Apps Script di atas untuk memuat data proyek.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- Workspace Detail Proyek Terpilih -->
-    <section id="workspacePanel" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-200 mb-5">
-        <div>
-          <div class="flex items-center gap-2">
-            <h3 class="text-lg font-bold text-slate-900">Workspace OL: <span id="wsOlNumber" class="text-blue-600">-</span></h3>
-            <span id="wsRowBadge" class="text-xs px-2 py-0.5 bg-slate-100 text-slate-600 rounded font-mono">Row -</span>
+    <!-- VIEW 2: Halaman Detail & Edit Project Terpilih -->
+    <section id="detailView" class="hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <button onclick="backToList()" class="text-xs font-semibold text-blue-600 hover:underline mb-1 inline-block">
+              &larr; Kembali ke Daftar Project
+            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="detTitle" class="text-xl font-bold text-slate-900">-</h2>
+              <span id="detRowBadge" class="px-2 py-0.5 text-xs font-mono bg-slate-100 text-slate-600 rounded">Row -</span>
+            </div>
+            <p id="detSubtitle" class="text-xs text-slate-500 mt-1">-</p>
           </div>
-          <p id="wsSummaryText" class="text-xs text-slate-500 mt-0.5">-</p>
+          <div>
+            <span id="detSharingBadge" class="px-3 py-1.5 rounded-xl text-xs font-bold">-</span>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="toggleSheetFields()" class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">
-            Lihat Data Sheet Row Ini
-          </button>
-          <button onclick="closeWorkspace()" class="px-3 py-1.5 text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg">
-            Tutup
-          </button>
+
+        <!-- Sub-Tabs Detail Project -->
+        <div class="flex flex-wrap gap-2 mt-4">
+          <button onclick="switchSubTab('overview')" id="subtab-overview" class="subtab-btn px-3.5 py-2 rounded-xl text-xs font-semibold">1. Status, RAB &amp; Profit Sharing</button>
+          <button onclick="switchSubTab('revenue')" id="subtab-revenue" class="subtab-btn px-3.5 py-2 rounded-xl text-xs font-semibold">2. Rincian RAB Pendapatan</button>
+          <button onclick="switchSubTab('cogs')" id="subtab-cogs" class="subtab-btn px-3.5 py-2 rounded-xl text-xs font-semibold">3. Rincian RAB COGS</button>
+          <button onclick="switchSubTab('cashIn')" id="subtab-cashIn" class="subtab-btn px-3.5 py-2 rounded-xl text-xs font-semibold">4. Actual Cash In</button>
+          <button onclick="switchSubTab('cashOut')" id="subtab-cashOut" class="subtab-btn px-3.5 py-2 rounded-xl text-xs font-semibold">5. Actual Cash Out</button>
+          <button onclick="switchSubTab('cof')" id="subtab-cof" class="subtab-btn px-3.5 py-2 rounded-xl text-xs font-semibold">6. Actual Funding &amp; Cost of Fund</button>
         </div>
       </div>
 
-      <!-- Drawer Read-Only Data Kolom Asli dari Sheet Project Monitoring -->
-      <div id="sheetFieldsBox" class="hidden mb-5 p-4 bg-slate-50 border border-slate-200 rounded-xl">
-        <p class="text-xs font-bold text-slate-700 uppercase mb-3">Data Kolom Terisi di Sheet "Project Monitoring" (Read-Only)</p>
-        <div id="sheetFieldsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 text-xs"></div>
+      <!-- SUB-TAB 1: Form Edit Status, Ringkasan RAB, Kas & Profit Sharing -->
+      <div id="panel-overview" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <form id="overviewForm" onsubmit="saveOverview(event)" class="space-y-6">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 uppercase mb-3">Status Project &amp; Profit Sharing</h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Status Project (Kolom AA)</label>
+                <input id="inpProjectStatus" type="text" list="projectStatusOptions" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" placeholder="Contoh: Completed / Selesai" />
+                <datalist id="projectStatusOptions">
+                  <option value="On Progress"></option>
+                  <option value="Delivery Executed"></option>
+                  <option value="Completed"></option>
+                  <option value="Selesai"></option>
+                  <option value="Closed"></option>
+                </datalist>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Sudah Profit Sharing? (Kolom BA)</label>
+                <select id="inpProfitShared" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
+                  <option value="false">Belum Profit Sharing (FALSE)</option>
+                  <option value="true">Sudah Profit Sharing (TRUE)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Profit Sharing (Kolom BB)</label>
+                <input id="inpTanggalSharing" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Status Sharing (Kolom BC)</label>
+                <input id="inpStatusSharing" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white" placeholder="Sudah Sharing / Menunggu Sharing" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 uppercase mb-3">RAB Pendapatan &amp; RAB COGS (Project Monitoring)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">RAB Pendapatan SPH (Kolom H)</label>
+                <input id="inpSphRev" type="number" step="any" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">RAB COGS SPH (Kolom I)</label>
+                <input id="inpSphCogs" type="number" step="any" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Final RAB Pendapatan (Kolom O)</label>
+                <input id="inpFinalRev" type="number" step="any" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Final RAB COGS (Kolom P)</label>
+                <input id="inpFinalCogs" type="number" step="any" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 uppercase mb-3">Realisasi Actual Cash In, Cash Out &amp; Cost of Fund</h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Actual Cash In (Kolom AI)</label>
+                <input id="inpActualCashIn" type="number" step="any" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Actual COGS Out (Kolom AK)</label>
+                <input id="inpActualCogsOut" type="number" step="any" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Actual OPEX Out (Kolom AO)</label>
+                <input id="inpActualOpexOut" type="number" step="any" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Actual Cost of Fund (Kolom AP)</label>
+                <input id="inpCostOfFund" type="number" step="any" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+              </div>
+            </div>
+            <p id="formulaNotice" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-3">
+              Catatan: Kolom yang memiliki rumus otomatis di Google Sheet tidak akan ditimpa saat penyimpanan.
+            </p>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+              Simpan Perubahan Project Monitoring
+            </button>
+          </div>
+        </form>
       </div>
 
-      <!-- Navigasi 5 Tab Database -->
-      <div class="flex flex-wrap gap-2 mb-5">
-        <button onclick="switchTab('revenue')" id="tabBtn-revenue" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold">DB_RAB_Revenue</button>
-        <button onclick="switchTab('cogs')" id="tabBtn-cogs" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold">DB_RAB_COGS</button>
-        <button onclick="switchTab('cashIn')" id="tabBtn-cashIn" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold">DB_Cash_In</button>
-        <button onclick="switchTab('cashOut')" id="tabBtn-cashOut" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold">DB_Cash_Out</button>
-        <button onclick="switchTab('cof')" id="tabBtn-cof" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold">DB_Cost_Of_Fund</button>
-      </div>
-
-      <!-- Form Input / Edit Transaksi -->
-      <form id="itemForm" onsubmit="saveItem(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-5">
-        <div class="flex items-center justify-between mb-3">
-          <span id="formModeTitle" class="text-xs font-bold text-slate-700 uppercase">Tambah Baris Baru</span>
-          <button type="button" id="cancelEditBtn" onclick="resetItemForm()" class="hidden text-xs text-rose-600 hover:underline">Batal Edit</button>
-        </div>
-        <input type="hidden" id="editItemId" value="" />
-        <div id="dynamicFormFields" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"></div>
-        <div class="mt-3 flex justify-end">
-          <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition">
-            Simpan ke Google Sheet
+      <!-- SUB-TAB 2..6: Rincian Item (RAB Pendapatan, RAB COGS, Cash In, Cash Out, Funding/CoF) -->
+      <div id="panel-transactions" class="hidden bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+          <div>
+            <h3 id="txPanelTitle" class="text-base font-bold text-slate-900">-</h3>
+            <p id="txPanelTotal" class="text-xs font-semibold text-blue-600 mt-0.5">Total: Rp 0</p>
+          </div>
+          <button onclick="syncTotalToMonitoring()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition">
+            Sinkronkan Total Tab Ini ke Project Monitoring
           </button>
         </div>
-      </form>
 
-      <!-- Tabel Data Tab Aktif -->
-      <div class="overflow-x-auto border border-slate-200 rounded-xl">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead id="dbHead" class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200"></thead>
-          <tbody id="dbBody" class="divide-y divide-slate-200"></tbody>
-        </table>
+        <form id="txForm" onsubmit="saveTransactionItem(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <span id="txFormLabel" class="text-xs font-bold text-slate-700 uppercase">Tambah Rincian Baru</span>
+            <button type="button" id="txCancelEdit" onclick="resetTxForm()" class="hidden text-xs text-rose-600 hover:underline">Batal Edit</button>
+          </div>
+          <input type="hidden" id="txEditId" value="" />
+          <div id="txFormGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"></div>
+          <div class="mt-3 flex justify-end">
+            <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg">
+              Simpan Item
+            </button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="txTableHead" class="bg-slate-100 text-slate-600 uppercase border-b border-slate-200"></thead>
+            <tbody id="txTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </div>
 
   <script>
-    // GANTI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/PASTE_DEPLOYMENT_ID_ANDA/exec';
+    const STORAGE_KEY_URL = 'harla_monitoring_webapp_url_v1';
 
-    // Header exact sesuai Google Sheet Anda (tidak diubah)
-    const DB_SCHEMA = {
-      revenue: [
-        { name: 'Description', type: 'text', required: true },
-        { name: 'Client', type: 'text' },
-        { name: 'Qty', type: 'number', step: 'any' },
-        { name: 'Unit Price', type: 'number', step: 'any' },
-        { name: 'Subtotal', type: 'number', step: 'any', auto: 'qty_price' }
-      ],
-      cogs: [
-        { name: 'Description', type: 'text', required: true },
-        { name: 'Subcon', type: 'text' },
-        { name: 'Qty', type: 'number', step: 'any' },
-        { name: 'Unit Price', type: 'number', step: 'any' },
-        { name: 'Subtotal', type: 'number', step: 'any', auto: 'qty_price' }
-      ],
-      cashIn: [
-        { name: 'Tanggal', type: 'date', required: true },
-        { name: 'No. Invoice', type: 'text' },
-        { name: 'Keterangan', type: 'text' },
-        { name: 'Nilai Invoice', type: 'number', step: 'any' },
-        { name: 'Nilai Cash-In', type: 'number', step: 'any', required: true }
-      ],
-      cashOut: [
-        { name: 'Kategori', type: 'text', placeholder: 'COGS / OPEX / MARKETING' },
-        { name: 'Tanggal', type: 'date', required: true },
-        { name: 'Vendor/Subcon', type: 'text' },
-        { name: 'Keterangan', type: 'text' },
-        { name: 'Nilai Tagihan', type: 'number', step: 'any' },
-        { name: 'Nilai Cash-Out', type: 'number', step: 'any', required: true },
-        { name: 'Sumber Dana', type: 'text', placeholder: 'VAI / HARLA' },
-        { name: 'Tujuan Dana', type: 'text' }
-      ],
-      cof: [
-        { name: 'Sumber Dana', type: 'text', placeholder: 'VAI / HARLA', required: true },
-        { name: 'Keterangan', type: 'text' },
-        { name: 'Tgl Mulai', type: 'date', required: true },
-        { name: 'Tgl Selesai', type: 'date', required: true },
-        { name: 'Nominal Pokok', type: 'number', step: 'any', required: true },
-        { name: 'Rate %/Bln', type: 'number', step: 'any', placeholder: '1.5', required: true },
-        { name: 'Durasi Hari', type: 'number', auto: 'cof_days' },
-        { name: 'Nilai CoF', type: 'number', step: 'any', auto: 'cof_val' }
-      ]
-    };
-
-    const MONEY_COLS = new Set(['Unit Price', 'Subtotal', 'Nilai Invoice', 'Nilai Cash-In', 'Nilai Tagihan', 'Nilai Cash-Out', 'Nominal Pokok', 'Nilai CoF']);
-
-    let store = {
-      projects: [],
-      details: { revenue: [], cogs: [], cashIn: [], cashOut: [], cof: [] },
-      selectedOl: null,
-      activeTab: 'revenue'
-    };
-
-    const fmtRp = (v) => 'Rp ' + Math.round(Number(v) || 0).toLocaleString('id-ID');
-
-    function showToast(msg, isError = false) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.className = `mb-5 px-4 py-3 rounded-xl text-sm font-medium border ${
-        isError ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'
-      }`;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 4500);
+    function getWebAppUrl() {
+      return (localStorage.getItem(STORAGE_KEY_URL) || '').trim();
     }
 
-    async function fetchBootstrap() {
-      try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?action=getBootstrap`);
-        const json = await res.json();
-        if (json.status !== 'success') throw new Error(json.message);
+    function toggleUrlBar(forceOpen = null) {
+      const panel = document.getElementById('urlConfigPanel');
+      if (forceOpen === true) panel.classList.remove('hidden');
+      else if (forceOpen === false) panel.classList.add('hidden');
+      else panel.classList.toggle('hidden');
+    }
 
-        store.projects = json.projects || [];
-        store.details = json.details || store.details;
-        renderMainView();
-        if (store.selectedOl) {
-          switchTab(store.activeTab);
-        }
-      } catch (err) {
-        showToast('Gagal memuat data: ' + err.message, true);
+    function saveWebAppUrl() {
+      const val = document.getElementById('webAppUrlInput').value.trim();
+      if (!val || !val.startsWith('https://script.google.com/')) {
+        notify('Masukkan URL Web App Google Apps Script yang valid (https://script.google.com/.../exec).', true);
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_URL, val);
+      toggleUrlBar(false);
+      notify('URL Web App berhasil disimpan di browser.');
+      loadData();
+    }
+
+    function clearWebAppUrl() {
+      localStorage.removeItem(STORAGE_KEY_URL);
+      document.getElementById('webAppUrlInput').value = '';
+      updateConnectionBadge(false);
+      toggleUrlBar(true);
+      notify('URL Web App dihapus dari penyimpanan browser.');
+    }
+
+    function updateConnectionBadge(connected) {
+      const badge = document.getElementById('connStatusBadge');
+      if (connected) {
+        badge.textContent = 'Terhubung ke Sheet';
+        badge.className = 'px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-100 text-emerald-700';
+      } else {
+        badge.textContent = 'URL Belum Diatur / Terputus';
+        badge.className = 'px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-800';
       }
     }
 
-    function sumByOl(list, ol, field) {
-      return (list || [])
-        .filter(item => !ol || String(item['OL Number']).trim() === ol)
-        .reduce((acc, item) => acc + (Number(item[field]) || 0), 0);
+    const TX_CONFIG = {
+      revenue: {
+        title: 'Rincian RAB Pendapatan (DB_RAB_Revenue)',
+        sumField: 'Subtotal',
+        targetField: 'finalRevenue',
+        fields: [
+          { name: 'Description', label: 'Uraian Pekerjaan', type: 'text', required: true },
+          { name: 'Client', label: 'Client', type: 'text' },
+          { name: 'Qty', label: 'Qty', type: 'number', step: 'any', required: true },
+          { name: 'Unit Price', label: 'Harga Satuan', type: 'number', step: 'any', required: true },
+          { name: 'Subtotal', label: 'Subtotal (Otomatis)', type: 'number', step: 'any', readonly: true }
+        ]
+      },
+      cogs: {
+        title: 'Rincian RAB COGS (DB_RAB_COGS)',
+        sumField: 'Subtotal',
+        targetField: 'finalCogs',
+        fields: [
+          { name: 'Description', label: 'Uraian Biaya / Material', type: 'text', required: true },
+          { name: 'Subcon', label: 'Vendor / Subcon', type: 'text' },
+          { name: 'Qty', label: 'Qty', type: 'number', step: 'any', required: true },
+          { name: 'Unit Price', label: 'Harga Satuan', type: 'number', step: 'any', required: true },
+          { name: 'Subtotal', label: 'Subtotal (Otomatis)', type: 'number', step: 'any', readonly: true }
+        ]
+      },
+      cashIn: {
+        title: 'Rincian Actual Cash In (DB_Cash_In)',
+        sumField: 'Nilai Cash-In',
+        targetField: 'actualCashIn',
+        fields: [
+          { name: 'Tanggal', label: 'Tanggal Cair', type: 'date', required: true },
+          { name: 'No. Invoice', label: 'No. Invoice', type: 'text' },
+          { name: 'Keterangan', label: 'Keterangan Termin', type: 'text', required: true },
+          { name: 'Nilai Invoice', label: 'Nilai Tagihan / Invoice', type: 'number', step: 'any' },
+          { name: 'Nilai Cash-In', label: 'Nilai Cash-In Diterima', type: 'number', step: 'any', required: true }
+        ]
+      },
+      cashOut: {
+        title: 'Rincian Actual Cash Out (DB_Cash_Out)',
+        sumField: 'Nilai Cash-Out',
+        targetField: 'actualCogsOut',
+        fields: [
+          { name: 'Kategori', label: 'Kategori (COGS / OPEX)', type: 'select', options: ['COGS', 'OPEX', 'MARKETING', 'LAINNYA'] },
+          { name: 'Tanggal', label: 'Tanggal Bayar', type: 'date', required: true },
+          { name: 'Vendor/Subcon', label: 'Vendor / Penerima', type: 'text' },
+          { name: 'Keterangan', label: 'Keterangan Pengeluaran', type: 'text', required: true },
+          { name: 'Nilai Tagihan', label: 'Nilai Tagihan', type: 'number', step: 'any' },
+          { name: 'Nilai Cash-Out', label: 'Nilai Cash-Out Dibayar', type: 'number', step: 'any', required: true },
+          { name: 'Sumber Dana', label: 'Sumber Dana (VAI / HARLA)', type: 'text' },
+          { name: 'Tujuan Dana', label: 'Rekening Tujuan', type: 'text' }
+        ]
+      },
+      cof: {
+        title: 'Actual Funding & Perhitungan Cost of Fund (DB_Cost_Of_Fund)',
+        sumField: 'Nilai CoF',
+        targetField: 'costOfFund',
+        fields: [
+          { name: 'Sumber Dana', label: 'Sumber Funding (HARLA / VAI)', type: 'text', required: true },
+          { name: 'Keterangan', label: 'Keterangan Pencairan Modal', type: 'text', required: true },
+          { name: 'Tgl Mulai', label: 'Tgl Mulai Funding', type: 'date', required: true },
+          { name: 'Tgl Selesai', label: 'Tgl Pengembalian / Cut-off', type: 'date', required: true },
+          { name: 'Nominal Pokok', label: 'Nominal Pokok Funding', type: 'number', step: 'any', required: true },
+          { name: 'Rate %/Bln', label: 'Rate CoF (%/Bulan)', type: 'number', step: 'any', placeholder: '1.5', required: true },
+          { name: 'Durasi Hari', label: 'Durasi (Hari)', type: 'number', readonly: true },
+          { name: 'Nilai CoF', label: 'Actual Cost of Fund (Rp)', type: 'number', step: 'any', readonly: true }
+        ]
+      }
+    };
+
+    const CURRENCY_KEYS = new Set(['Unit Price', 'Subtotal', 'Nilai Invoice', 'Nilai Cash-In', 'Nilai Tagihan', 'Nilai Cash-Out', 'Nominal Pokok', 'Nilai CoF']);
+
+    let appData = {
+      projects: [],
+      details: { revenue: [], cogs: [], cashIn: [], cashOut: [], cof: [] },
+      activeRowNumber: null,
+      activeSubTab: 'overview'
+    };
+
+    const rupiah = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+
+    function notify(msg, isError = false) {
+      const box = document.getElementById('alertBanner');
+      box.textContent = msg;
+      box.className = `mb-5 px-4 py-3 rounded-xl text-sm font-medium border ${
+        isError ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+      }`;
+      box.classList.remove('hidden');
+      setTimeout(() => box.classList.add('hidden'), 4500);
     }
 
-    function renderMainView() {
-      const q = document.getElementById('searchProject').value.toLowerCase();
+    async function loadData() {
+      const scriptUrl = getWebAppUrl();
+      if (!scriptUrl) {
+        updateConnectionBadge(false);
+        toggleUrlBar(true);
+        return;
+      }
 
-      const totalRev = sumByOl(store.details.revenue, null, 'Subtotal');
-      const totalCogs = sumByOl(store.details.cogs, null, 'Subtotal');
-      const totalIn = sumByOl(store.details.cashIn, null, 'Nilai Cash-In');
-      const totalOut = sumByOl(store.details.cashOut, null, 'Nilai Cash-Out') + sumByOl(store.details.cof, null, 'Nilai CoF');
+      try {
+        const res = await fetch(`${scriptUrl}?action=getDashboardData`);
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message);
 
-      document.getElementById('kpiProjects').textContent = store.projects.length;
-      document.getElementById('kpiRev').textContent = fmtRp(totalRev);
-      document.getElementById('kpiCogs').textContent = fmtRp(totalCogs);
-      document.getElementById('kpiCashIn').textContent = fmtRp(totalIn);
-      document.getElementById('kpiCashOut').textContent = fmtRp(totalOut);
+        updateConnectionBadge(true);
+        appData.projects = json.projects || [];
+        appData.details = json.details || appData.details;
+        renderProjectList();
 
-      const filtered = store.projects.filter(p => {
-        if (!q) return true;
-        return p.olNumber.toLowerCase().includes(q) || p.summaryText.toLowerCase().includes(q);
+        if (appData.activeRowNumber) {
+          openProjectDetail(appData.activeRowNumber, false);
+        }
+      } catch (err) {
+        updateConnectionBadge(false);
+        toggleUrlBar(true);
+        notify('Gagal memuat data: ' + err.message, true);
+      }
+    }
+
+    function renderProjectList() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const filter = document.getElementById('statusFilter').value;
+
+      let totalRev = 0, totalIn = 0, totalOut = 0;
+      appData.projects.forEach(p => {
+        totalRev += (p.finalRevenue || p.sphRevenue || 0);
+        totalIn += (p.actualCashIn || 0);
+        totalOut += ((p.actualCogsOut || 0) + (p.actualOpexOut || 0) + (p.costOfFund || 0));
       });
 
-      document.getElementById('projectBadge').textContent = `${filtered.length} proyek ditampilkan`;
-      const tbody = document.getElementById('projectListBody');
+      document.getElementById('kpiCount').textContent = appData.projects.length;
+      document.getElementById('kpiRevenue').textContent = rupiah(totalRev);
+      document.getElementById('kpiCashIn').textContent = rupiah(totalIn);
+      document.getElementById('kpiCashOut').textContent = rupiah(totalOut);
 
+      const filtered = appData.projects.filter(p => {
+        const matchText = !q || [p.vaiOl, p.counterpartOl, p.customer, p.sow, p.projectStatus].join(' ').toLowerCase().includes(q);
+        const matchStatus = filter === 'ALL' || (filter === 'SHARED' && p.profitShared) || (filter === 'UNSHARED' && !p.profitShared);
+        return matchText && matchStatus;
+      });
+
+      const tbody = document.getElementById('projectsTableBody');
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">Tidak ada proyek ditemukan mulai Row 7.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">Tidak ada proyek ditemukan mulai Row 7.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map(p => {
-        const rev = sumByOl(store.details.revenue, p.olNumber, 'Subtotal');
-        const cogs = sumByOl(store.details.cogs, p.olNumber, 'Subtotal');
-        const cashIn = sumByOl(store.details.cashIn, p.olNumber, 'Nilai Cash-In');
-        const cashOut = sumByOl(store.details.cashOut, p.olNumber, 'Nilai Cash-Out') + sumByOl(store.details.cof, p.olNumber, 'Nilai CoF');
-        const netCash = cashIn - cashOut;
+        const rev = p.finalRevenue || p.sphRevenue || 0;
+        const cogs = p.finalCogs || p.sphCogs || 0;
+        const outPlusCof = (p.actualCogsOut || 0) + (p.actualOpexOut || 0) + (p.costOfFund || 0);
+
+        const sharingHtml = p.profitShared
+          ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Sudah Sharing ${p.tanggalSharing ? '(' + p.tanggalSharing + ')' : ''}</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">${p.statusSharing || 'Belum Sharing'}</span>`;
 
         return `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="py-3 px-4 font-mono text-xs text-slate-400">#${p.rowNumber}</td>
-            <td class="py-3 px-4 font-bold text-blue-600">${p.olNumber}</td>
-            <td class="py-3 px-4 text-slate-600 max-w-xs truncate" title="${p.summaryText}">${p.summaryText || '-'}</td>
-            <td class="py-3 px-4 text-right font-mono text-xs text-emerald-700">${fmtRp(rev)}</td>
-            <td class="py-3 px-4 text-right font-mono text-xs text-amber-700">${fmtRp(cogs)}</td>
-            <td class="py-3 px-4 text-right font-mono text-xs text-blue-700">${fmtRp(cashIn)}</td>
-            <td class="py-3 px-4 text-right font-mono text-xs text-rose-700">${fmtRp(cashOut)}</td>
-            <td class="py-3 px-4 text-right font-mono text-xs font-semibold ${netCash >= 0 ? 'text-slate-900' : 'text-rose-600'}">${fmtRp(netCash)}</td>
-            <td class="py-3 px-4 text-center">
-              <button onclick="openWorkspace('${p.olNumber}')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg">
-                Buka Detail
-              </button>
+          <tr onclick="openProjectDetail(${p.rowNumber})" class="hover:bg-blue-50/70 cursor-pointer transition">
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-400">#${p.rowNumber}</td>
+            <td class="py-3.5 px-4 font-bold text-blue-600 whitespace-nowrap">${p.vaiOl || '-'}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-slate-900">${p.customer || '-'}</div>
+              <div class="text-xs text-slate-500 line-clamp-1">${p.sow || '-'}</div>
             </td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs">${rupiah(rev)}</td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs">${rupiah(cogs)}</td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs text-blue-700">${rupiah(p.actualCashIn)}</td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs text-rose-700">${rupiah(outPlusCof)}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">${p.projectStatus || 'Belum diset'}</span>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${sharingHtml}</td>
           </tr>
         `;
       }).join('');
     }
 
-    function openWorkspace(olNumber) {
-      const proj = store.projects.find(p => p.olNumber === olNumber);
-      if (!proj) return;
+    function openProjectDetail(rowNumber, resetTab = true) {
+      const p = appData.projects.find(item => item.rowNumber === rowNumber);
+      if (!p) return;
 
-      store.selectedOl = olNumber;
-      document.getElementById('wsOlNumber').textContent = olNumber;
-      document.getElementById('wsRowBadge').textContent = `Row ${proj.rowNumber}`;
-      document.getElementById('wsSummaryText').textContent = proj.summaryText || 'Project Monitoring';
+      appData.activeRowNumber = rowNumber;
+      document.getElementById('listView').classList.add('hidden');
+      document.getElementById('detailView').classList.remove('hidden');
 
-      // Render data kolom asli dari Project Monitoring
-      document.getElementById('sheetFieldsGrid').innerHTML = (proj.fields || []).map(f => `
-        <div class="bg-white p-2.5 rounded-lg border border-slate-200">
-          <div class="text-[10px] text-slate-400">${f.group ? f.group + ' • ' : ''}[${f.col}] ${f.label}</div>
-          <div class="font-semibold text-slate-800 mt-0.5 break-words">${f.value}</div>
-        </div>
-      `).join('');
+      document.getElementById('detTitle').textContent = `${p.vaiOl} — ${p.customer}`;
+      document.getElementById('detRowBadge').textContent = `Row ${p.rowNumber}`;
+      document.getElementById('detSubtitle').textContent = `${p.sow} ${p.area ? '• ' + p.area : ''}`;
 
-      document.getElementById('workspacePanel').classList.remove('hidden');
-      switchTab(store.activeTab);
-      document.getElementById('workspacePanel').scrollIntoView({ behavior: 'smooth' });
-    }
+      const badge = document.getElementById('detSharingBadge');
+      if (p.profitShared) {
+        badge.textContent = `Sudah Profit Sharing ${p.tanggalSharing ? '• ' + p.tanggalSharing : ''}`;
+        badge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800';
+      } else {
+        badge.textContent = p.statusSharing || 'Belum Profit Sharing';
+        badge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800';
+      }
 
-    function toggleSheetFields() {
-      document.getElementById('sheetFieldsBox').classList.toggle('hidden');
-    }
+      document.getElementById('inpProjectStatus').value = p.projectStatus || '';
+      document.getElementById('inpProfitShared').value = p.profitShared ? 'true' : 'false';
+      document.getElementById('inpTanggalSharing').value = p.tanggalSharing || '';
+      document.getElementById('inpStatusSharing').value = p.statusSharing || '';
 
-    function closeWorkspace() {
-      document.getElementById('workspacePanel').classList.add('hidden');
-      store.selectedOl = null;
-    }
+      document.getElementById('inpSphRev').value = p.sphRevenue || 0;
+      document.getElementById('inpSphCogs').value = p.sphCogs || 0;
+      document.getElementById('inpFinalRev').value = p.finalRevenue || 0;
+      document.getElementById('inpFinalCogs').value = p.finalCogs || 0;
 
-    function switchTab(tabKey) {
-      store.activeTab = tabKey;
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
-      });
-      document.getElementById(`tabBtn-${tabKey}`).className = 'tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white';
+      document.getElementById('inpActualCashIn').value = p.actualCashIn || 0;
+      document.getElementById('inpActualCogsOut').value = p.actualCogsOut || 0;
+      document.getElementById('inpActualOpexOut').value = p.actualOpexOut || 0;
+      document.getElementById('inpCostOfFund').value = p.costOfFund || 0;
 
-      buildForm(tabKey);
-      buildTable(tabKey);
-    }
+      const hasLocks = Object.values(p.formulaLocks || {}).some(Boolean);
+      document.getElementById('formulaNotice').classList.toggle('hidden', !hasLocks);
 
-    function buildForm(tabKey) {
-      resetItemForm(false);
-      const fields = DB_SCHEMA[tabKey];
-      const container = document.getElementById('dynamicFormFields');
-
-      container.innerHTML = fields.map(f => `
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">${f.name}</label>
-          <input
-            name="${f.name}"
-            type="${f.type}"
-            ${f.step ? `step="${f.step}"` : ''}
-            ${f.placeholder ? `placeholder="${f.placeholder}"` : ''}
-            ${f.required ? 'required' : ''}
-            oninput="recalcAutoFields()"
-            class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-      `).join('');
-    }
-
-    function recalcAutoFields() {
-      const form = document.getElementById('itemForm');
-      if (store.activeTab === 'revenue' || store.activeTab === 'cogs') {
-        const qty = Number(form.elements['Qty']?.value) || 0;
-        const price = Number(form.elements['Unit Price']?.value) || 0;
-        if (qty && price && form.elements['Subtotal']) {
-          form.elements['Subtotal'].value = Math.round(qty * price);
-        }
-      } else if (store.activeTab === 'cof') {
-        const start = form.elements['Tgl Mulai']?.value;
-        const end = form.elements['Tgl Selesai']?.value;
-        const pokok = Number(form.elements['Nominal Pokok']?.value) || 0;
-        const rate = Number(form.elements['Rate %/Bln']?.value) || 0;
-
-        if (start && end) {
-          const diffDays = Math.max(0, Math.round((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24)));
-          form.elements['Durasi Hari'].value = diffDays;
-          if (pokok && rate) {
-            form.elements['Nilai CoF'].value = Math.round(pokok * (rate / 100) * (diffDays / 30));
-          }
-        }
+      if (resetTab) {
+        switchSubTab('overview');
+      } else {
+        switchSubTab(appData.activeSubTab);
       }
     }
 
-    function buildTable(tabKey) {
-      const cols = ['ID', ...DB_SCHEMA[tabKey].map(f => f.name)];
-      document.getElementById('dbHead').innerHTML = `
+    function backToList() {
+      appData.activeRowNumber = null;
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('listView').classList.remove('hidden');
+      renderProjectList();
+    }
+
+    function switchSubTab(tab) {
+      appData.activeSubTab = tab;
+      document.querySelectorAll('.subtab-btn').forEach(btn => {
+        btn.className = 'subtab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+      document.getElementById(`subtab-${tab}`).className = 'subtab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white';
+
+      if (tab === 'overview') {
+        document.getElementById('panel-overview').classList.remove('hidden');
+        document.getElementById('panel-transactions').classList.add('hidden');
+      } else {
+        document.getElementById('panel-overview').classList.add('hidden');
+        document.getElementById('panel-transactions').classList.remove('hidden');
+        renderTransactionTab(tab);
+      }
+    }
+
+    async function saveOverview(e) {
+      e.preventDefault();
+      const scriptUrl = getWebAppUrl();
+      if (!scriptUrl || !appData.activeRowNumber) return;
+
+      const profitSharedBool = document.getElementById('inpProfitShared').value === 'true';
+      let statusSharingText = document.getElementById('inpStatusSharing').value.trim();
+      if (!statusSharingText) {
+        statusSharingText = profitSharedBool ? 'Sudah Sharing' : 'Menunggu Sharing';
+      }
+
+      const payload = {
+        action: 'updateProjectSummary',
+        rowNumber: appData.activeRowNumber,
+        data: {
+          projectStatus: document.getElementById('inpProjectStatus').value.trim(),
+          profitShared: profitSharedBool,
+          tanggalSharing: document.getElementById('inpTanggalSharing').value,
+          statusSharing: statusSharingText,
+          sphRevenue: Number(document.getElementById('inpSphRev').value) || 0,
+          sphCogs: Number(document.getElementById('inpSphCogs').value) || 0,
+          finalRevenue: Number(document.getElementById('inpFinalRev').value) || 0,
+          finalCogs: Number(document.getElementById('inpFinalCogs').value) || 0,
+          actualCashIn: Number(document.getElementById('inpActualCashIn').value) || 0,
+          actualCogsOut: Number(document.getElementById('inpActualCogsOut').value) || 0,
+          actualOpexOut: Number(document.getElementById('inpActualOpexOut').value) || 0,
+          costOfFund: Number(document.getElementById('inpCostOfFund').value) || 0
+        }
+      };
+
+      try {
+        const res = await fetch(scriptUrl, { method: 'POST', body: JSON.stringify(payload) });
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message);
+
+        notify('Data Project Monitoring berhasil diperbarui.');
+        await loadData();
+      } catch (err) {
+        notify('Gagal menyimpan perubahan: ' + err.message, true);
+      }
+    }
+
+    function getActiveProject() {
+      return appData.projects.find(p => p.rowNumber === appData.activeRowNumber);
+    }
+
+    function renderTransactionTab(tab) {
+      const cfg = TX_CONFIG[tab];
+      const proj = getActiveProject();
+      if (!cfg || !proj) return;
+
+      document.getElementById('txPanelTitle').textContent = `${cfg.title} — ${proj.vaiOl}`;
+      resetTxForm(false);
+
+      document.getElementById('txFormGrid').innerHTML = cfg.fields.map(f => {
+        if (f.type === 'select') {
+          return `
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">${f.label}</label>
+              <select name="${f.name}" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white">
+                ${f.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+              </select>
+            </div>
+          `;
+        }
+        return `
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">${f.label}</label>
+            <input
+              name="${f.name}"
+              type="${f.type}"
+              ${f.step ? `step="${f.step}"` : ''}
+              ${f.placeholder ? `placeholder="${f.placeholder}"` : ''}
+              ${f.required ? 'required' : ''}
+              ${f.readonly ? 'readonly class="w-full px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-100 font-semibold text-slate-700"' : 'class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white"'}
+              oninput="calculateTxAutoFields()"
+            />
+          </div>
+        `;
+      }).join('');
+
+      const items = (appData.details[tab] || []).filter(r => String(r['OL Number']).trim() === proj.vaiOl);
+      const totalSum = items.reduce((acc, r) => acc + (Number(r[cfg.sumField]) || 0), 0);
+      document.getElementById('txPanelTotal').textContent = `Total ${cfg.sumField}: ${rupiah(totalSum)}`;
+
+      const cols = cfg.fields.map(f => f.name);
+      document.getElementById('txTableHead').innerHTML = `
         <tr>
-          ${cols.map(c => `<th class="py-2.5 px-3 ${MONEY_COLS.has(c) ? 'text-right' : ''}">${c}</th>`).join('')}
+          ${cols.map(c => `<th class="py-2.5 px-3 ${CURRENCY_KEYS.has(c) ? 'text-right' : ''}">${c}</th>`).join('')}
           <th class="py-2.5 px-3 text-center">Aksi</th>
         </tr>
       `;
 
-      const rows = (store.details[tabKey] || []).filter(r => String(r['OL Number']).trim() === store.selectedOl);
-      const tbody = document.getElementById('dbBody');
-
-      if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${cols.length + 1}" class="py-6 text-center text-slate-400">Belum ada transaksi di ${tabKey} untuk ${store.selectedOl}.</td></tr>`;
+      const tbody = document.getElementById('txTableBody');
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${cols.length + 1}" class="py-6 text-center text-slate-400">Belum ada rincian item untuk proyek ${proj.vaiOl}.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = rows.map(r => `
+      tbody.innerHTML = items.map(row => `
         <tr class="hover:bg-slate-50">
           ${cols.map(c => {
-            const val = r[c];
-            const display = MONEY_COLS.has(c) ? fmtRp(val) : (val ?? '');
-            return `<td class="py-2.5 px-3 ${MONEY_COLS.has(c) ? 'text-right font-mono' : ''}">${display}</td>`;
+            const val = row[c];
+            const disp = CURRENCY_KEYS.has(c) ? rupiah(val) : (val ?? '');
+            return `<td class="py-2.5 px-3 ${CURRENCY_KEYS.has(c) ? 'text-right font-mono' : ''}">${disp}</td>`;
           }).join('')}
           <td class="py-2.5 px-3 text-center whitespace-nowrap space-x-2">
-            <button onclick="editItem('${r.ID}')" class="text-blue-600 hover:underline font-semibold">Edit</button>
-            <button onclick="deleteItem('${r.ID}')" class="text-rose-600 hover:underline font-semibold">Hapus</button>
+            <button onclick="editTxItem('${row.ID}')" class="text-blue-600 hover:underline font-semibold">Edit</button>
+            <button onclick="deleteTxItem('${row.ID}')" class="text-rose-600 hover:underline font-semibold">Hapus</button>
           </td>
         </tr>
       `).join('');
     }
 
-    function editItem(id) {
-      const row = (store.details[store.activeTab] || []).find(r => String(r.ID) === String(id));
+    function calculateTxAutoFields() {
+      const form = document.getElementById('txForm');
+      const tab = appData.activeSubTab;
+
+      if (tab === 'revenue' || tab === 'cogs') {
+        const qty = Number(form.elements['Qty']?.value) || 0;
+        const price = Number(form.elements['Unit Price']?.value) || 0;
+        if (form.elements['Subtotal']) {
+          form.elements['Subtotal'].value = Math.round(qty * price);
+        }
+      } else if (tab === 'cof') {
+        const tglMulai = form.elements['Tgl Mulai']?.value;
+        const tglSelesai = form.elements['Tgl Selesai']?.value;
+        const pokok = Number(form.elements['Nominal Pokok']?.value) || 0;
+        const rate = Number(form.elements['Rate %/Bln']?.value) || 0;
+
+        if (tglMulai && tglSelesai) {
+          const days = Math.max(0, Math.round((new Date(tglSelesai) - new Date(tglMulai)) / (1000 * 60 * 60 * 24)));
+          form.elements['Durasi Hari'].value = days;
+          form.elements['Nilai CoF'].value = Math.round(pokok * (rate / 100) * (days / 30));
+        }
+      }
+    }
+
+    function editTxItem(id) {
+      const tab = appData.activeSubTab;
+      const row = (appData.details[tab] || []).find(r => String(r.ID) === String(id));
       if (!row) return;
 
-      document.getElementById('editItemId').value = row.ID;
-      document.getElementById('formModeTitle').textContent = `Edit Baris: ${row.ID}`;
-      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      document.getElementById('txEditId').value = row.ID;
+      document.getElementById('txFormLabel').textContent = `Edit Item (${row.ID})`;
+      document.getElementById('txCancelEdit').classList.remove('hidden');
 
-      const form = document.getElementById('itemForm');
-      DB_SCHEMA[store.activeTab].forEach(f => {
+      const form = document.getElementById('txForm');
+      TX_CONFIG[tab].fields.forEach(f => {
         if (form.elements[f.name]) {
           form.elements[f.name].value = row[f.name] ?? '';
         }
@@ -423,63 +717,122 @@
       form.scrollIntoView({ behavior: 'smooth' });
     }
 
-    function resetItemForm(clearInputs = true) {
-      const form = document.getElementById('itemForm');
-      if (clearInputs) form.reset();
-      document.getElementById('editItemId').value = '';
-      document.getElementById('formModeTitle').textContent = 'Tambah Baris Baru';
-      document.getElementById('cancelEditBtn').classList.add('hidden');
+    function resetTxForm(clear = true) {
+      const form = document.getElementById('txForm');
+      if (clear) form.reset();
+      document.getElementById('txEditId').value = '';
+      document.getElementById('txFormLabel').textContent = 'Tambah Rincian Baru';
+      document.getElementById('txCancelEdit').classList.add('hidden');
     }
 
-    async function saveItem(e) {
+    async function saveTransactionItem(e) {
       e.preventDefault();
-      if (!store.selectedOl) return;
+      const scriptUrl = getWebAppUrl();
+      const proj = getActiveProject();
+      const tab = appData.activeSubTab;
+      if (!scriptUrl || !proj || !TX_CONFIG[tab]) return;
 
       const form = e.target;
-      const editId = document.getElementById('editItemId').value;
-      const item = { 'OL Number': store.selectedOl };
+      const editId = document.getElementById('txEditId').value;
+      const item = { 'OL Number': proj.vaiOl };
       if (editId) item.ID = editId;
 
-      DB_SCHEMA[store.activeTab].forEach(f => {
-        const rawVal = form.elements[f.name]?.value ?? '';
-        item[f.name] = (f.type === 'number' && rawVal !== '') ? Number(rawVal) : rawVal;
+      TX_CONFIG[tab].fields.forEach(f => {
+        const val = form.elements[f.name]?.value ?? '';
+        item[f.name] = (f.type === 'number' && val !== '') ? Number(val) : val;
       });
 
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
+        const res = await fetch(scriptUrl, {
           method: 'POST',
-          body: JSON.stringify({ action: 'upsertDbItem', table: store.activeTab, item })
+          body: JSON.stringify({ action: 'saveDetailItem', table: tab, item })
         });
         const json = await res.json();
         if (json.status !== 'success') throw new Error(json.message);
 
-        showToast(editId ? 'Baris berhasil diperbarui.' : 'Baris baru berhasil ditambahkan.');
-        resetItemForm();
-        await fetchBootstrap();
+        notify('Rincian berhasil disimpan.');
+        resetTxForm();
+        await loadData();
       } catch (err) {
-        showToast('Gagal menyimpan: ' + err.message, true);
+        notify('Gagal menyimpan rincian: ' + err.message, true);
       }
     }
 
-    async function deleteItem(id) {
-      if (!confirm('Hapus transaksi ini dari Google Sheet?')) return;
+    async function deleteTxItem(id) {
+      const scriptUrl = getWebAppUrl();
+      if (!scriptUrl || !confirm('Hapus rincian item ini?')) return;
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
+        const res = await fetch(scriptUrl, {
           method: 'POST',
-          body: JSON.stringify({ action: 'deleteDbItem', table: store.activeTab, id })
+          body: JSON.stringify({ action: 'deleteDetailItem', table: appData.activeSubTab, id })
         });
         const json = await res.json();
         if (json.status !== 'success') throw new Error(json.message);
 
-        showToast('Transaksi berhasil dihapus.');
-        await fetchBootstrap();
+        notify('Item dihapus.');
+        await loadData();
       } catch (err) {
-        showToast('Gagal menghapus: ' + err.message, true);
+        notify('Gagal menghapus item: ' + err.message, true);
       }
     }
 
-    document.getElementById('searchProject').addEventListener('input', renderMainView);
-    fetchBootstrap();
+    async function syncTotalToMonitoring() {
+      const scriptUrl = getWebAppUrl();
+      const proj = getActiveProject();
+      const tab = appData.activeSubTab;
+      const cfg = TX_CONFIG[tab];
+      if (!scriptUrl || !proj || !cfg) return;
+
+      const items = (appData.details[tab] || []).filter(r => String(r['OL Number']).trim() === proj.vaiOl);
+      const total = items.reduce((acc, r) => acc + (Number(r[cfg.sumField]) || 0), 0);
+
+      const updateData = {};
+      if (tab === 'cashOut') {
+        const cogsTotal = items
+          .filter(r => String(r['Kategori'] || '').toUpperCase() !== 'OPEX' && String(r['Kategori'] || '').toUpperCase() !== 'MARKETING')
+          .reduce((acc, r) => acc + (Number(r['Nilai Cash-Out']) || 0), 0);
+        const opexTotal = items
+          .filter(r => String(r['Kategori'] || '').toUpperCase() === 'OPEX' || String(r['Kategori'] || '').toUpperCase() === 'MARKETING')
+          .reduce((acc, r) => acc + (Number(r['Nilai Cash-Out']) || 0), 0);
+        updateData.actualCogsOut = cogsTotal;
+        updateData.actualOpexOut = opexTotal;
+      } else {
+        updateData[cfg.targetField] = total;
+      }
+
+      try {
+        const res = await fetch(scriptUrl, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'updateProjectSummary',
+            rowNumber: proj.rowNumber,
+            data: updateData
+          })
+        });
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message);
+
+        notify(`Total (${rupiah(total)}) berhasil disinkronkan ke baris ${proj.rowNumber} Project Monitoring.`);
+        await loadData();
+      } catch (err) {
+        notify('Gagal menyinkronkan: ' + err.message, true);
+      }
+    }
+
+    // Inisialisasi saat halaman dibuka
+    document.getElementById('searchInput').addEventListener('input', renderProjectList);
+    document.getElementById('statusFilter').addEventListener('change', renderProjectList);
+
+    (function init() {
+      const savedUrl = getWebAppUrl();
+      if (savedUrl) {
+        document.getElementById('webAppUrlInput').value = savedUrl;
+        toggleUrlBar(false);
+        loadData();
+      } else {
+        toggleUrlBar(true);
+      }
+    })();
   </script>
 </body>
 </html>
